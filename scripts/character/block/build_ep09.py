@@ -1,5 +1,6 @@
 """EP.09 (우레탄 볼 경도 규정) 타임라인·오버레이·오디오를 나레이션 길이에 맞춰 만든다.
-사용법: python scripts/character/block/build_ep09.py [NARRATION_DIR]
+사용법: python scripts/character/block/build_ep09.py [NARRATION_DIR] [TIMING_DIR]
+TIMING_DIR 를 주면 샷 길이는 그 폴더의 durations.json 으로 정한다(대사만 바꿔 다시 렌더하지 않을 때).
 결과: posts/2026-12-01-EP09/timeline.json, content.json(overlay), audio.json
 anim_ep09.py 의 동작 시점(why 핀 충돌 = 샷의 78%, meaning 릴리스 36% · 충돌 82%)과 효과음 시점을 맞춘다.
 """
@@ -12,8 +13,9 @@ NDIR = Path(sys.argv[1]) if len(sys.argv) > 1 else POST / "narration_clone"
 BASE = [("hook", 5.5), ("why", 7), ("soak", 7), ("recover", 7), ("rule", 7), ("field", 7), ("meaning", 7.5),
         ("summary", 8)]
 LEAD, TAIL = 0.2, 0.45
+TDIR = Path(sys.argv[2]) if len(sys.argv) > 2 else NDIR
 nd = json.load(open(NDIR / "durations.json"))
-dur = {d["scene"]: d["duration"] for d in nd}
+dur = {d["scene"]: d["duration"] for d in json.load(open(TDIR / "durations.json"))}
 files = {d["scene"]: d["file"] for d in nd}
 
 shots, t = {}, 0.0
@@ -39,19 +41,19 @@ S = lambda n: shots[n][0]  # noqa: E731
 E = lambda n: shots[n][1]  # noqa: E731
 
 captions = [
-    (S("hook"), E("hook"), "대회장에서 볼의\n*단단함*을 재요"),
-    (S("why"), E("why"), "더 무른 볼이\n레인을 *더 세게* 잡아요"),
+    (S("hook"), E("hook"), "대회장에서 볼의\n*경도*를 측정해요"),
+    (S("why"), E("why"), "더 무른 볼이\n더 *빨리 돌기* 시작해요"),
     (S("soak"), E("soak"), "용제에 *15시간*\n담가 봤더니"),
-    (S("recover"), E("recover"), "몇 주 지나면\n*다시 단단해져요*"),
+    (S("recover"), E("recover"), "몇 주 지나면\n*경도가 돌아와요*"),
     (S("rule"), E("rule"), "그래서 올해부터\n*78D 이상*만 승인"),
     (S("field"), E("field"), "대회장에서\n직접 재 보니"),
     (S("meaning"), E("meaning"), "78D로 만든 볼은\n*대부분 73D 위*"),
 ]
 chips = [
-    (at("hook", 1.6), E("hook"), "단단함은 D로 표시, 숫자가 클수록 단단", 1300),
+    (at("hook", 1.6), E("hook"), "경도는 D로 표시, 숫자가 클수록 단단", 1300),
     (at("why", 2.2), E("why"), "무를수록 훅이 더 일찍, 더 크게", 1380),
     (at("soak", 2.6), E("soak"), "담근 직후 30.7D", 1180),
-    (at("soak", 4.6), E("soak"), "훅은 21보드 넘게 늘어났어요", 1280),
+    (at("soak", 4.6), E("soak"), "훅은 21쪽 넘게 늘어났어요", 1280),
     (at("rule", 1.4), E("rule"), "기름을 90분 넘게 천천히 먹는 볼", 1180),
     (at("rule", 2.6), E("rule"), "78D 이상으로 만들어야 승인", 1280),
     (at("rule", 4.6), E("rule"), "일부 전국 대회는 아예 사용 금지", 1380),
@@ -64,7 +66,7 @@ labels = [
 ]
 gauges = {
     "start": at("recover", 0.4), "end": E("recover"),
-    "title": "용제에 15시간 담근 우레탄 볼의 단단함",
+    "title": "용제에 15시간 담근 우레탄 볼의 경도",
     "rows": [
         {"label": "담근 직후", "from": 0, "to": 30.7 / 80, "tag": "30.7D"},
         {"label": "1주 뒤", "from": 0, "to": 59.2 / 80, "tag": "59.2D"},
@@ -78,7 +80,7 @@ counter = {
 }
 summary = {
     "start": S("summary"),
-    "result": "무른 볼이 더 휘어서\n*단단함 기준*과\n대회장 측정이 생겼어요",
+    "result": "무른 볼이 더 휘어서\n*경도 기준*과\n대회장 측정이 생겼어요",
     "tips_label": "연구 시사점",
     "tips": ["대회 요강의 *우레탄 볼 규정* 확인", "볼을 *용제에 담그지* 않기", "USBC 리그는 *승인 볼*이면 그대로"],
     "note": "미국볼링협회(USBC) 규정 · 현장 측정 보고서",
