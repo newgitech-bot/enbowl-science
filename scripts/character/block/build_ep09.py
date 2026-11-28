@@ -117,39 +117,54 @@ for a, *_ in captions + chips:
 for lb in labels:
     ev.append(["pop", lb["start"], 0.9])
 # hook: 검사기 누름 (anim press 주기 2.2초, 0.6초 시작, 누름 정점 25%)
-k = 0
-while S("hook") + 0.6 + 0.55 + 2.2 * k < E("hook") - 0.3:
-    ev.append(["thud", round(S("hook") + 0.6 + 0.55 + 2.2 * k, 3), 0.45])
-    ev.append(["tick", round(S("hook") + 0.6 + 0.6 + 2.2 * k, 3), 1.0])
-    k += 1
-# why: 두 볼 굴러감 + 충돌
+# --- anim_ep09.py v2 (컷 나눔) 와 맞춘 효과음 ---
+# hook: 검사기 누름(주기 2.4초, 0.3초 시작 → 정점 0.9초) + 2.3초 컷
+for k in range(3):
+    tt = S("hook") + 0.9 + 2.4 * k
+    if tt < E("hook") - 0.3:
+        ev += [["thud", round(tt, 3), 0.45], ["tick", round(tt + 0.05, 3), 1.0]]
+ev.append(["whoosh", at("hook", 2.2), 0.8])
+# why: 두 볼 굴러감 + 컷(55%) + 충돌
 hit = frac("why", 0.78)
-ev += [["roll", S("why"), round(hit - S("why"), 3), 0.7], ["pin_crash", round(hit + 0.05, 3), 1.0]]
-# soak: 볼 담그기 + 기포
-ev.append(["thud", at("soak", 1.5), 0.6])
-for i in range(6):
-    ev.append(["drip", round(at("soak", 1.9) + i * 0.8, 3), 0.8])
-# recover: 세 번 누름 + 게이지
+ev += [["roll", S("why"), round(hit - S("why"), 3), 0.7], ["pin_crash", round(hit + 0.05, 3), 1.0],
+       ["whoosh", round(frac("why", 0.55) - 0.1, 3), 0.7]]
+# soak: 첨벙(1.15초) + 기포 + 2.3초 타임랩스 컷
+ev += [["thud", at("soak", 1.15), 0.7], ["drip", at("soak", 1.2), 1.0], ["drip", at("soak", 1.35), 0.8],
+       ["whoosh", at("soak", 2.2), 0.7], ["rise", at("soak", 2.3), 0.8]]
+for i in range(5):
+    ev.append(["drip", round(at("soak", 2.6) + i * 1.0, 3), 0.6])
+# recover: 세 번 누름 + 각도 바뀌는 컷 2번 + 게이지
 rd = E("recover") - S("recover")
 per = (rd - 0.6) / 3
 for i in range(3):
     ev.append(["thud", round(S("recover") + 0.2 + per * (i + 0.25), 3), 0.45])
+for i in (1, 2):
+    ev.append(["whoosh", round(S("recover") + 0.2 + per * i - 0.1, 3), 0.7])
 for i in range(3):
     ev.append(["rise", round(at("recover", 0.7 + i * 0.35), 3), 0.8])
-# field: 숫자 tick
+# rule: 컨베이어 (게이트 스캔 t=2.18+1.636i, 도장 t=3.545+1.636i) + 컷(50%)
+for i in range(4):
+    ts, tp = at("rule", 2.18 + 1.636 * i), at("rule", 3.545 + 1.636 * i)
+    if ts < E("rule") - 0.2:
+        ev.append(["chime", ts, 0.35])
+    if tp < E("rule") - 0.2:
+        ev.append(["thud", tp, 0.8])
+ev.append(["whoosh", round(frac("rule", 0.5) - 0.1, 3), 0.7])
+# field: 다이브 + 숫자 tick + 2.4초 컷
+ev += [["rise", at("field", 0.1), 0.8], ["whoosh", at("field", 2.3), 0.7]]
 for i in range(12):
     ev.append(["tick", round(at("field", 0.6 + i * 0.13), 3), 1.0])
 ev.append(["heartbeat", at("field", 2.6), 0.5])
-# meaning: 투구
+# meaning: 투구 + 핀 뒤 카메라로 컷
 md = E("meaning") - S("meaning")
 rel = S("meaning") + md * 0.36
 mhit = frac("meaning", 0.82)
-ev += [["slide", round(rel - 0.9, 3), 1.0], ["thud", round(rel + 0.1, 3), 0.8],
+ev += [["slide", round(rel - 0.9, 3), 1.0], ["thud", round(rel + 0.1, 3), 0.8], ["whoosh", round(rel + 0.35, 3), 0.7],
        ["roll", round(rel + 0.1, 3), round(mhit - rel - 0.1, 3), 0.8], ["pin_crash", round(mhit + 0.05, 3), 1.0]]
 ev.append(["chime", S("summary"), 1.0])
 for name, _ in BASE:
     ev.append(["voice", round(S(name) + LEAD, 3), str(NDIR / files[name])])
-json.dump({"duration": TOTAL, "events": ev}, open(POST / "audio.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+json.dump({"duration": TOTAL, "bgm_style": "pizzicato", "bgm_seed": 9, "events": ev}, open(POST / "audio.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 json.dump({"shots": [{"name": n, "start": shots[n][0], "end": shots[n][1]} for n, _ in BASE], "total": TOTAL},
           open(POST / "timeline.json", "w"), indent=1)
 print("총 길이", TOTAL, "초 /", ov["frames"], "프레임")

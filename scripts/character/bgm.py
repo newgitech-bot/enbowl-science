@@ -1,4 +1,13 @@
-"""코드로 만드는 저작권 걱정 없는 배경음 (칠합/로파이 느낌, 96 BPM)."""
+"""코드로 만드는 저작권 걱정 없는 배경음.
+make(total, style, seed): style 은 STYLES 중 하나. 릴스마다 다른 장르를 쓰고(최근 3편과 겹치지 않게),
+seed 를 바꾸면 같은 장르라도 멜로디·리듬 변주가 달라진다. 기본 lofi 는 기존 곡 그대로.
+  lofi       96 BPM  로파이 (EP07)
+  pizzicato  108 BPM 현 튕기기·첼레스타·우드블록, 조사·실험 느낌 (단조)
+  funk       112 BPM 슬랩 베이스·클라비넷·브라스 스탭
+  synthwave  100 BPM 80년대 신스 패드·아르페지오·게이트 스네어
+  chiptune   140 BPM 8비트 사각파·삼각파 베이스·노이즈 드럼
+  bossa      132 BPM 나일론 기타 보사 리듬·브러시·업라이트 베이스
+"""
 import numpy as np, sys, wave
 SR = 44100
 rng = np.random.default_rng(7)
@@ -47,7 +56,7 @@ def reverb(x, sec=1.6, mix=0.22):
     w = np.fft.irfft(np.fft.rfft(x, N) * np.fft.rfft(ir, N), N)[:len(x)]
     return x + mix * w / (np.abs(w).max() + 1e-9) * np.abs(x).max()
 
-def make(total, bpm=96):
+def make_lofi(total, bpm=96, seed=0):
     beat = 60 / bpm; bar = 4 * beat
     L = int((total + 2) * SR)
     drums = np.zeros(L); keys = np.zeros(L); bs = np.zeros(L); lead = np.zeros(L)
@@ -91,9 +100,192 @@ def make(total, bpm=96):
     mix[:fi] *= np.linspace(0, 1, fi); mix[-fo:] *= np.linspace(1, 0, fo)
     return mix / np.abs(mix).max() * 0.9
 
+# ---------------- 다른 장르들 ----------------
+def pluck2(m, dur, bright=1.0, decay=0.6):
+    """현 튕기는 소리: 배음마다 감쇠를 다르게 (카플러스-스트롱 근사, 벡터 연산)"""
+    n = int(dur * SR); t = t_(n); f = mtof(m); x = np.zeros(n)
+    for h in range(1, 9):
+        if f * h > 9000: break
+        x += np.sin(2 * np.pi * f * h * t + h) / h ** (1.6 / bright) * np.exp(-t * h ** 0.9 / decay * 3)
+    return x * env_ad(n, 0.002, 10) * (1 - np.clip((t - dur + 0.02) / 0.02, 0, 1))
+def bell(m, dur):
+    n = int(dur * SR); t = t_(n); f = mtof(m)
+    x = np.sin(2 * np.pi * f * t) + 0.35 * np.sin(2 * np.pi * f * 4.07 * t) * np.exp(-t / 0.15) + 0.2 * np.sin(2 * np.pi * f * 2.76 * t)
+    return x * env_ad(n, 0.002, 0.7)
+def wood(f0=1100):
+    n = int(0.06 * SR); t = t_(n)
+    return np.sin(2 * np.pi * f0 * t) * np.exp(-t / 0.012) + 0.3 * np.sin(2 * np.pi * f0 * 2.6 * t) * np.exp(-t / 0.006)
+def shaker():
+    n = int(0.07 * SR); t = t_(n); x = rng.standard_normal(n)
+    x = x - lp_fast(x, 5000)
+    return x * np.sin(np.pi * np.clip(t / 0.07, 0, 1)) ** 2
+def snap():
+    n = int(0.12 * SR); t = t_(n); x = lp_fast(rng.standard_normal(n), 5000) - lp_fast(rng.standard_normal(n), 1200)
+    return x * np.exp(-t / 0.03)
+def saw(m, dur, det=0.0, n_h=24):
+    n = int(dur * SR); t = t_(n); f = mtof(m) * (1 + det); x = np.zeros(n)
+    for h in range(1, n_h):
+        if f * h > 12000: break
+        x += np.sin(2 * np.pi * f * h * t) / h
+    return x
+def pad(chord, dur):
+    n = int(dur * SR); t = t_(n); x = np.zeros(n)
+    for m in chord:
+        for d in (-0.006, 0.0, 0.007):
+            x += saw(m, dur, d, 10)
+    x = lp_fast(x, 1800)
+    a = np.minimum(1, t / 0.4) * np.minimum(1, (dur - t) / 0.4)
+    return x * a / (len(chord) * 3)
+def square(m, dur, duty=0.5):
+    n = int(dur * SR); t = t_(n); f = mtof(m)
+    ph = (f * t) % 1
+    return np.where(ph < duty, 1.0, -1.0) * (1 - np.clip((t - dur + 0.01) / 0.01, 0, 1))
+def tri(m, dur):
+    n = int(dur * SR); t = t_(n); f = mtof(m); ph = (f * t) % 1
+    return (4 * np.abs(ph - 0.5) - 1) * (1 - np.clip((t - dur + 0.01) / 0.01, 0, 1))
+def noise_hit(dur, fc, d):
+    n = int(dur * SR); t = t_(n); x = rng.standard_normal(n)
+    return (x - lp_fast(x, fc)) * np.exp(-t / d)
+def clav(m, dur):
+    n = int(dur * SR); t = t_(n)
+    x = square(m, dur, 0.25)
+    return lp_fast(x, 2600) * env_ad(n, 0.002, 0.09)
+def slap(m, dur):
+    n = int(dur * SR); t = t_(n); f = mtof(m)
+    x = np.sin(2 * np.pi * f * t) + 0.5 * np.sin(2 * np.pi * 2 * f * t) * np.exp(-t / 0.04)
+    return np.tanh(2 * x) * env_ad(n, 0.002, 0.22)
+
+
+def _scale_line(rs, scale, nbars, beat, seed_shift, density):
+    """마디마다 짧은 동기(모티프)를 만들고 조금씩 변주"""
+    motif = [rs.choice(scale) if rs.random() < density else None for _ in range(8)]
+    out = []
+    for b in range(nbars):
+        m = list(motif)
+        if b % 4 == 3:
+            m = [x if rs.random() < 0.5 else None for x in m]
+        elif b % 2 == 1:
+            i = rs.integers(0, 8); m[i] = rs.choice(scale)
+        out.append(m)
+    return out
+
+
+def make_style(total, style, seed=0):
+    rs = np.random.default_rng(seed + 101)
+    cfg = {
+        "pizzicato": dict(bpm=108, chords=[[57, 60, 64], [53, 57, 60], [50, 53, 57], [52, 56, 59]], roots=[45, 41, 38, 40],
+                          scale=[69, 71, 72, 74, 76, 77, 79, 81]),
+        "funk": dict(bpm=112, chords=[[52, 55, 59, 62], [52, 55, 59, 62], [57, 60, 64, 67], [55, 59, 62, 65]], roots=[40, 40, 45, 43],
+                     scale=[64, 67, 69, 71, 74, 76]),
+        "synthwave": dict(bpm=100, chords=[[50, 53, 57], [46, 50, 53], [53, 57, 60], [48, 52, 55]], roots=[38, 34, 41, 36],
+                          scale=[62, 64, 65, 67, 69, 72, 74]),
+        "chiptune": dict(bpm=140, chords=[[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]], roots=[48, 45, 41, 43],
+                         scale=[72, 74, 76, 79, 81, 84]),
+        "bossa": dict(bpm=132, chords=[[50, 53, 57, 60], [55, 59, 62, 65], [48, 52, 55, 59], [57, 61, 64, 67]], roots=[38, 43, 36, 45],
+                      scale=[69, 71, 72, 74, 76, 77, 79]),
+    }[style]
+    bpm = cfg["bpm"]; beat = 60 / bpm; bar = 4 * beat
+    L = int((total + 3) * SR)
+    dr, ky, bs, ld = (np.zeros(L) for _ in range(4))
+    def put(buf, sig, t, g=1.0):
+        s_ = int(t * SR); e = min(L, s_ + len(sig))
+        if 0 <= s_ < L: buf[s_:e] += sig[:e - s_] * g
+    nbars = int(np.ceil(total / bar)) + 1
+    mel = _scale_line(rs, cfg["scale"], nbars, beat, seed, 0.55)
+    K, S_, H = kick(), snare(), hat()
+    for b in range(nbars):
+        t0 = b * bar; ci = b % 4; ch = cfg["chords"][ci]; r = cfg["roots"][ci]
+        intro = b == 0
+        if style == "pizzicato":
+            for q in range(8):   # 현 튕기기 8분음표 아르페지오
+                m = ch[(q * 2 + (q // 4)) % len(ch)] + (12 if q % 4 == 3 else 0)
+                put(ky, pluck2(m, beat * 0.6, 0.8, 0.35), t0 + q * beat / 2, 0.22 if q % 2 == 0 else 0.15)
+            if not intro:
+                put(bs, pluck2(r, beat, 0.5, 0.5), t0, 0.55); put(bs, pluck2(r + 7, beat, 0.5, 0.5), t0 + 2 * beat, 0.45)
+                put(bs, pluck2(r + 12, beat * 0.5, 0.5, 0.4), t0 + 3.5 * beat, 0.3)
+                for q in range(16):
+                    if q % 4 in (0, 3) or rs.random() < 0.15:
+                        put(dr, wood(1300 if q % 4 == 0 else 900), t0 + q * beat / 4, 0.18)
+                    put(dr, shaker(), t0 + q * beat / 4, 0.06 if q % 2 else 0.1)
+                put(dr, K, t0, 0.55); put(dr, snap(), t0 + beat, 0.35); put(dr, snap(), t0 + 3 * beat, 0.35)
+            if b >= 2 and b % 8 in (2, 3, 6, 7):
+                for q, m in enumerate(mel[b]):
+                    if m: put(ld, bell(m + 12, beat * 1.2), t0 + q * beat / 2, 0.16)
+        elif style == "funk":
+            for q in range(16):
+                if q in (2, 6, 10, 11, 14):
+                    put(ky, clav(ch[q % len(ch)] + 12, beat * 0.25), t0 + q * beat / 4, 0.22)
+            if not intro:
+                for q, iv in [(0, 0), (3, 12), (6, 0), (7, 10), (10, 7), (12, 12), (14, 10)]:
+                    put(bs, slap(r + iv, beat * 0.4), t0 + q * beat / 4, 0.5)
+                for q in range(16):
+                    put(dr, H, t0 + q * beat / 4, 0.16 if q % 2 == 0 else 0.08)
+                for q in (0, 6, 10):
+                    put(dr, K, t0 + q * beat / 4, 0.85)
+                put(dr, S_, t0 + beat, 0.55); put(dr, S_, t0 + 3 * beat, 0.55)
+            if b % 4 == 3:   # 브라스 스탭
+                for m in ch:
+                    put(ld, lp_fast(saw(m + 12, beat * 0.3), 3000) * env_ad(int(beat * 0.3 * SR), 0.01, 0.12), t0 + 3.5 * beat, 0.07)
+        elif style == "synthwave":
+            put(ky, pad(ch, bar), t0, 0.5)
+            for q in range(16):
+                m = ch[q % 3] + 12 * (1 + (q // 3) % 2)
+                put(ld, lp_fast(square(m, beat / 4 * 0.9, 0.3), 3500) * env_ad(int(beat / 4 * 0.9 * SR), 0.003, 0.08), t0 + q * beat / 4, 0.07)
+            if not intro:
+                for q in range(8):
+                    put(bs, lp_fast(saw(r, beat / 2 * 0.9), 900) * env_ad(int(beat / 2 * 0.9 * SR), 0.003, 0.2), t0 + q * beat / 2, 0.25)
+                put(dr, K, t0, 0.9); put(dr, K, t0 + 2 * beat, 0.9)
+                gs = reverb(S_, 0.5, 0.8)
+                put(dr, gs, t0 + beat, 0.5); put(dr, gs, t0 + 3 * beat, 0.5)
+                for q in range(8):
+                    put(dr, H, t0 + q * beat / 2, 0.1)
+        elif style == "chiptune":
+            for q in range(8):
+                put(ky, square(ch[q % 3] + 12, beat / 2 * 0.5, 0.25), t0 + q * beat / 2, 0.05)
+            if not intro:
+                for q in range(8):
+                    put(bs, tri(r + (12 if q % 2 else 0), beat / 2 * 0.9), t0 + q * beat / 2, 0.3)
+                put(dr, kick(), t0, 0.7); put(dr, kick(), t0 + 2 * beat, 0.7)
+                put(dr, noise_hit(0.15, 1500, 0.05), t0 + beat, 0.4); put(dr, noise_hit(0.15, 1500, 0.05), t0 + 3 * beat, 0.4)
+                for q in range(8):
+                    put(dr, noise_hit(0.03, 7000, 0.01), t0 + q * beat / 2, 0.12)
+            if b >= 1:
+                for q, m in enumerate(mel[b]):
+                    if m: put(ld, square(m, beat / 2 * 0.85, 0.5), t0 + q * beat / 2, 0.06)
+        elif style == "bossa":
+            for q in [0, 3, 6, 10, 13]:   # 보사 기타 리듬
+                for k, m in enumerate(ch):
+                    put(ky, pluck2(m, beat * 0.9, 0.7, 0.5), t0 + q * beat / 4 + 0.008 * k, 0.1)
+            if not intro:
+                put(bs, pluck2(r, beat * 1.4, 0.4, 0.8), t0, 0.5); put(bs, pluck2(r + 7, beat * 0.9, 0.4, 0.8), t0 + 1.5 * beat, 0.4)
+                put(bs, pluck2(r + 7, beat * 1.4, 0.4, 0.8), t0 + 2 * beat, 0.45); put(bs, pluck2(r, beat * 0.9, 0.4, 0.8), t0 + 3.5 * beat, 0.4)
+                for q in range(16):
+                    put(dr, shaker(), t0 + q * beat / 4, 0.07 if q % 2 else 0.11)
+                for q in (0, 3, 6, 10, 12):
+                    put(dr, wood(1800), t0 + q * beat / 4, 0.12)
+                put(dr, K, t0, 0.4); put(dr, K, t0 + 2.5 * beat, 0.3)
+            if b >= 2 and b % 8 >= 4:
+                for q, m in enumerate(mel[b]):
+                    if m: put(ld, epiano(m, beat * 0.8), t0 + q * beat / 2, 0.12)
+    mix = dr * 0.9 + reverb(ky, 1.6, 0.3) + bs * 0.8 + reverb(ld, 1.6, 0.4)
+    mix = np.tanh(mix * 1.2)[:int(total * SR)]
+    fi, fo = int(0.8 * SR), int(2.0 * SR)
+    mix[:fi] *= np.linspace(0, 1, fi); mix[-fo:] *= np.linspace(1, 0, fo)
+    return mix / (np.abs(mix).max() + 1e-9) * 0.9
+
+
+STYLES = ["lofi", "pizzicato", "funk", "synthwave", "chiptune", "bossa"]
+
+
+def make(total, style="lofi", seed=0):
+    if style == "lofi":
+        return make_lofi(total)
+    return make_style(total, style, seed)
+
+
 if __name__ == "__main__":
     total = float(sys.argv[1]); out = sys.argv[2]
-    x = make(total)
+    x = make(total, sys.argv[3] if len(sys.argv) > 3 else "lofi", int(sys.argv[4]) if len(sys.argv) > 4 else 0)
     with wave.open(out, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((x * 32767).astype(np.int16).tobytes())

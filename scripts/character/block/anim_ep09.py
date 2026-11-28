@@ -1,8 +1,10 @@
 """EP.09 우레탄 볼 경도 규정 릴스 애니메이션. 샷 타이밍은 timeline.json(초 단위)을 따른다.
 사용법: python anim_ep09.py TIMELINE.json OUT_DIR FRAMES   (FRAMES 예: 0,5,10 또는 0-100)
 환경변수: RW, RH (해상도), SPP (샘플 수)
-샷: hook(경도 검사대) · why(두 레인 위에서 본 무른 볼/단단한 볼) · soak(용제 통) · recover(검사대 반복 측정)
-    rule(볼 거치대 따라가기) · field(볼 100개 격자, 1개만 빨강) · meaning(뒤에서 본 투구) · summary
+v2 (2026-11-29 준서님 요청: 뻔한 구도 탈피) 장면마다 2~3컷, 극단 렌즈·기울기·심도.
+샷: hook(볼 표면 접사 → 바닥 앵글로 확 빠짐) · why(천장 수직 레인 도면 + 궤적 선 → 핀 앞 망원)
+    soak(수면 높이 올려다보기 → 시계·조명 타임랩스) · recover(세 각도 휙 컷) · rule(컨베이어·78D 게이트·승인 도장)
+    field(천장 다이브 → 빨간 볼 돌리 줌) · meaning(파울라인 정면 → 핀 뒤 바닥) · summary(캐릭터 궤도)
 """
 import json
 import math
@@ -105,6 +107,77 @@ cam = W.camera()
 sc = W.setup_render(int(os.environ.get("RW", 1080)), int(os.environ.get("RH", 1920)), int(os.environ.get("SPP", 32)))
 Y0, YF, REL_U = -4.0, -0.6, 0.86
 HIDE = (0, 0, -6)
+
+# ---------------- v2 추가 소품 ----------------
+# 궤적 선 (why: 위에서 본 레인 도면)
+NTR = 70
+TR_SOFT, TR_HARD = [], []
+for i in range(NTR):
+    TR_SOFT.append(W.box(HIDE, (0.06, 0.27, 0.006), (0, 220, 235), 0, emit=4.0))
+    TR_HARD.append(W.box(HIDE, (0.06, 0.27, 0.006), (200, 205, 235), 0, emit=3.0))
+# 용제 튀는 방울
+DROPS = [W.sphere(HIDE, 0.03, (120, 220, 255), 0.05, 0.6, seg=12) for _ in range(10)]
+# 컨베이어 + 78D 검사 게이트 + 승인 도장 (x 2.6~7.6, y -9.8)
+CY, CZ = -9.8, 0.72
+W.box((5.1, CY, CZ - 0.05), (5.2, 0.55, 0.1), (46, 48, 58), 0.01)
+for x in (2.8, 4.1, 5.4, 6.7, 7.5):
+    W.box((x, CY, (CZ - 0.1) / 2), (0.08, 0.4, CZ - 0.1), (110, 110, 120), 0)
+for k in (-1, 1):
+    W.box((5.1, CY + 0.3 * k, CZ + 0.04), (5.2, 0.04, 0.08), (200, 204, 214), 0.005)
+BELT = [W.box((2.6 + i * 0.25, CY, CZ + 0.005), (0.12, 0.5, 0.01), (70, 72, 84), 0) for i in range(21)]
+GX = 5.0
+for k in (-1, 1):
+    W.box((GX, CY + 0.42 * k, CZ + 0.45), (0.12, 0.1, 0.9), (255, 114, 0), 0.02)
+W.box((GX, CY, CZ + 0.95), (0.16, 0.95, 0.14), (255, 114, 0), 0.02)
+bpy.ops.object.text_add(location=(GX + 0.085, CY, CZ + 0.95), rotation=(R(90), 0, R(90)))
+_t = bpy.context.object
+_t.data.body = "78D"
+_t.data.font = bpy.data.fonts.load(os.path.join(W.ROOT, "fonts/Pretendard-Black.otf"))
+_t.data.size = 0.13
+_t.data.align_x = "CENTER"
+_t.data.align_y = "CENTER"
+_t.data.materials.append(W.mat((255, 255, 255), 0.3, emit=3.0))
+SCAN = W.box((GX, CY, CZ + 0.86), (0.05, 0.8, 0.02), (90, 255, 150), 0, emit=6.0)
+STAMP = W.empty("stamp", (GX + 0.75, CY, CZ + 0.85))
+W.box((0, 0, 0.25), (0.06, 0.06, 0.5), (190, 194, 206), 0.005, P=STAMP)
+W.box((0, 0, 0), (0.2, 0.2, 0.09), (30, 160, 90), 0.02, P=STAMP)
+CBALLS = [W.ball(rgb=c, slash=None) for c in [(255, 90, 90), (60, 130, 255), (255, 200, 60), (90, 200, 120), (180, 110, 240), (255, 140, 40)]]
+BADGES = [W.box(HIDE, (0.1, 0.1, 0.012), (30, 200, 110), 0.004, emit=1.5) for _ in CBALLS]
+SUN = bpy.data.objects.get("sun")
+AREAS = [o for o in bpy.data.objects if o.type == "LIGHT" and o.data.type == "AREA"]
+AREA_E = [o.data.energy for o in AREAS]
+WBG = bpy.context.scene.world.node_tree.nodes["Background"]
+
+
+def look2(loc, target, lens, roll=0.0, focus=None, fstop=None):
+    """roll(도) 기울임 + 피사계 심도"""
+    W.look(cam, loc, target, lens)
+    if roll:
+        d = (Vector(target) - Vector(loc)).normalized()
+        cam.rotation_quaternion = Quaternion(d, R(roll)) @ cam.rotation_quaternion
+    cam.data.dof.use_dof = focus is not None
+    if focus is not None:
+        cam.data.dof.focus_distance = focus
+        cam.data.dof.aperture_fstop = fstop or 2.8
+
+
+def lerpv(a, b, k):
+    return tuple(x + (y - x) * k for x, y in zip(a, b))
+
+
+def whip(t, amt=25.0, d=0.18):
+    """컷 시작에 카메라가 휙 돌아 들어오는 각도(도)"""
+    return amt * (1 - smooth(t / d))
+
+
+def cut(t, bounds):
+    """bounds=[b1,b2,...] 초. (컷 번호, 컷 안 시간)"""
+    t0 = 0.0
+    for i, b in enumerate(bounds):
+        if t < b:
+            return i, t - t0
+        t0 = b
+    return len(bounds), t - t0
 
 
 def smooth(x):
@@ -215,6 +288,18 @@ A_HOME = ((0.7, -9.35, 0), math.pi + 0.9)
 O_HOME = ((-0.5, -10.2, 0), math.pi - 0.3)
 
 
+SOFT_P = dict(bp=0.48, out=0.40, end=0.06)
+HARD_P = dict(bp=0.78, out=0.42, end=0.22)
+
+
+def daylight(k):
+    """0=평소, 1=밤 (타임랩스)"""
+    SUN.data.energy = 2.0 * (1 - 0.8 * k)
+    for o, e in zip(AREAS, AREA_E):
+        o.data.energy = e * (1 - 0.6 * k)
+    WBG.inputs["Strength"].default_value = 0.45 * (1 - 0.7 * k)
+
+
 def frame(f):
     name, f0, f1 = next(s for s in SHOTS if s[1] <= f < s[2]) if f < SHOTS[-1][2] else SHOTS[-1]
     t = (f - f0) / FPS
@@ -222,103 +307,167 @@ def frame(f):
     reset(A, *A_HOME)
     reset(O, *O_HOME)
     face(A, "A", "smile")
-    for b in (BALL, SOFT, HARD, SOAKB):
+    for b in [BALL, SOFT, HARD, SOAKB] + CBALLS:
         b.location = HIDE
         b.rotation_euler = (0, 0, 0)
-    for b in BUBBLES:
-        b.location = HIDE
+    for o in BUBBLES + DROPS + TR_SOFT + TR_HARD + BADGES:
+        o.location = HIDE
     pins_pose(PINS, 0)
     pins_pose(PINS_C, 0, -W.PITCH)
     grid_show(False)
     set_press(0)
+    daylight(0)
+    STAMP.location.z = CZ + 0.85
+    SCAN.data.materials[0] = W.mat((90, 255, 150), 0, emit=6.0)
     HAND_C.rotation_euler = (0, 0, 0)
-    O["shL"].rotation_euler = (R(-70), 0, R(-25))   # 검사기 쪽으로 손
+    cam.rotation_mode = "QUATERNION"
+    O["shL"].rotation_euler = (R(-70), 0, R(-25))
     if name == "hook":
         BALL.location = (0, TY, BALL_Z)
         BALL.rotation_euler = (0, 0, R(-90))
-        set_press(press(t, 2.2, 0.6))
+        set_press(press(t, 2.4, 0.3))
         breathe(A, t)
         breathe(O, t + 1)
         A["head"].rotation_euler.z = R(-25)
-        k = smooth(t / dur)
-        W.look(cam, (-0.85 + 0.2 * k, -7.75, 1.7 - 0.15 * k), (0.12, TY - 0.15, 1.05), 28 + 6 * k)
+        c, tc = cut(t, [2.3])
+        if c == 0:   # 볼 표면 접사: 바늘이 꾹
+            look2((-0.26, TY + 0.44, 1.33 - 0.03 * tc), (0.0, TY, 1.24), 42, roll=-6, focus=0.68, fstop=2.0)
+        else:        # 한 번에 확 빠지며 전체 공개 (바닥 낮은 앵글)
+            k = 1 - (1 - min(1, tc / 0.45)) ** 3
+            loc = lerpv((-0.26, TY + 0.44, 1.33), (-1.25, -7.65, 0.45), k)
+            look2(loc, (0.1, TY, 1.15), 42 + (20 - 42) * k, roll=8 * k)
     elif name == "why":
         A["root"].location.z = -6
         O["root"].location.z = -6
         hit_t = dur * 0.78
         s = min(1.0, t / hit_t)
-        SOFT.location = path(s, 0.3, 0.0, bp=0.48, out=0.40, end=0.06)
-        HARD.location = path(s, 0.3 - W.PITCH, -W.PITCH, bp=0.78, out=0.42, end=0.22)
+        SOFT.location = path(s, 0.3, 0.0, **SOFT_P)
+        HARD.location = path(s, 0.3 - W.PITCH, -W.PITCH, **HARD_P)
         SOFT.rotation_euler = (-f * 0.5, 0, 0)
         HARD.rotation_euler = (-f * 0.5, 0, 0)
+        for i in range(NTR):   # 지나간 자리만 빛나는 궤적
+            si = i / (NTR - 1)
+            if si <= s:
+                TR_SOFT[i].location = path(si, 0.3, 0.0, **SOFT_P).to_tuple()[:2] + (0.004,)
+                TR_HARD[i].location = path(si, 0.3 - W.PITCH, -W.PITCH, **HARD_P).to_tuple()[:2] + (0.004,)
         if t >= hit_t:
             dt = t - hit_t
             SOFT.location = Vector((0.06 - 0.1 * dt, L - 0.95 + 1.6 * dt, BR))
             HARD.location = Vector((-W.PITCH + 0.22 + 0.05 * dt, L - 0.95 + 1.6 * dt, BR))
             pins_pose(PINS, dt)
             pins_pose(PINS_C, dt, -W.PITCH, standing=(2, 5, 9), hit_x=0.22)
-        y = min(SOFT.location.y, L - 1.5)
-        W.look(cam, (-1.0, y - 3.4, 3.5), (-1.0, y + 2.2, 0.0), 22)
+        c, tc = cut(t, [dur * 0.55])
+        if c == 0:   # 천장에서 수직으로 본 레인 도면
+            y = min(SOFT.location.y + 1.6, L - 3.6)
+            cam.rotation_mode = "XYZ"
+            cam.location = (-1.0, y, 3.85)
+            cam.rotation_euler = (0, 0, 0)
+            cam.data.lens = 18
+            cam.data.dof.use_dof = False
+        else:        # 핀 앞 망원: 무른 볼 스트라이크 vs 단단한 볼 남은 핀
+            look2((-1.0 + 0.15 * tc, L - 6.5, 0.6), (-1.0, L - 0.5, 0.22), 30, roll=whip(tc, 12), focus=5.8, fstop=4)
     elif name == "soak":
         reset(A, (BX - 0.6, TY - 0.55, 0), math.pi - 0.5)
         face(A, "A", "wow")
         breathe(A, t, 4)
         A["shL"].rotation_euler = (R(-40), 0, R(-10))
         A["shR"].rotation_euler = (R(-40), 0, R(10))
-        A["head"].rotation_euler.x = R(10)
-        k = smooth(t / 1.6)
-        SOAKB.location = (BX, TY, 1.62 - 0.62 * k)
+        k = smooth((t - 0.3) / 1.1)
+        SOAKB.location = (BX, TY, 1.75 - 0.75 * k)
         SOAKB.rotation_euler = (0, 0, R(30) * k)
-        if t > 1.2:
+        te = t - 1.15   # 첨벙
+        if 0 < te < 0.8:
+            for i, d in enumerate(DROPS):
+                a = i * 2 * math.pi / len(DROPS)
+                v = 0.9 + 0.3 * (i % 3)
+                DROPS[i].location = (BX + 0.22 * math.cos(a) * (0.6 + te), TY + 0.22 * math.sin(a) * (0.6 + te),
+                                     1.25 + v * te - 4.9 * te * te)
+        if t > 1.3:
             for i, b in enumerate(BUBBLES):
                 u = ((t * 0.8 + i * 0.37) % 1)
                 b.location = (BX + 0.17 * math.cos(i * 2.1), TY + 0.17 * math.sin(i * 2.1), 1.25 + 0.25 * u)
                 b.scale = (1 - u,) * 3
-        HAND_C.rotation_euler = (0, -smooth((t - 1.2) / (dur - 1.4)) * 2 * math.pi * 1.25, 0)
-        a = R(-30) + R(40) * smooth(t / dur)
-        W.look(cam, (BX + 1.9 * math.sin(a), TY + 1.9 * math.cos(a), 2.45), (BX + 0.1, TY - 0.2, 1.05), 30)
+        c, tc = cut(t, [2.3])
+        if c == 0:   # 수면 높이에서 올려다보기
+            look2((BX + 0.55, TY + 0.55, 1.3), (BX, TY, 1.55), 22, roll=-10, focus=0.75, fstop=2.8)
+        else:        # 타임랩스: 시계 빨리 돌고 밤낮이 바뀜
+            u = smooth(tc / (dur - 2.3))
+            HAND_C.rotation_euler = (0, -u * 2 * math.pi * 15 / 12 * 12, 0)
+            daylight(0.5 - 0.5 * math.cos(u * 2 * math.pi * 1.25))
+            a = R(-50) + R(70) * u
+            look2((BX + 1.6 * math.sin(a), TY + 1.6 * math.cos(a), 2.6), (BX + 0.15, TY - 0.1, 1.0), 26)
     elif name == "recover":
-        BALL.location = HIDE
         SOAKB.location = (0, TY, BALL_Z)
         SOAKB.rotation_euler = (0, 0, R(-60))
-        n = 3
-        period = (dur - 0.6) / n
-        set_press(press(t, period, 0.2) if t < dur - 0.4 else 0)
+        per = (dur - 0.6) / 3
+        set_press(press(t, per, 0.2) if t < dur - 0.4 else 0)
         breathe(O, t)
         breathe(A, t + 0.5)
         A["head"].rotation_euler.z = R(-30)
-        W.look(cam, (-1.45, -8.55, 1.45), (0.0, TY, 0.98), 34)
+        c, tc = cut(t, [0.2 + per, 0.2 + 2 * per])
+        if c == 0:
+            look2((-1.45, -8.55, 1.45), (0.0, TY, 0.98), 34, roll=whip(tc, -15))
+        elif c == 1:
+            look2((-1.15, -8.25, 2.3), (0.05, TY, 0.75), 30, roll=8 + whip(tc, 20))
+        else:
+            look2((0.6, -10.75, 1.05), (0.05, TY, 0.85), 26, roll=-6 + whip(tc, -20), focus=1.25, fstop=3.2)
     elif name == "rule":
         A["root"].location.z = -6
         O["root"].location.z = -6
-        k = smooth(t / dur)
-        x = (5 * W.PITCH + 8) / 2 - 0.5
-        y = -6.6 + 3.4 * k
-        W.look(cam, (x - 1.7, y - 1.0, 1.25), (x, y + 0.5, 0.85), 30)
+        sp = 0.55   # 벨트 속도 m/s
+        for i, b in enumerate(CBALLS):
+            x = 2.4 + sp * t - i * 0.9 + 1.4
+            if 2.5 < x < 7.7:
+                b.location = (x, CY, CZ + 0.01 + BR)
+                b.rotation_euler = (0, -x / BR, 0)
+                if x > GX + 0.75:
+                    BADGES[i].location = (x, CY, CZ + 0.01 + 2 * BR + 0.004)
+            # 도장: 볼이 도장 밑을 지날 때 내려찍기
+            dx = x - (GX + 0.75)
+            if -0.12 < dx < 0.12:
+                STAMP.location.z = CZ + 0.85 - (0.85 - 2 * BR - 0.06) * (1 - abs(dx) / 0.12)
+            if -0.25 < x - GX < 0.25:
+                SCAN.data.materials[0] = W.mat((255, 255, 255), 0, emit=9.0)
+        for j, o in enumerate(BELT):
+            o.location.x = 2.6 + ((j * 0.25 + sp * t) % 5.2)
+        c, tc = cut(t, [dur * 0.5])
+        if c == 0:   # 벨트 옆 트래킹
+            x = 3.8 + 0.4 * tc
+            look2((x, -8.55, 1.05), (x + 0.3, CY, 0.95), 32)
+        else:        # 게이트 아래 낮은 앵글
+            look2((GX + 1.0, CY + 0.95, CZ + 0.12), (GX + 0.2, CY, CZ + 0.75), 18, roll=10 + whip(tc, 18))
     elif name == "field":
         grid_show(True)
         A["root"].location.z = -6
         O["root"].location.z = -6
-        k = smooth(t / (dur * 0.8))
         gx, gy = -2.71 + 6 * 0.38, -4.9 + 3 * 0.38
-        cz = 0.9 + 2.5 * k
-        tx = gx + (-1.0 - gx) * k
-        ty = gy + (-3.2 - gy) * k
         GLOW.scale = (1 + 0.15 * math.sin(t * 6),) * 3
-        W.look(cam, (tx + 0.3, ty - 1.2 - 1.6 * k, cz + 0.12), (tx, ty + 0.3 * k, 0.22), 30 - 4 * k)
+        c, tc = cut(t, [2.4])
+        if c == 0:   # 천장에서 격자로 다이브
+            k = smooth(tc / 2.4)
+            cam.rotation_mode = "XYZ"
+            cam.location = (gx + 0.35 * (1 - k), gy - 0.2, 3.85 - 2.6 * k)
+            cam.rotation_euler = (R(8) * k, 0, R(25) * k)
+            cam.data.lens = 22
+            cam.data.dof.use_dof = False
+        else:        # 빨간 볼에 고정한 채 뒤로 빠지는 줌(배경이 늘어남)
+            k = smooth(tc / (dur - 2.4))
+            d = 1.0 + 3.0 * k
+            lens = 22 * d / 1.0
+            dirv = Vector((0.35, -1.0, 0.55)).normalized()
+            loc = Vector((gx, gy, 0.25)) + dirv * d
+            look2(loc.to_tuple(), (gx, gy, 0.25), min(lens, 90), focus=d, fstop=2.2)
     elif name == "meaning":
         O["root"].location.z = -6
         face(A, "A", "focus")
         tr = dur * 0.36
         if t < tr:
-            u = t / tr * REL_U
-            approach(A, 0.18, u)
+            approach(A, 0.18, t / tr * REL_U)
             BALL.location = hand_pos(A)
         else:
             approach(A, 0.18, REL_U)
             p0 = hand_pos(A)
-            u = min(1.0, REL_U + (t - tr) / 0.5 * (1 - REL_U))
-            approach(A, 0.18, u)
+            approach(A, 0.18, min(1.0, REL_U + (t - tr) / 0.5 * (1 - REL_U)))
             hit_t = dur * 0.82
             s = min(1.0, (t - tr) / (hit_t - tr))
             BALL.location = path(s, p0.x, 0.0, bp=0.62, out=0.42, end=0.06)
@@ -327,19 +476,22 @@ def frame(f):
                 dt = t - hit_t
                 BALL.location = Vector((0.06 - 0.1 * dt, L - 0.95 + 1.6 * dt, BR))
                 pins_pose(PINS, dt)
-        by = BALL.location.y if t >= tr else -2
-        cy = max(-6.2, min(by - 6.0, L - 8.5))
-        W.look(cam, (0.7, cy - 0.6, 2.9), (0.1, cy + 7.0, 0.1), 28)
-    else:  # summary
+        c, tc = cut(t, [tr + 0.45])
+        if c == 0:   # 파울라인에서 투구자를 정면으로
+            look2((0.85, 0.7, 0.45), (0.2, -2.4, 0.75), 22, roll=-6)
+        else:        # 핀 뒤 바닥: 볼이 화면 쪽으로, 핀이 카메라로
+            look2((0.45, L + 0.45, 0.62), (0.0, L - 6.0, 0.08), 26, roll=whip(tc, -14), focus=6.5, fstop=5.6)
+    else:  # summary: 캐릭터 주위를 도는 컷
         face(A, "A", "happy")
         reset(A, (0.55, -8.85, 0), math.pi + 0.35)
         hold(A)
         breathe(A, t)
         breathe(O, t + 1)
-        BALL.location = HIDE
         SOAKB.location = (0, TY, BALL_Z)
-        O["shR"].rotation_euler = (0, R(150), 0)      # 엄지척 대신 손 들기
-        W.look(cam, (1.0, -6.9, 1.7), (0.1, -9.4, 1.0), 32)
+        O["shR"].rotation_euler = (0, R(150), 0)
+        a = R(-35) + R(150) * smooth(t / dur)
+        cx, cy = 0.55, -8.85
+        look2((cx + 2.0 * math.sin(a), cy + 2.0 * math.cos(a), 1.55), (cx - 0.15, cy - 0.3, 0.95), 28)
     if name == "summary":
         ball_at_chest(A, BALL)
 
