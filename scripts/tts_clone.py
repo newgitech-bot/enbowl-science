@@ -44,11 +44,86 @@ prompt = "/tmp/ref.wav"  # 최신 CosyVoice 는 파일 경로를 받음
 spec = json.loads((post / "narration.json").read_text(encoding="utf-8"))
 out = post / outname; out.mkdir(exist_ok=True)
 info = []
+import torch, re
+import numpy as np
+
+
+def synth(text):
+    chunks = [r["tts_speech"] for r in cv.inference_zero_shot(text, prompt_text, prompt, stream=False)]
+    return torch.cat(chunks, dim=1).squeeze(0).cpu().numpy()
+
+
+def trim(x, sr, keep=0.06):
+    """앞뒤 무음을 잘라 내고 끝을 짧게 페이드"""
+    e = np.convolve(np.abs(x), np.ones(int(sr * 0.02)) / int(sr * 0.02), mode="same")
+    th = max(e.max() * 0.04, 1e-4)
+    idx = np.where(e > th)[0]
+    if len(idx) == 0:
+        return x
+    a_, b_ = max(0, idx[0] - int(sr * keep)), min(len(x), idx[-1] + int(sr * keep))
+    y = x[a_:b_].copy()
+    n = int(sr * 0.04); y[-n:] *= np.linspace(1, 0, n)
+    return y
+
+
+def tail_len(x, sr):
+    """마지막 음절이 늘어진 정도: 끝에서 거꾸로 본 '연속 유성음' 길이(초)"""
+    e = np.convolve(np.abs(x), np.ones(int(sr * 0.02)) / int(sr * 0.02), mode="same")
+    th = e.max() * 0.12
+    i = len(e) - 1
+    while i > 0 and e[i] < th:
+        i -= 1
+    j = i
+    while j > 0 and e[j] >= th:
+        j -= int(sr * 0.005)
+    return (i - j) / sr
+
+
+def cer(a, b):
+    a = re.sub(r"[^가-힣0-9]", "", a); b = re.sub(r"[^가-힣0-9]", "", b)
+    d = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        prev, d[0] = d[0], i
+        for j, cb in enumerate(b, 1):
+            prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (ca != cb))
+    return d[len(b)] / max(1, len(a))
+
+
+best_mode = spec.get("clone_mode") == "sentence_best"
+NC = int(spec.get("candidates", 3))
+asr = None
+if best_mode:
+    from faster_whisper import WhisperModel
+    asr = WhisperModel(spec.get("asr_model", "small"), device="cpu", compute_type="int8")
+sr = cv.sample_rate
 for i, line in enumerate(spec["lines"]):
     f = out / f"{i:02d}_{line['scene']}.wav"
-    chunks = [r["tts_speech"] for r in cv.inference_zero_shot(line["text"], prompt_text, prompt, stream=False)]
-    import torch
-    sf.write(str(f), torch.cat(chunks, dim=1).squeeze(0).cpu().numpy(), cv.sample_rate, subtype="PCM_16")
+    if not best_mode:
+        sf.write(str(f), synth(line["text"]), sr, subtype="PCM_16")
+    else:
+        # 문장 단위로 NC 번씩 만들고, 받아쓰기 정확도(CER) + 끝음 늘어짐으로 가장 좋은 것을 고른다
+        sents = [x.strip() for x in re.split(r"(?<=[.?!])\s+", line["text"]) if x.strip()]
+        parts = []
+        for si, sent in enumerate(sents):
+            cands = []
+            for c in range(NC):
+                torch.manual_seed(1000 * i + 10 * si + c)
+                x = trim(synth(sent), sr)
+                tmp = f"/tmp/cand_{i}_{si}_{c}.wav"
+                sf.write(tmp, x, sr, subtype="PCM_16")
+                segs, _ = asr.transcribe(tmp, language="ko", beam_size=5)
+                hyp = " ".join(s_.text.strip() for s_ in segs)
+                score = cer(sent, hyp) + 0.2 * max(0.0, tail_len(x, sr) - 0.25)
+                cands.append((score, c, x, hyp))
+                print(f"  {f.name} 문장{si} 후보{c}: 점수 {score:.3f} 끝음 {tail_len(x, sr):.2f}s | {hyp}", flush=True)
+            cands.sort(key=lambda z: z[0])
+            parts.append(cands[0][2])
+            print(f"  -> 문장{si} 후보{cands[0][1]} 선택", flush=True)
+        gap = np.zeros(int(sr * 0.18))
+        y = parts[0]
+        for p_ in parts[1:]:
+            y = np.concatenate([y, gap, p_])
+        sf.write(str(f), y, sr, subtype="PCM_16")
     with wave.open(str(f)) as w:
         d = w.getnframes() / w.getframerate()
     info.append({**line, "file": f.name, "duration": round(d, 3)})
