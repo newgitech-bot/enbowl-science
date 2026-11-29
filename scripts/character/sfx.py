@@ -121,12 +121,13 @@ def build(spec, out_path):
 
 def add_bgm(spec, path):
     """배경음(bgm.py, 코드로 만든 곡)을 깔고, 목소리·효과음이 나올 때는 자동으로 줄인다.
-    audio.json 에 "bgm": false 를 넣으면 끈다. "bgm_db" 로 기본 크기(-11dB)를 바꿀 수 있다."""
+    audio.json 에 "bgm": false 를 넣으면 끈다. "bgm_db" 로 기본 크기(-11dB)를 바꿀 수 있다.
+    "bgm_style" (bgm.STYLES 중 하나, 기본 lofi) 와 "bgm_seed" 로 장르·변주를 고른다. 릴스마다 장르를 바꾼다."""
     if spec.get("bgm") is False: return
     import os, tempfile
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import bgm
-    x = bgm.make(spec["duration"])
+    x = bgm.make(spec["duration"], spec.get("bgm_style", "lofi"), spec.get("bgm_seed", 0))
     tmp = tempfile.mkdtemp(); b, v = f"{tmp}/bgm.wav", f"{tmp}/voice.wav"
     os.replace(path, v)
     with wave.open(b, "wb") as w:

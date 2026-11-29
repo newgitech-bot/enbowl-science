@@ -1,0 +1,45 @@
+{
+ "shots": [
+  {
+   "name": "hook",
+   "start": 0.0,
+   "end": 7.647
+  },
+  {
+   "name": "why",
+   "start": 7.647,
+   "end": 15.513
+  },
+  {
+   "name": "soak",
+   "start": 15.513,
+   "end": 24.365
+  },
+  {
+   "name": "recover",
+   "start": 24.365,
+   "end": 32.338
+  },
+  {
+   "name": "rule",
+   "start": 32.338,
+   "end": 40.719
+  },
+  {
+   "name": "field",
+   "start": 40.719,
+   "end": 48.092
+  },
+  {
+   "name": "meaning",
+   "start": 48.092,
+   "end": 57.644
+  },
+  {
+   "name": "summary",
+   "start": 57.644,
+   "end": 67.896
+  }
+ ],
+ "total": 67.9
+}
