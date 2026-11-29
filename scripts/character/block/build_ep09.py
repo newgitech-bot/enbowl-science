@@ -12,7 +12,7 @@ POST = Path("posts/2026-12-01-EP09")
 NDIR = Path(sys.argv[1]) if len(sys.argv) > 1 else POST / "narration_clone"
 BASE = [("hook", 5.5), ("why", 7), ("soak", 7), ("recover", 7), ("rule", 7), ("field", 7), ("meaning", 7.5),
         ("summary", 8)]
-LEAD, TAIL = 0.2, 0.45
+LEAD, TAIL = 0.15, 0.3
 TDIR = Path(sys.argv[2]) if len(sys.argv) > 2 else NDIR
 nd = json.load(open(NDIR / "durations.json"))
 dur = {d["scene"]: d["duration"] for d in json.load(open(TDIR / "durations.json"))}
@@ -20,7 +20,7 @@ files = {d["scene"]: d["file"] for d in nd}
 
 shots, t = {}, 0.0
 for name, base in BASE:
-    ln = max(base, dur[name] + LEAD + (3.2 if name == "summary" else TAIL))
+    ln = max(base, dur[name] + LEAD + (2.8 if name == "summary" else TAIL))
     shots[name] = (round(t, 3), round(t + ln, 3))
     t += ln
 TOTAL = round(t, 2)
