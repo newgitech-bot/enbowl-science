@@ -129,16 +129,17 @@ def s_question():
 
 
 # 3. 연구 방법
+# 3. 연구 방법
 def s_method():
     img, d = base()
     rc(d, 100, "카메라로 앞발을 따라갔어요", font("ExtraBold", 56), 78, T["main"])
     a = art("03_camera", h=380, w=400); img.paste(a, (70, 220), a)
-    x0 = 510; y = 240
-    for h, b in [("카메라", "4대, 1초에 100장"), ("표시", "볼링화 앞코·뒤꿈치"), ("투구", "7구 중 3~6번째 4구"), ("속도", "릴리스 속도도 측정")]:
+    x0 = 510; y = 250
+    for h, b in [("어디서", "실제 볼링장"), ("무엇을", "마지막 스텝의 앞발"), ("몇 번", "한 사람당 4구 분석"), ("그리고", "공 속도도 측정")]:
         d.text((x0, y), h, font=font("Bold", 34), fill=T["main"])
         d.text((x0 + 130, y + 2), b, font=font("Medium", 31), fill=T["ink"])
         y += 70
-    ctext(d, W / 2, 650, "대회 3개 에버리지(평균 점수)로 나눈 두 그룹", font("Bold", 38), T["ink"])
+    ctext(d, W / 2, 650, "대회 평균 점수로 두 그룹을 비교했어요", font("Bold", 38), T["ink"])
     bw = 430; gap = 40; xs = (W - bw * 2 - gap) / 2
     for i, (hd, n, avg, col) in enumerate([("엘리트", "18명", "평균 213.2점", T["main"]),
                                            ("아마추어", "12명", "평균 181.3점", T["light"])]):
@@ -148,34 +149,38 @@ def s_method():
         ctext(d, x + bw / 2, yy + 18, hd, font("Bold", 38), WHITE)
         ctext(d, x + bw / 2, yy + 120, n, font("Black", 100), col)
         ctext(d, x + bw / 2, yy + 255, avg, font("SemiBold", 34), T["ink"])
-    rc(d, 1110, "엘리트는 에버리지 200점이 넘는 볼러예요.\n모두 스트라이크를 노리고 던졌어요.", font("Medium", 32), 50, T["gray"])
+    rc(d, 1110, "엘리트는 대회 평균 200점이 넘는 볼러예요.\n모두 스트라이크를 노리고 던졌어요.", font("Medium", 32), 50, T["gray"])
     footer(d); return img
 
 
 # 4. 무엇을 쟀나
 def s_what():
     img, d = base()
-    head(d, "투구마다 앞발이 놓인 자리를 겹쳐 보고", "*얼마나 달랐는지* 쟀어요")
-    x0, x1, y0, y1 = 140, W - 140, 330, 960
+    head(d, "4번 던질 때 앞발이 놓인 자리를 겹쳐 보고", "*매번 같은 자리였는지* 봤어요")
+    x0, x1, y0, y1 = 140, W - 140, 330, 900
     boards(d, x0, y0, x1, y1)
     d.line((x0, y0 + 40, x1, y0 + 40), fill=(220, 70, 60), width=5)
     ctext(d, W / 2, y0 - 2, "파울라인", font("Medium", 26), T["gray"])
-    cx, cy = W / 2, 650
-    for k, (dx, dy) in enumerate([(-22, 10), (18, -16), (-6, 26), (26, 4)]):
-        shoe(d, cx + dx, cy + dy, 1.6, None, outline=T["main"])
-    shoe(d, cx, cy, 1.6, T["main"])
-    # 좌우 화살표
-    ay = cy + 150
-    d.line((cx - 210, ay, cx + 210, ay), fill=T["orange"], width=6)
-    d.polygon([(cx - 230, ay), (cx - 200, ay - 18), (cx - 200, ay + 18)], fill=T["orange"])
-    d.polygon([(cx + 230, ay), (cx + 200, ay - 18), (cx + 200, ay + 18)], fill=T["orange"])
-    chip(d, cx, ay + 34, "좌우", font("Bold", 32), T["orange"], WHITE, h=56)
-    ax = cx + 250
-    d.line((ax, cy - 170, ax, cy + 90), fill=T["main"], width=6)
-    d.polygon([(ax, cy - 190), (ax - 18, cy - 160), (ax + 18, cy - 160)], fill=T["main"])
-    d.polygon([(ax, cy + 110), (ax - 18, cy + 80), (ax + 18, cy + 80)], fill=T["main"])
-    chip(d, ax + 2, cy - 280, "앞뒤", font("Bold", 32), T["main"], WHITE, h=56)
-    note_box(d, 1010, "앞발 위치 = 볼링화 앞코와 뒤꿈치의 가운데\n*좌우*와 *앞뒤*로 나눠 흔들림을 계산했어요.", 170, font("SemiBold", 34))
+    cx, cy = W / 2 - 40, 620
+    for dx, dy in [(-22, 10), (18, -16), (-6, 26), (26, 4)]:
+        shoe(d, cx + dx, cy + dy, 1.5, None, outline=T["main"])
+    shoe(d, cx, cy, 1.5, T["main"])
+    ay = cy + 140
+    d.line((cx - 190, ay, cx + 190, ay), fill=T["orange"], width=6)
+    d.polygon([(cx - 210, ay), (cx - 180, ay - 18), (cx - 180, ay + 18)], fill=T["orange"])
+    d.polygon([(cx + 210, ay), (cx + 180, ay - 18), (cx + 180, ay + 18)], fill=T["orange"])
+    chip(d, cx, ay + 30, "좌우", font("Bold", 32), T["orange"], WHITE, h=56)
+    ax = cx + 270
+    d.line((ax, cy - 160, ax, cy + 80), fill=T["main"], width=6)
+    d.polygon([(ax, cy - 180), (ax - 18, cy - 150), (ax + 18, cy - 150)], fill=T["main"])
+    d.polygon([(ax, cy + 100), (ax - 18, cy + 70), (ax + 18, cy + 70)], fill=T["main"])
+    chip(d, ax, cy - 250, "앞뒤", font("Bold", 32), T["main"], WHITE, h=56)
+    y = 950
+    for lab, col, t in (("좌우", T["orange"], "오른쪽·왼쪽 보드가 달라졌나"), ("앞뒤", T["main"], "파울라인 쪽으로 더 갔나, 덜 갔나")):
+        d.rounded_rectangle((90, y, W - 90, y + 110), radius=26, fill=T["soft"])
+        chip(d, 190, y + 26, lab, font("Bold", 32), col, WHITE, h=58)
+        d.text((290, y + 32), t, font=font("SemiBold", 36), fill=T["ink"])
+        y += 130
     footer(d); return img
 
 
@@ -183,42 +188,41 @@ def bars(d, y, rows, vmax, unit_w):
     for lab, v, col in rows:
         d.text((110, y + 10), lab, font=font("Bold", 38), fill=col)
         x = 330
-        d.rounded_rectangle((x, y, x + v / vmax * unit_w, y + 72), radius=20, fill=col)
-        d.text((x + v / vmax * unit_w + 22, y + 2), f"{v:.3f}", font=font("Black", 60), fill=col)
-        y += 110
+        d.rounded_rectangle((x, y, x + v / vmax * unit_w, y + 60), radius=20, fill=col)
+        d.text((x + v / vmax * unit_w + 22, y - 4), f"{v:.3f}", font=font("Black", 56), fill=col)
+        y += 80
     return y
+
+
+def prints(d, cx, cy, offs, col):
+    for dx, dy in offs:
+        shoe(d, cx + dx, cy + dy, 1.3, None, outline=col)
 
 
 # 5. 결과 1: 좌우
 def s_lr():
     img, d = base()
-    head(d, "슬라이드를 시작하는 순간 앞발의 좌우 흔들림", "*엘리트*가 덜 흔들렸어요")
-    d.rounded_rectangle((90, 320, W - 90, 680), radius=28, fill=WHITE, outline=T["line"], width=3)
-    chip(d, W / 2, 290, "슬라이드 시작 순간 · 좌우", font("Bold", 32), T["main"], WHITE, h=58)
-    bars(d, 400, [("엘리트", 0.013, T["main"]), ("아마추어", 0.019, T["light"])], 0.019, 420)
-    ctext(d, W / 2, 620, "두 그룹 차이가 통계적으로 의미 있었어요", font("Medium", 30), T["gray"])
-    d.rounded_rectangle((90, 730, W - 90, 1020), radius=28, fill=WHITE, outline=T["line"], width=3)
-    chip(d, W / 2, 700, "마지막 스텝 전체 · 좌우", font("Bold", 32), T["main"], WHITE, h=58)
-    bars(d, 800, [("엘리트", 0.014, T["main"]), ("아마추어", 0.019, T["light"])], 0.019, 420)
-    rc(d, 1060, "값이 작을수록 투구마다 같은 자리에 놓였다는 뜻이에요.\n원문에 단위가 없어 숫자를 그대로 옮겼어요.", font("Medium", 30), 48, T["gray"])
+    head(d, "앞발이 좌우로 흔들린 정도", "*엘리트*는 매번 비슷한 보드였어요")
+    x0, x1, y0, y1 = 90, W - 90, 320, 700
+    for i, (lab, offs, col) in enumerate((("엘리트", [(-10, 6), (8, -14), (-3, 18), (11, 3)], T["main"]),
+                                          ("아마추어", [(-50, 10), (34, -16), (-16, 24), (54, 0)], T["light"]))):
+        bx0 = x0 + i * (x1 - x0) / 2 + 10; bx1 = bx0 + (x1 - x0) / 2 - 20
+        boards(d, bx0, y0, bx1, y1, n=7)
+        prints(d, (bx0 + bx1) / 2, (y0 + y1) / 2 + 20, offs, col if i == 0 else (90, 110, 170))
+        chip(d, (bx0 + bx1) / 2, y0 - 28, lab, font("Bold", 32), col, WHITE, h=58)
+    ctext(d, W / 2, y1 + 14, "그림은 이해를 돕는 모식도예요", font("Medium", 26), T["gray"])
+    d.rounded_rectangle((90, 780, W - 90, 1040), radius=28, fill=WHITE, outline=T["line"], width=3)
+    ctext(d, W / 2, 806, "좌우 흔들림 값 (작을수록 일정해요)", font("SemiBold", 32), T["ink"])
+    bars(d, 870, [("엘리트", 0.013, T["main"]), ("아마추어", 0.019, T["light"])], 0.019, 420)
+    note_box(d, 1080, "엘리트가 *약 3분의 1 작았어요.*\n원문에 단위가 없어 숫자를 그대로 옮겼어요.", 170, font("SemiBold", 34))
     footer(d); return img
 
 
-def rbig(d, cx, y, label, r, col, sub):
-    chip(d, cx, y, label, font("Bold", 32), col, WHITE, h=58)
-    ctext(d, cx, y + 90, f"r = {r}", font("Black", 96), col)
-    ctext(d, cx, y + 220, sub, font("Medium", 30), T["gray"])
-
-
-# 6. 결과 2: 상관
+# 6. 결과 2: 30명 전체
 def s_corr():
     img, d = base()
-    head(d, "앞발의 좌우 흔들림이 작을수록", "*에버리지*가 높았어요")
-    d.line((W / 2, 330, W / 2, 620), fill=T["line"], width=4)
-    rbig(d, W * 0.27, 340, "슬라이드 시작 순간", "-0.46", T["main"], "좌우 흔들림 vs 에버리지")
-    rbig(d, W * 0.73, 340, "마지막 스텝 전체", "-0.40", T["main"], "좌우 흔들림 vs 에버리지")
-    # 개념 산점도(모식도)
-    x0, y0, x1, y1 = 260, 690, W - 260, 1020
+    head(d, "30명 전체로 봐도 같았어요", "*좌우가 일정할수록* 점수가 높은 편")
+    x0, y0, x1, y1 = 240, 340, W - 160, 820
     d.line((x0, y1, x1, y1), fill=T["gray"], width=3); d.line((x0, y0, x0, y1), fill=T["gray"], width=3)
     import random
     rnd = random.Random(10)
@@ -226,67 +230,66 @@ def s_corr():
         t = i / 29
         px = x0 + 30 + t * (x1 - x0 - 60); py = y0 + 30 + t * (y1 - y0 - 60) + rnd.uniform(-120, 120)
         py = min(max(py, y0 + 14), y1 - 14)
-        d.ellipse((px - 10, py - 10, px + 10, py + 10), fill=T["main"])
+        d.ellipse((px - 11, py - 11, px + 11, py + 11), fill=T["main"])
     d.line((x0 + 30, y0 + 30, x1 - 30, y1 - 30), fill=T["orange"], width=4)
-    ctext(d, (x0 + x1) / 2, y1 + 14, "좌우 흔들림 →", font("Medium", 28), T["gray"])
-    d.text((x0 - 150, y0 + 10), "에버리지", font=font("Medium", 28), fill=T["gray"])
-    d.text((x0 - 120, y0 + 46), "↑", font=font("Medium", 28), fill=T["gray"])
-    ctext(d, W / 2, 1080, "점 그림은 이해를 돕는 모식도예요", font("Medium", 26), T["gray"])
-    note_box(d, 1130, "r 은 -1에 가까울수록 반대로 함께 움직여요.\n-0.46 은 *중간 정도*의 관계예요.", 150, font("SemiBold", 32))
+    ctext(d, (x0 + x1) / 2, y1 + 14, "앞발 좌우 흔들림 →", font("Medium", 30), T["gray"])
+    d.text((x0 - 170, y0 + 10), "평균 점수", font=font("Medium", 30), fill=T["gray"])
+    d.text((x0 - 130, y0 + 50), "↑", font=font("Medium", 30), fill=T["gray"])
+    ctext(d, W / 2, 880, "점 하나가 볼러 한 명이에요 (이해를 돕는 모식도)", font("Medium", 26), T["gray"])
+    note_box(d, 950, "앞발이 매번 같은 보드에 놓인 볼러일수록\n평균 점수가 *높은 편*이었어요.", 170, font("SemiBold", 36))
+    rc(d, 1160, "딱 맞아떨어지는 관계는 아니고,\n중간 정도의 경향이 보였다는 뜻이에요.", font("Medium", 30), 46, T["gray"])
     footer(d); return img
 
 
 # 7. 결과 3: 앞뒤
 def s_ap():
     img, d = base()
-    head(d, "앞뒤 방향은 반대였어요", "*엘리트*가 더 달랐어요")
+    head(d, "파울라인까지 미끄러지는 거리는", "*엘리트*가 더 들쭉날쭉했어요")
     paste_c(img, art("07_stop", h=430, w=700), W / 2, 300)
-    d.rounded_rectangle((90, 770, W - 90, 1010), radius=28, fill=WHITE, outline=T["line"], width=3)
-    chip(d, W / 2, 740, "슬라이드 시작 순간 · 앞뒤", font("Bold", 32), T["main"], WHITE, h=58)
-    rc(d, 830, "투구마다 앞뒤 위치가 *엘리트*가 더 달랐고", font("SemiBold", 38), 56, T["ink"], hl=T["main"])
-    ctext(d, W / 2, 900, "앞뒤 흔들림 vs 에버리지  r = 0.46", font("Black", 50), T["main"])
-    note_box(d, 1060, "앞뒤로는 많이 흔들린 볼러가\n오히려 *에버리지가 높았어요.*", 170, font("SemiBold", 36))
+    d.rounded_rectangle((90, 790, W - 90, 1000), radius=28, fill=WHITE, outline=T["line"], width=3)
+    rc(d, 822, "앞뒤 방향은 좌우와 반대였어요.\n앞뒤가 들쭉날쭉한 볼러일수록\n*점수도 높은 편*이었어요.", font("SemiBold", 38), 52, T["ink"], hl=T["main"])
+    note_box(d, 1050, "앞뒤 흔들림은 꼭\n*나쁜 신호가 아니었어요.*", 170, font("SemiBold", 36))
     footer(d); return img
 
 
 # 8. 결과 4: 속도
 def s_speed():
     img, d = base()
-    head(d, "릴리스 속도(공이 손을 떠나는 순간의 속도)", "*빠를수록* 에버리지가 높았어요")
-    d.line((W / 2, 340, W / 2, 640), fill=T["line"], width=4)
-    rbig(d, W * 0.27, 350, "릴리스 속도", "0.59", T["main"], "vs 에버리지")
-    rbig(d, W * 0.73, 350, "릴리스 속도", "0.52", T["orange"], "vs 앞발 최고 속도")
-    d.rounded_rectangle((90, 690, W - 90, 1000), radius=28, fill=WHITE, outline=T["line"], width=3)
-    rc(d, 720, "릴리스 속도는 앞발 움직임과도 함께 갔어요", font("Bold", 36), 54, T["main"])
-    for i, (t, v) in enumerate([("앞발 최고 속도", "r = 0.52"), ("앞발 최고 가속", "r = 0.39"), ("앞발 최고 감속", "r = -0.48")]):
-        y = 800 + i * 62
-        d.text((180, y), t, font=font("SemiBold", 34), fill=T["ink"])
-        d.text((W - 180 - d.textlength(v, font=font("Bold", 36)), y), v, font=font("Bold", 36), fill=T["main"])
-    note_box(d, 1050, "모두 상관관계예요. 빠르게 던져서\n점수가 높아졌는지는 *알 수 없어요.*", 170, font("SemiBold", 34))
+    head(d, "공이 손을 떠나는 속도도 쟀더니", "*빠른 볼러*일수록 점수가 높은 편")
+    a = art("09_explain", h=420, w=360); img.paste(a, (70, 320), a)
+    y = 340
+    for h, t in (("공이 빠르면", "평균 점수도 높은 편"), ("공이 빠르면", "앞발도 더 빠르게 움직여요")):
+        x = 460
+        d.rounded_rectangle((x, y, W - 80, y + 180), radius=26, fill=WHITE, outline=T["line"], width=3)
+        d.rounded_rectangle((x, y, x + 16, y + 180), radius=8, fill=T["main"])
+        d.text((x + 40, y + 28), h, font=font("Bold", 38), fill=T["main"])
+        d.text((x + 40, y + 92), t, font=font("SemiBold", 34), fill=T["ink"])
+        y += 210
+    note_box(d, 860, "연구진은 이 빠른 속도 때문에\n*앞뒤 위치가 흔들린다*고 봤어요.", 170, font("SemiBold", 36))
+    rc(d, 1080, "다만 공을 빠르게 던져서 점수가 오른 건지는\n이 연구로 알 수 없어요.", font("Medium", 32), 50, T["gray"])
     footer(d); return img
 
 
 # 9. 연구진의 해석
 def s_why():
     img, d = base()
-    rc(d, 100, "엘리트는 왜 앞뒤로 더 흔들릴까요?", font("ExtraBold", 54), 76, T["main"])
-    a = art("09_explain", h=420, w=360); img.paste(a, (60, 230), a)
-    cards = [("공이 빠르면", "파울라인 앞에서 멈추려고", "앞뒤 위치를 그때그때 맞춰요"),
-             ("그래서 엘리트는", "앞뒤보다 좌우를", "일정하게 지키는 쪽을 챙겨요")]
-    y = 230
-    for h, l1, l2 in cards:
-        x = 450
-        d.rounded_rectangle((x, y, W - 80, y + 200), radius=26, fill=WHITE, outline=T["line"], width=3)
-        d.rounded_rectangle((x, y, x + 16, y + 200), radius=8, fill=T["main"])
-        d.text((x + 40, y + 26), h, font=font("Bold", 38), fill=T["main"])
-        for k, t in enumerate((l1, l2)):
-            f = font("Medium", 32); assert d.textlength(t, font=f) < W - 80 - x - 50, t
-            d.text((x + 40, y + 86 + k * 46), t, font=f, fill=T["ink"])
-        y += 230
-    rc(d, 730, "속도가 빨라지면 정확도를 지키기 어려워서", font("Medium", 40), 58, T["ink"])
-    rc(d, 794, "*좌우 방향*을 먼저 지킨다는 해석이에요", font("ExtraBold", 50), 76, T["main"], mark=T["mark"])
-    note_box(d, 940, "직접 잰 결과가 아니라 *연구진의 해석*이에요.", 120, font("SemiBold", 36))
-    rc(d, 1100, "연구진은 연습 때 어프로치나 레인에\n표시나 선을 두고 발 위치를 맞춰 보라고 권했어요.", font("Medium", 32), 50, T["gray"])
+    rc(d, 100, "잘 치는 볼러는 어떻게 맞출까요?", font("ExtraBold", 54), 76, T["main"])
+    steps = [("1", "공을 빠르게 던지면 스텝도 빨라져요"),
+             ("2", "파울라인을 넘지 않으려고"),
+             ("", "멈추는 자리를 그때그때 맞춰요"),
+             ("3", "대신 좌우 보드는 매번 지켜요")]
+    y = 250
+    for n, t in steps:
+        if n:
+            d.ellipse((110, y, 180, y + 70), fill=T["main"])
+            ctext(d, 145, y + 10, n, font("Bold", 40), WHITE)
+        f = font("SemiBold", 40); assert d.textlength(t, font=f) < W - 330, t
+        d.text((210, y + 8), t, font=f, fill=T["ink"])
+        y += 100 if n != "2" else 70
+    rc(d, 700, "앞뒤는 조금 달라져도", font("Medium", 44), 62, T["ink"])
+    rc(d, 768, "*좌우는 같은 보드*를 지켜요", font("ExtraBold", 58), 80, T["main"], mark=T["mark"])
+    note_box(d, 920, "직접 잰 결과가 아니라 *연구진의 해석*이에요.", 120, font("SemiBold", 36))
+    rc(d, 1090, "연구진은 연습 때 어프로치에 표시를 두고\n발 위치를 맞춰 보라고 권했어요.", font("Medium", 32), 50, T["gray"])
     footer(d); return img
 
 
@@ -302,9 +305,9 @@ def s_summary():
             d.text((300, y + 18 + i * 50), t, font=f, fill=WHITE if fill == T["main"] else T["ink"])
         return y + 58 + 50 * len(lines) + 22
     y = 140
-    y = sec(y, "결과", ["좌우 흔들림: 엘리트 0.013 vs 0.019", "좌우 흔들림 작을수록 에버리지 높음", "앞뒤 흔들림은 엘리트가 더 컸음", "릴리스 속도 빠를수록 에버리지 높음"], T["soft"])
-    y = sec(y, "연구 시사점", ["슬라이드가 멈춘 보드 번호를 매번 확인", "파울라인 거리보다 좌우 보드 먼저", "연습 때 어프로치에 표시 두고 맞추기"], T["main"])
-    y = sec(y, "한계", ["볼러 30명, 한 사람당 4구 분석", "상관관계라 원인은 알 수 없음", "오일 상태·볼 종류는 다루지 않음"], T["soft"])
+    y = sec(y, "결과", ["엘리트는 앞발이 매번 비슷한 보드", "좌우가 일정할수록 점수 높은 편", "멈추는 거리는 엘리트가 더 들쭉날쭉", "공이 빠를수록 점수 높은 편"], T["soft"])
+    y = sec(y, "연구 시사점", ["던진 뒤 앞발이 멈춘 보드 번호 보기", "파울라인 거리보다 좌우 보드 먼저", "연습 때 어프로치에 표시 두고 맞추기"], T["main"])
+    y = sec(y, "한계", ["볼러 30명, 한 사람당 4구 분석", "발 때문에 점수가 오른 건지는 모름", "오일 상태·볼 종류는 다루지 않음"], T["soft"])
     a = art("10_cheer", h=1290 - y - 20, w=360); paste_c(img, a, W / 2, y)
     f = font("Regular", 22)
     ctext(d, W / 2, H - 52, "출처: Razman, Wan Abas & Abu Othman (2010), ISBS Proceedings Archive", f, T["gray"])
