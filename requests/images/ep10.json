@@ -6,6 +6,51 @@
       "prompt": "Cover scene. Bright clean bowling alley approach seen from a low angle slightly to the side, glossy light-wood approach floor with small dot markers on the floor, the foul line ahead and the lane with white pins far in the background. The fox is in the middle of its final sliding step: the front foot sliding forward on the floor, the back leg extended behind, low balanced posture, one arm swinging a cobalt bowling ball forward near the floor, the other arm out to the side for balance, focused face. A few faint light footprints on the approach show the fox's straight path. Character in the upper-middle part of the frame; keep the bottom third of the image calm and simple (plain approach floor) so text can be placed there later. Vertical portrait composition.",
       "size": "1024x1536",
       "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep10/02_puzzle.png",
+      "refs": [
+        "assets/gpt/ep10/01_cover.png"
+      ],
+      "prompt": "Plain white background, no scenery, character only, centered, full body with some margin around. IMPORTANT ANATOMY: exactly two arms, two legs and one tail. The fox stands facing the viewer holding a cobalt bowling ball in one hand, looking down at its own feet with a puzzled face, the other hand scratching its head, a small sweat drop (no symbols or text).",
+      "size": "1024x1024",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep10/03_camera.png",
+      "refs": [
+        "assets/gpt/ep10/01_cover.png"
+      ],
+      "prompt": "Plain white background, no scenery, character only, centered, full body with some margin around. IMPORTANT ANATOMY: exactly two arms, two legs and one tail. The fox stands next to a small video camera on a tripod, looking at the camera's flip-out screen with a curious focused face, one hand on the tripod. A cobalt bowling ball rests on the floor beside its feet. The camera screen is plain and empty (no text).",
+      "size": "1024x1024",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep10/07_stop.png",
+      "refs": [
+        "assets/gpt/ep10/01_cover.png"
+      ],
+      "prompt": "Plain white background, no scenery, character only, centered, full body with some margin around. IMPORTANT ANATOMY: exactly two arms, two legs and one tail. The fox finishes a long sliding step and stops with its front shoe just before a thin red line on the floor, low balanced posture, both arms out to the sides for balance, a little surprised but relieved face. Only the thin red line on the floor, nothing else.",
+      "size": "1024x1024",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep10/09_explain.png",
+      "refs": [
+        "assets/gpt/ep10/01_cover.png"
+      ],
+      "prompt": "Plain white background, no scenery, character only, centered, full body with some margin around. IMPORTANT ANATOMY: exactly two arms, two legs and one tail. The fox stands like a teacher, pointing with one hand to its side at empty space, gentle confident smile, the other hand holding a cobalt bowling ball against its chest.",
+      "size": "1024x1024",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep10/10_cheer.png",
+      "refs": [
+        "assets/gpt/ep10/01_cover.png"
+      ],
+      "prompt": "Plain white background, no scenery, character only, centered, full body with some margin around. IMPORTANT ANATOMY: exactly two arms, two legs and one tail. The fox jumps happily with both arms raised in celebration, big smile, tail fluffed up, a cobalt bowling ball on the floor beside it.",
+      "size": "1024x1024",
+      "quality": "medium"
     }
   ]
 }
