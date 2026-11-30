@@ -1,0 +1,30 @@
+{
+  "format": "carousel",
+  "ep": 10,
+  "publish_date": "2026-12-03",
+  "kind": "논문 리뷰",
+  "topic": "생체역학 · 투구 스텝",
+  "cover": {
+    "hook": "같은 자리에서 던져도 들쭉날쭉할 때\n슬라이드 발부터 확인해 보세요",
+    "sub": "볼러 30명의 마지막 스텝 연구 (ISBS, 2010)"
+  },
+  "character": "여우 볼러 (코발트 셔츠, 민트 깃)",
+  "palette": {
+    "main": "#2747A3",
+    "mark": "#A6EDD0",
+    "note": "코발트 + 민트 (EP08 딥 틸 + 코랄과 다르게)"
+  },
+  "images": {
+    "generator": "GPT Image (image-gen.yml)",
+    "count": 6,
+    "dir": "assets/gpt/ep10"
+  },
+  "source": {
+    "citation": "Razman R., Wan Abas W.A.B., Abu Othman N.A. (2010). Front foot slide variability and its relation to tenpin bowling performance. ISBS Conference Proceedings Archive, 28th International Conference on Biomechanics in Sports.",
+    "url": "https://ojs.ub.uni-konstanz.de/cpa/article/view/4583",
+    "fulltext": "https://ojs.ub.uni-konstanz.de/cpa/article/view/4583/4270"
+  },
+  "caption": "BOWLING SCIENCE EP.10 | 논문 리뷰\n같은 자리에 서서 던져도 공이 들쭉날쭉할 때, 슬라이드하는 발이 좌우로 흔들리는지 확인해 보세요\n\n같은 보드에 서서 같은 목표를 보고 던졌는데, 공이 지나가는 자리가 매번 조금씩 달라지는 경우가 있어요. 팔 스윙이 문제일까요, 발이 문제일까요?\n\n스윙만 계속 고치는데도 공이 왜 자꾸 다른 데로 가는지 답답해지죠.\n\n점수가 높은 볼러일수록 마지막 스텝에서 앞발이 매번 같은 보드에 놓였어요.\n\n말레이시아 말라야대 연구진이 볼러 30명의 마지막 스텝을 카메라로 찍은 연구가 있어요. 대회 평균 점수가 200점이 넘는 엘리트 18명(평균 213.2점)과 아마추어 12명(평균 181.3점)을 비교했어요.\n\n한 사람이 스트라이크를 노리고 4번 던질 때, 앞발이 매번 같은 자리에 놓였는지 봤어요. 오른쪽·왼쪽으로 달라졌는지(좌우)와 파울라인 쪽으로 더 가고 덜 갔는지(앞뒤)를 따로 쟀어요.\n\n먼저 좌우예요. 엘리트는 앞발이 매번 비슷한 보드에 놓였고, 아마추어는 그보다 더 들쭉날쭉했어요. 흔들림 값이 엘리트 0.013, 아마추어 0.019로 엘리트가 약 3분의 1 작았어요(원문에 단위가 없어 숫자 그대로 옮겼어요).\n\n30명 전체로 봐도 같았어요. 앞발의 좌우 위치가 일정한 볼러일수록 평균 점수가 높은 편이었어요.\n\n앞뒤는 반대였어요. 파울라인까지 얼마나 미끄러져 가는지는 오히려 엘리트가 매번 더 달랐어요. 앞뒤가 들쭉날쭉한 볼러일수록 점수도 높은 편이었어요.\n\n공 속도도 함께 쟀어요. 공이 손을 떠나는 속도가 빠른 볼러일수록 평균 점수가 높은 편이었고, 앞발도 더 빠르게 움직였어요.\n\n연구진은 이렇게 봤어요. 공을 빠르게 던지면 스텝도 빨라지니까, 파울라인을 넘지 않으려고 멈추는 자리를 그때그때 맞추게 돼요. 그래서 잘 치는 볼러는 앞뒤는 조금 달라져도 좌우만큼은 같은 보드를 지킨다는 거예요.\n\n그러니 다음 게임에서는 공을 던진 뒤 앞발이 멈춘 보드 번호를 한 번씩 내려다보세요. 파울라인까지의 거리보다 좌우 보드가 매번 같은지를 먼저 보면 돼요. 연구진도 연습 때 어프로치에 표시를 두고 발 위치를 맞춰 보라고 권했어요.\n\n다만 30명만 본 연구이고, 한 사람당 4구만 분석했어요. 발이 일정해서 점수가 높은 건지, 잘 치는 사람이라 발도 일정한 건지는 이 연구로 알 수 없어요. 레인 오일 상태와 볼 종류는 따로 다루지 않았어요.\n\n출처: Razman, R., Wan Abas, W. A. B., & Abu Othman, N. A. (2010). Front foot slide variability and its relation to tenpin bowling performance. ISBS Conference Proceedings Archive, 28th International Conference on Biomechanics in Sports.\n\n#볼링 #볼링사이언스 #볼링논문 #볼링슬라이드 #볼링스텝 #스포츠과학 #볼링레슨 #볼링자세 #앤볼 #Enbowl",
+  "style": "card-v2-2d",
+  "note": "카드 10장. scripts/cards/ep10.py 로 생성."
+}
