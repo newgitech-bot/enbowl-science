@@ -281,7 +281,7 @@ def frame(f):
             look2((MX - 5.5, MY - 0.25, 0.6), (MX, MY - 0.2, 0.55), 60, roll=whip(tc, 12), focus=5.5, fstop=3.2)
         else:        # 발에서 머리로 틸트 업
             k = smooth(tc / (dur * 0.28))
-            look2((MX - 1.2, MY - 2.0, 0.25 + 0.75 * k), (MX, MY - 0.3, 0.2 + 0.65 * k), 20, roll=-10 + 14 * k)
+            look2((MX - 1.2, MY - 2.0, 0.25 + 0.65 * k), (MX, MY - 0.3, 0.2 + 0.5 * k), 20, roll=-10 + 14 * k)
     elif name == "same":
         for J, ph in ((U, 0), (A, 0.7), (G, 1.4)):
             breathe(J, t + ph)

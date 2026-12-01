@@ -9,9 +9,9 @@ from pathlib import Path
 
 POST = Path("posts/2026-12-04-EP11")
 NDIR = Path(sys.argv[1]) if len(sys.argv) > 1 else POST / "narration_clone"
-BASE = [("hook", 6.5), ("groups", 7), ("measure", 7), ("same", 6), ("hipext", 8), ("hiprot", 6.5), ("meaning", 7.5),
+BASE = [("hook", 6.5), ("groups", 7), ("measure", 7), ("same", 6), ("hipext", 8), ("hiprot", 5.8), ("meaning", 7.5),
         ("summary", 8)]
-LEAD, TAIL = 0.15, 0.5
+LEAD, TAIL = 0.15, 0.3
 TDIR = Path(sys.argv[2]) if len(sys.argv) > 2 else NDIR
 nd = json.load(open(NDIR / "durations.json"))
 dur = {d["scene"]: d["duration"] for d in json.load(open(TDIR / "durations.json"))}
@@ -19,7 +19,7 @@ files = {d["scene"]: d["file"] for d in nd}
 
 shots, t = {}, 0.0
 for name, base in BASE:
-    ln = max(base, dur[name] + LEAD + (3.2 if name == "summary" else TAIL))
+    ln = max(base, dur[name] + LEAD + (2.7 if name == "summary" else TAIL))
     shots[name] = (round(t, 3), round(t + ln, 3))
     t += ln
 TOTAL = round(t, 2)
@@ -40,7 +40,7 @@ E = lambda n: shots[n][1]  # noqa: E731
 
 captions = [
     (S("hook"), E("hook"), "다리를 다친 선수,\n*좌우 차이*가 달랐어요"),
-    (S("groups"), E("groups"), "국가대표·대학 선수\n*39명*을 세 집단으로"),
+    (S("groups"), E("groups"), "국가대표 포함 선수\n*39명*을 세 집단으로"),
     (S("measure"), E("measure"), "관절마다\n*양쪽 힘*을 따로 측정"),
     (S("same"), E("same"), "힘의 크기는\n세 집단이 *비슷*"),
     (S("hipext"), E("hipext"), "다리를 *뒤로 미는* 힘\n좌우 차이"),
