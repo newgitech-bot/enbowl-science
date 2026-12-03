@@ -181,9 +181,10 @@ def render(spec, frames_dir, out):
                 k = min(ease((t - lb["start"]) / 0.3), ease((lb["end"] - t) / 0.2))
                 im = chip(lb["text"], 50, tuple(lb["color"]))
                 paste(fr, im, lb["x"] - im.width / 2, lb["y"], k, rise=20)
-        g = spec.get("gauges")
-        if g and g["start"] <= t < g["end"]:
-            gauges(fr, g, t - g["start"], min(1, ease((g["end"] - t) / 0.2)))
+        gs = spec.get("gauges")
+        for g in (gs if isinstance(gs, list) else [gs] if gs else []):   # 하나(dict) 또는 여러 개(list)
+            if g["start"] <= t < g["end"]:
+                gauges(fr, g, t - g["start"], min(1, ease((g["end"] - t) / 0.2)))
         if cnt and cnt["start"] <= t < cnt["end"]:
             k = ease((t - cnt["start"] - 0.3) / 1.6)
             v = cnt["from"] + (cnt["to"] - cnt["from"]) * k

@@ -1,0 +1,45 @@
+{
+ "shots": [
+  {
+   "name": "hook",
+   "start": 0.0,
+   "end": 7.932
+  },
+  {
+   "name": "groups",
+   "start": 7.932,
+   "end": 16.879
+  },
+  {
+   "name": "measure",
+   "start": 16.879,
+   "end": 25.443
+  },
+  {
+   "name": "same",
+   "start": 25.443,
+   "end": 31.506
+  },
+  {
+   "name": "hipext",
+   "start": 31.506,
+   "end": 40.907
+  },
+  {
+   "name": "hiprot",
+   "start": 40.907,
+   "end": 46.707
+  },
+  {
+   "name": "meaning",
+   "start": 46.707,
+   "end": 55.345
+  },
+  {
+   "name": "summary",
+   "start": 55.345,
+   "end": 65.485
+  }
+ ],
+ "total": 65.49
+}
