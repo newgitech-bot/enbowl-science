@@ -1,4 +1,5 @@
 """나레이션 자막 만들기: narration.json + audio.json(voice 시작 시각) + durations.json → 자막 구간 목록.
+강조할 숫자·핵심어는 sub 에서 *100위* 처럼 별표로 감싼다(노란색).
 문장마다 "sub" 가 있으면 그걸 쓰고(숫자는 아라비아 숫자로 적은 자막용 문장), 없으면 "text" 를 쓴다.
 한 덩어리는 한 줄 18자 안팎으로 자르고, 목소리 길이를 글자 수 비율로 나눠 시간을 정한다.
 사용: python subtitles.py POST_DIR SPEC_JSON   (SPEC_JSON 의 "subtitles" 를 채워 다시 저장)
@@ -8,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-MAXC = 18
+MAXC = 15
 
 
 def chunks(text):
@@ -34,7 +35,15 @@ def chunks(text):
                 out[-1] += " " + cur
             else:
                 out.append(cur)
-    return [c.rstrip(",.") for c in out]
+    out = [c.rstrip(",.") for c in out]
+    # *강조* 가 덩어리 경계에서 잘리면 양쪽을 닫고 다시 연다
+    fixed, open_ = [], False
+    for c in out:
+        if open_: c = "*" + c
+        if c.count("*") % 2: c += "*"; open_ = True
+        else: open_ = False
+        fixed.append(c.replace("**", ""))
+    return fixed
 
 
 def build(post):
@@ -54,10 +63,10 @@ def build(post):
         key = "/".join(Path(path).parts[-2:])
         total = dur.get(key) or 3.0
         cs = chunks(line.get("sub") or line["text"])
-        n = sum(len(c) for c in cs) or 1
+        n = sum(len(c.replace("*", "")) for c in cs) or 1
         t = start
         for c in cs:
-            d = total * len(c) / n
+            d = total * len(c.replace("*", "")) / n
             subs.append({"start": round(t, 2), "end": round(t + d, 2), "text": c})
             t += d
     return subs
