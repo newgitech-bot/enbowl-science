@@ -58,6 +58,18 @@ def caption_stroke(text, size=86):
         y += lh
     return img
 
+def subtitle(text, size=50):
+    """나레이션 자막: 하단, 반투명 어두운 상자 + 흰 글자 (한 줄)"""
+    f = font("Bold", size)
+    tw = ImageDraw.Draw(Image.new("RGB", (1, 1))).textlength(text, font=f)
+    img = Image.new("RGBA", (int(tw + 56), int(size * 1.6)), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((0, 0, img.width - 1, img.height - 1), 18, fill=(14, 14, 22, 170))
+    d.text((28, size * 0.26), text, font=f, fill=WHITE)
+    return img
+
+SUB_Y = 1470
+
 def chip(text, size=46, bg=ORANGE, fg=WHITE):
     f = font("Bold", size)
     tw = ImageDraw.Draw(Image.new("RGB", (1, 1))).textlength(text, font=f)
@@ -153,6 +165,7 @@ def render(spec, frames_dir, out):
     caps = [(c["start"], c["end"], cap_fn(c["text"])) for c in spec["captions"]]
     chips = [(c["start"], c["end"], chip(c["text"]), c["y"]) for c in spec.get("chips", [])]
     cnt = spec.get("counter")
+    subs = [(c["start"], c["end"], subtitle(c["text"])) for c in spec.get("subtitles") or [] if isinstance(c, dict)]
     n = spec["frames"]
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
            "-r", str(FPS), "-i", "-", "-i", AUDIO, "-shortest",
@@ -199,9 +212,14 @@ def render(spec, frames_dir, out):
             paste(fr, lay, 0, 0, a, rise=0)
         if t >= summ["start"]:
             summary_card(fr, summ, t - summ["start"])
-        p.stdin.write(fr.convert("RGB").tobytes())
         if i == int(1.5 * FPS):
             fr.convert("RGB").save(Path(out).with_name("cover.jpg"), quality=92)
+        if t < summ["start"]:
+            for s, e, im in subs:
+                if s <= t < e:
+                    k = min(ease((t - s) / 0.12), ease((e - t) / 0.12))
+                    paste(fr, im, (W - im.width) / 2, SUB_Y, k, rise=0)
+        p.stdin.write(fr.convert("RGB").tobytes())
     p.stdin.close(); p.wait()
 
 if __name__ == "__main__":
