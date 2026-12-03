@@ -152,7 +152,7 @@ def face(P, hz, kind):
         box((0.19 * k, fy, hz - 0.08), (0.09, 0.008, 0.03), BLUSH, 0.006, P=P)
 
 
-def character(loc=(0, 0, 0), rot_z=0.0, kind="smile", shirt=ORANGE, hair="band", pants=NAVY, scale=1.0):
+def character(loc=(0, 0, 0), rot_z=0.0, kind="smile", shirt=ORANGE, hair="band", pants=NAVY, scale=1.0, skin=FACE):
     """관절: root > hips > head / shL / shR,  root > legL / legR.  정면 -y.  키 약 1.43."""
     root = empty("root", loc, rot=(0, 0, rot_z))
     root.scale = (scale,) * 3
@@ -172,7 +172,7 @@ def character(loc=(0, 0, 0), rot_z=0.0, kind="smile", shirt=ORANGE, hair="band",
     box((0, -0.176, 0.27), (0.05, 0.01, 0.05), WHITE, 0.01, P=hips)
     head = empty("head", (0, 0, 0.46), hips)
     hz = 0.31
-    box((0, 0, hz), (0.62, 0.58, 0.58), FACE, 0.035, P=head)
+    box((0, 0, hz), (0.62, 0.58, 0.58), skin, 0.035, P=head)
     if hair == "band":
         box((0, 0, hz + 0.27), (0.64, 0.6, 0.1), (24, 24, 28), P=head)
         box((0, 0, hz + 0.19), (0.645, 0.605, 0.075), ORANGE, 0.01, P=head)
@@ -194,7 +194,7 @@ def character(loc=(0, 0, 0), rot_z=0.0, kind="smile", shirt=ORANGE, hair="band",
     for k, nm in ((-1, "R"), (1, "L")):
         sh = empty("sh" + nm, (0.31 * k, 0, 0.38), hips)
         box((0, 0, -0.14), (0.13, 0.13, 0.3), shirt, P=sh)
-        box((0, 0, -0.33), (0.11, 0.11, 0.11), FACE, P=sh)
+        box((0, 0, -0.33), (0.11, 0.11, 0.11), skin, P=sh)
         J["sh" + nm] = sh
         J["hand" + nm] = empty("hand" + nm, (0, -0.02, -0.33), sh)
     J["hz"] = hz

@@ -70,6 +70,11 @@ BOWLING SCIENCE EP.NN | 논문 리뷰   (또는 연구 리뷰 / 볼링 뉴스)
 - **배경음 자동, 릴스마다 다른 장르** (2026-11-29 준서님 요청): `sfx.py` 가 `bgm.py`(코드로 만든 곡)를 깔고 목소리 나올 때 줄인다. audio.json 에 `"bgm_style"`(`bgm.STYLES`: lofi · pizzicato · funk · synthwave · chiptune · bossa)과 `"bgm_seed"`(EP 번호)를 넣는다. **최근 3편과 다른 장르**를 고르고 내용 분위기에 맞춘다(실험·조사 → pizzicato, 신나는 결과 → funk 등). `sources.md` 의 '릴스 배경음 기록'에 한 줄 남긴다. 끌 때만 `"bgm": false`.
 - 효과음은 자주: 장면 전환 whoosh, 자막 pop, 볼 굴러감 roll, 핀 맞을 때 pin_crash, 숫자 tick, 긴장 heartbeat·drip 등.
 - 자막은 `"caption_style": "stroke"` (흰 글씨 + 남색 테두리, `*강조*` 는 노란색).
+- **나레이션 자막 필수** (2026-12-03 준서님 요청, D안): 흰 글씨 + 남색 테두리, 핵심 숫자·단어는 노란색. content.json overlay 에 `"subtitles": "auto"` 를 넣으면 render-block 합성 단계에서 `scripts/character/subtitles.py` 가 narration.json·audio.json·durations.json 으로 시간을 맞춰 한 줄(15자 안팎)씩 자동 생성한다(정리 카드 구간엔 안 나옴). 나레이션은 읽기용 숫자("백 위")라서 lines 마다 **`"sub"` 에 자막용 문장**을 따로 쓰고, 숫자는 아라비아 숫자·단위로, 강조할 곳은 별표로 감싼다(예: `"세계 랭킹 *100위* 안에 드는 선수 *11명*이"`).
+  - **자막 자리는 화면 높이 67%(y 1290)로 고정**: 인스타 릴스 화면의 아래쪽 계정명·문구(y≈1550~)와 오른쪽 버튼(x≈960~)을 피한 자리. 칩·라벨과 겹칠 때만 바로 아래(y 1400)로 내려간다. 게이지는 자막이 있으면 자동으로 자막 위로 올라간다.
+  - 그러니 새 릴스는 **칩·라벨을 y 1270 위에서 끝나게** 두고, **캐릭터 얼굴·볼·핀 같은 핵심 피사체는 y 1250 위**(자막은 바닥·다리 쪽에 걸리게)로 구도를 잡는다. 저해상도 검수 때 `python scripts/character/subtitles.py posts/<폴더> /tmp/spec.json` 로 자막 목록을 뽑아 줄 길이·타이밍을 본다.
+- **장소는 주제에 맞게 2~3곳** (2026-12-03 준서님 요청, `scripts/character/block/sets.py`): `alley()`(볼링장) · `proshop()`(프로샵: 지공기·볼 진열·작업대) · `lab()`(연구실: 모니터·차트·화이트보드) · `gym()`(트레이닝룸: 매트·덤벨·근육 포스터) · `cosmic()`(코스믹 볼링: 어두운 네온). 각 함수는 `{"spots", "cams"}` 를 돌려준다. 직전 릴스와 같은 장소 조합은 피한다. 간판은 이름만(앞에 "/" 없음).
+- **등장인물은 역할별로 여러 명** (`sets.person(role, loc, rot_z, face)`): 주인공 `enbowl`(주황) + 상황에 맞는 조연 1~3명 — `coach`(남색·호루라기) · `researcher`(흰 가운·안경) · `physio`(민트·명찰) · `proshop`(앞치마·수염) · `pro`(빨강·손목 보호대) · `rookie`(노랑 모자) · `kid`(작은 체구) · `veteran`(보라·회색 머리). 예: 연구 결과 → researcher, 부상·스트레칭 → physio, 지공·장비 → proshop, 실전 비교 → pro vs rookie. 소품을 쥐게 할 땐 `sets.hold()`. 시안: `scripts/character/block/concept_sets.py`.
 - 40~65초. 첫 3초에 질문/결론. 내용에 따라 장면 구도를 바꾼다(비교 장면은 두 캐릭터, 숫자 장면은 게이지·카운터, 투구 장면은 슬로모션 등). 직전 릴스와 같은 샷 구성을 반복하지 않는다.
 - **뻔한 구도 금지** (2026-11-29 준서님 요청, 기준 코드 `anim_ep09.py` 의 `look2()`·`cut()`·`whip()`):
   - 장면 하나를 2~3컷으로 나눈다(나레이션 문장·효과음에 맞춰 컷, 컷마다 whoosh).

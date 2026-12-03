@@ -58,6 +58,57 @@ def caption_stroke(text, size=86):
         y += lh
     return img
 
+def subtitle(text, size=56, maxw=840):
+    """나레이션 자막 (D안): 흰 글씨 + 남색 테두리, *강조* 는 노란색. 폭 maxw 넘으면 글자 줄임."""
+    tmp = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    segs = rich_lines(text)[0]
+    while True:
+        f = font("Black", size)
+        w = sum(tmp.textlength(p, font=f) for p, _ in segs)
+        if w <= maxw or size <= 42: break
+        size -= 2
+    sw = max(5, int(size * 0.12))
+    img = Image.new("RGBA", (int(w) + sw * 2 + 8, int(size * 1.35) + sw * 2), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img); x = sw + 4
+    for p, hl in segs:
+        d.text((x, sw), p, font=f, fill=(255, 214, 60) if hl else WHITE, stroke_width=sw, stroke_fill=(32, 30, 58))
+        x += d.textlength(p, font=f)
+    return img
+
+# 자막 자리 (2026-12-03): 인스타 릴스 화면의 아래쪽(계정명·문구, y≈1550~)과 오른쪽 버튼(x≈960~)을
+# 피한 하단 1/3 띠. 한 편 안에서 위치가 튀지 않게 기본 1290, 겹칠 때만 바로 아래 1400.
+# 새 릴스의 칩·라벨·게이지는 y 1270 위에서 끝나게 둔다(게이지는 자막이 있으면 자동으로 올라감).
+SUB_SLOTS = (1290, 1400)
+SUB_TOP = 1270
+
+def gauge_y(spec, g):
+    h = 110 + len(g["rows"]) * 104
+    if "y" in g: return g["y"]
+    return min(1060, SUB_TOP - 10 - h) if spec.get("subtitles") else 1060
+
+def busy_boxes(spec, s, e):
+    """[s, e) 동안 화면에 나오는 오버레이들의 세로 구간"""
+    out = []
+    def on(a, b): return a < e and b > s
+    for c in spec.get("chips", []):
+        if on(c["start"], c["end"]): out.append((c["y"], c["y"] + 90))
+    for lb in spec.get("labels", []):
+        if on(lb["start"], lb["end"]): out.append((lb["y"], lb["y"] + 95))
+    gs = spec.get("gauges")
+    for g in (gs if isinstance(gs, list) else [gs] if gs else []):
+        if on(g["start"], g["end"]):
+            y0 = gauge_y(spec, g); out.append((y0, y0 + 110 + len(g["rows"]) * 104))
+    c = spec.get("counter")
+    if c and on(c["start"], c["end"]): out.append((700, 1020 + 58 * len(c["note"].split("\n")) + 20))
+    return out
+
+def sub_y(spec, s, e, h):
+    boxes = busy_boxes(spec, s, e)
+    for y in SUB_SLOTS:
+        if all(y + h + 10 <= a or y - 10 >= b for a, b in boxes):
+            return y
+    return SUB_SLOTS[0]
+
 def chip(text, size=46, bg=ORANGE, fg=WHITE):
     f = font("Bold", size)
     tw = ImageDraw.Draw(Image.new("RGB", (1, 1))).textlength(text, font=f)
@@ -99,9 +150,9 @@ def rich_draw(d, xy, text, f, lh, base=(22, 22, 24)):
         y += lh
     return y
 
-def gauges(fr, g, t, fade):
+def gauges(fr, g, t, fade, y0=1060):
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
-    x0, x1, y0 = 60, W - 130, 1060
+    x0, x1 = 60, W - 130
     rows = g["rows"]; h = 110 + len(rows) * 104
     d.rounded_rectangle((x0, y0, x1, y0 + h), radius=36, fill=(255, 255, 255, 250))
     d.text((x0 + 44, y0 + 30), g["title"], font=font("Bold", 32), fill=(140, 140, 146))
@@ -153,6 +204,11 @@ def render(spec, frames_dir, out):
     caps = [(c["start"], c["end"], cap_fn(c["text"])) for c in spec["captions"]]
     chips = [(c["start"], c["end"], chip(c["text"]), c["y"]) for c in spec.get("chips", [])]
     cnt = spec.get("counter")
+    subs = []
+    for c in spec.get("subtitles") or []:
+        if not isinstance(c, dict): continue
+        im = subtitle(c["text"])
+        subs.append((c["start"], c["end"], im, c.get("y") or sub_y(spec, c["start"], c["end"], im.height)))
     n = spec["frames"]
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
            "-r", str(FPS), "-i", "-", "-i", AUDIO, "-shortest",
@@ -184,7 +240,7 @@ def render(spec, frames_dir, out):
         gs = spec.get("gauges")
         for g in (gs if isinstance(gs, list) else [gs] if gs else []):   # 하나(dict) 또는 여러 개(list)
             if g["start"] <= t < g["end"]:
-                gauges(fr, g, t - g["start"], min(1, ease((g["end"] - t) / 0.2)))
+                gauges(fr, g, t - g["start"], min(1, ease((g["end"] - t) / 0.2)), gauge_y(spec, g))
         if cnt and cnt["start"] <= t < cnt["end"]:
             k = ease((t - cnt["start"] - 0.3) / 1.6)
             v = cnt["from"] + (cnt["to"] - cnt["from"]) * k
@@ -200,9 +256,14 @@ def render(spec, frames_dir, out):
             paste(fr, lay, 0, 0, a, rise=0)
         if t >= summ["start"]:
             summary_card(fr, summ, t - summ["start"])
-        p.stdin.write(fr.convert("RGB").tobytes())
         if i == int(1.5 * FPS):
             fr.convert("RGB").save(Path(out).with_name("cover.jpg"), quality=92)
+        if t < summ["start"]:
+            for s, e, im, sy in subs:
+                if s <= t < e:
+                    k = min(ease((t - s) / 0.1), ease((e - t) / 0.1))
+                    paste(fr, im, (W - im.width) / 2, sy, k, rise=0)
+        p.stdin.write(fr.convert("RGB").tobytes())
     p.stdin.close(); p.wait()
 
 if __name__ == "__main__":
