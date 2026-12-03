@@ -94,9 +94,10 @@ def busy_boxes(spec, s, e):
         if on(c["start"], c["end"]): out.append((c["y"], c["y"] + 90))
     for lb in spec.get("labels", []):
         if on(lb["start"], lb["end"]): out.append((lb["y"], lb["y"] + 95))
-    g = spec.get("gauges")
-    if g and on(g["start"], g["end"]):
-        y0 = gauge_y(spec, g); out.append((y0, y0 + 110 + len(g["rows"]) * 104))
+    gs = spec.get("gauges")
+    for g in (gs if isinstance(gs, list) else [gs] if gs else []):
+        if on(g["start"], g["end"]):
+            y0 = gauge_y(spec, g); out.append((y0, y0 + 110 + len(g["rows"]) * 104))
     c = spec.get("counter")
     if c and on(c["start"], c["end"]): out.append((700, 1020 + 58 * len(c["note"].split("\n")) + 20))
     return out
@@ -236,9 +237,10 @@ def render(spec, frames_dir, out):
                 k = min(ease((t - lb["start"]) / 0.3), ease((lb["end"] - t) / 0.2))
                 im = chip(lb["text"], 50, tuple(lb["color"]))
                 paste(fr, im, lb["x"] - im.width / 2, lb["y"], k, rise=20)
-        g = spec.get("gauges")
-        if g and g["start"] <= t < g["end"]:
-            gauges(fr, g, t - g["start"], min(1, ease((g["end"] - t) / 0.2)), gauge_y(spec, g))
+        gs = spec.get("gauges")
+        for g in (gs if isinstance(gs, list) else [gs] if gs else []):   # 하나(dict) 또는 여러 개(list)
+            if g["start"] <= t < g["end"]:
+                gauges(fr, g, t - g["start"], min(1, ease((g["end"] - t) / 0.2)), gauge_y(spec, g))
         if cnt and cnt["start"] <= t < cnt["end"]:
             k = ease((t - cnt["start"] - 0.3) / 1.6)
             v = cnt["from"] + (cnt["to"] - cnt["from"]) * k
