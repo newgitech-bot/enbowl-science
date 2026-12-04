@@ -48,8 +48,19 @@ import torch, re
 import numpy as np
 
 
-def synth(text):
-    chunks = [r["tts_speech"] for r in cv.inference_zero_shot(text, prompt_text, prompt, stream=False)]
+SPEED = float(spec.get("speed", 1.0))
+
+
+def synth(text, whole=False):
+    """whole=True 면 CosyVoice 가 문장마다 쪼개지 않고 한 번에 읽는다(문단 흐름 유지)."""
+    kw = {"speed": SPEED}
+    if whole:
+        kw["text_frontend"] = False
+    try:
+        gen = cv.inference_zero_shot(text, prompt_text, prompt, stream=False, **kw)
+    except TypeError:  # 옛 버전 호환
+        gen = cv.inference_zero_shot(text, prompt_text, prompt, stream=False)
+    chunks = [r["tts_speech"] for r in gen]
     return torch.cat(chunks, dim=1).squeeze(0).cpu().numpy()
 
 
@@ -88,6 +99,93 @@ def cer(a, b):
             prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (ca != cb))
     return d[len(b)] / max(1, len(a))
 
+
+MODE = spec.get("clone_mode", "flow")
+best_mode = MODE == "sentence_best"
+
+
+def norm(t):
+    return re.sub(r"[^가-힣0-9]", "", t)
+
+
+def paragraphs(lines, maxc=int(spec.get("para_chars", 150))):
+    """이어지는 줄을 maxc 글자 안쪽으로 묶는다 (정리 장면은 따로)."""
+    groups, cur, n = [], [], 0
+    for i, ln in enumerate(lines):
+        L = len(ln["text"])
+        if cur and (n + L > maxc or ln.get("break_before") or ln["scene"] == "summary"):
+            groups.append(cur); cur, n = [], 0
+        cur.append(i); n += L
+    if cur:
+        groups.append(cur)
+    return groups
+
+
+def split_at_lines(x, sr, texts, words):
+    """문단 음성을 줄 경계에서 자른다. words: [(start, end, text)] (받아쓰기 단어 시각)."""
+    tot = sum(len(norm(t)) for t in texts)
+    hyp_tot = sum(len(norm(w[2])) for w in words) or 1
+    e = np.convolve(np.abs(x), np.ones(int(sr * 0.02)) / int(sr * 0.02), mode="same")
+    cuts, acc = [], 0
+    for t in texts[:-1]:
+        acc += len(norm(t))
+        target = acc / tot * hyp_tot
+        c, k = 0, 0
+        while k < len(words) - 1 and c + len(norm(words[k][2])) < target:
+            c += len(norm(words[k][2])); k += 1
+        # words[k] 가 경계를 넘는 단어: 그 단어 앞/뒤 중 더 가까운 쪽 틈
+        before = abs(target - c); after = abs(c + len(norm(words[k][2])) - target)
+        j = k if before <= after else min(k + 1, len(words) - 1)
+        a_, b_ = (words[j - 1][1], words[j][0]) if j > 0 else (words[0][0] - 0.2, words[0][0])
+        if b_ - a_ < 0.04:
+            a_, b_ = a_ - 0.12, b_ + 0.12
+        lo, hi = max(0, int(a_ * sr)), min(len(x) - 1, int(b_ * sr))
+        cuts.append(lo + int(np.argmin(e[lo:hi + 1])) if hi > lo else lo)
+    edges = [0] + cuts + [len(x)]
+    outs = []
+    for a_, b_ in zip(edges[:-1], edges[1:]):
+        y = x[a_:b_].copy()
+        y = trim(y, sr, keep=0.05)
+        outs.append(y)
+    return outs
+
+
+if MODE == "flow":
+    # 문단(2~3줄) 단위로 한 번에 읽어 억양이 이어지게 하고, 받아쓰기 단어 시각으로 줄마다 다시 자른다.
+    from faster_whisper import WhisperModel
+    asr = WhisperModel(spec.get("asr_model", "small"), device="cpu", compute_type="int8")
+    NC = int(spec.get("candidates", 3))
+    sr = cv.sample_rate
+    lines = spec["lines"]
+    for gi, idxs in enumerate(paragraphs(lines)):
+        texts = [lines[i]["text"] for i in idxs]
+        para = " ".join(texts)
+        cands = []
+        for c in range(NC):
+            torch.manual_seed(7000 + 100 * gi + c)
+            x = trim(synth(para, whole=True), sr)
+            tmp = f"/tmp/para_{gi}_{c}.wav"
+            sf.write(tmp, x, sr, subtype="PCM_16")
+            segs, _ = asr.transcribe(tmp, language="ko", beam_size=5, word_timestamps=True)
+            segs = list(segs)
+            words = [(w.start, w.end, w.word) for s_ in segs for w in (s_.words or [])]
+            hyp = " ".join(s_.text.strip() for s_ in segs)
+            # 정확도 + 너무 느리거나 빠른 것 감점(글자당 0.09~0.16초 정도가 자연스러움)
+            rate = len(x) / sr / max(1, len(norm(para)))
+            score = cer(para, hyp) + 0.5 * max(0.0, abs(rate - 0.125) - 0.035)
+            cands.append((score, c, x, words, hyp))
+            print(f"문단{gi} 후보{c}: 점수 {score:.3f} 글자당 {rate:.3f}s | {hyp}", flush=True)
+        cands.sort(key=lambda z: z[0])
+        score, c, x, words, hyp = cands[0]
+        print(f"-> 문단{gi} 후보{c} 선택", flush=True)
+        parts = split_at_lines(x, sr, texts, words) if len(idxs) > 1 and words else [x]
+        for i, y in zip(idxs, parts):
+            f = out / f"{i:02d}_{lines[i]['scene']}.wav"
+            sf.write(str(f), y, sr, subtype="PCM_16")
+            info.append({**lines[i], "file": f.name, "duration": round(len(y) / sr, 3), "para": gi})
+            print(f.name, round(len(y) / sr, 2), lines[i]["text"], flush=True)
+    (out / "durations.json").write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
+    sys.exit(0)
 
 best_mode = spec.get("clone_mode") == "sentence_best"
 NC = int(spec.get("candidates", 3))
