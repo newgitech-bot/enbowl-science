@@ -1,5 +1,5 @@
 {
-  "style": "Minimal flat vector illustration in the style of modern Korean fintech app illustrations (Toss, Karrot). Built from simple geometric shapes. NO black outlines at all, no line art, no gradients, no shading, no glossy highlights, no texture. Faces are very simple: two small solid dark dot eyes, no nose or a tiny simple nose, a small simple curved mouth line, small rosy cheek circles. Slightly chunky proportions with rounded hands. Strictly limited flat color palette: wine red #8A1C3B, light sky blue #BFE3FF, mustard yellow #F2B630, navy #1E2A4A, warm skin tone #F4C7A1, dark hair #2B2B2B, light gray #E6E6E6. Pure white #FFFFFF background, no floor, no shadow except one very soft flat oval under the feet. No text, no letters, no numbers anywhere in the image. ",
+  "style": "Minimal flat vector illustration in the style of modern Korean fintech app illustrations (Toss, Karrot). Built from simple geometric shapes. NO black outlines at all, no line art, no gradients, no shading, no glossy highlights, no texture. Faces are very simple: two small solid dark dot eyes, no nose or a tiny simple nose, a small simple curved mouth line, small rosy cheek circles. Slightly chunky proportions with rounded hands. Strictly limited flat color palette: wine red #8A1C3B, light sky blue #BFE3FF, mustard yellow #F2B630, navy #1E2A4A, warm skin tone #F4C7A1, dark hair #2B2B2B, light gray #E6E6E6, very light cool gray #EEF0F3 for anything white on the characters (lab coat, collars, shoe soles) so it stays visible on a white background. Pure white #FFFFFF background, no floor, no shadow except one very soft flat oval under the feet. No text, no letters, no numbers anywhere in the image. ",
   "character": "",
   "items": [
     {
@@ -11,6 +11,30 @@
     {
       "out": "assets/gpt/style_flat/02_trio.png",
       "prompt": "Three different Korean adult characters standing side by side with slightly different poses, facing three-quarter toward each other as if talking. Left: THE RESEARCHER, a calm woman in her early 30s, dark brown hair in a low ponytail, round thin glasses, white lab coat over a teal shirt, dark gray trousers, holding a tablet and pointing at it. Middle: THE AMATEUR BOWLER, a cheerful young man in his mid 20s, short fluffy black hair with a cowlick, mustard yellow short-sleeve bowling shirt with white collar, light blue jeans, holding a mustard yellow bowling ball, curious face. Right: THE COACH, a friendly man in his mid 40s, short black hair graying at the sides, navy polo shirt, khaki pants, silver whistle on a red lanyard, one hand raised explaining. Each character has exactly two arms and two legs.",
+      "size": "1536x1024",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/style_flat/10_sheet_amateur.png",
+      "prompt": "Character sheet of ONE character shown three times side by side, same size, evenly spaced, full body. Exactly two arms and two legs in each pose. THE AMATEUR BOWLER: a cheerful young Korean man in his mid 20s, short fluffy black hair with one small cowlick, round face, mustard yellow #F2B630 short-sleeve bowling shirt with a light gray collar, light blue jeans rolled at the hem, red and light gray bowling shoes. Left: standing front view holding a mustard yellow bowling ball with both hands, small smile. Middle: excited, both fists up, open happy mouth. Right: puzzled, scratching the back of his head, small frown.",
+      "size": "1536x1024",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/style_flat/11_sheet_researcher.png",
+      "prompt": "Character sheet of ONE character shown three times side by side, same size, evenly spaced, full body. Exactly two arms and two legs in each pose. THE RESEARCHER: a calm Korean woman in her early 30s, dark brown hair in a low ponytail, round thin dark glasses, very light cool gray #EEF0F3 lab coat (clearly visible against white) over a teal #1F9A9A t-shirt, dark gray trousers, navy flat shoes. Left: standing front view holding a tablet against her chest, gentle smile. Middle: holding the tablet out and pointing at its plain blank screen, explaining. Right: thinking, one finger on her chin, looking up.",
+      "size": "1536x1024",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/style_flat/12_sheet_coach.png",
+      "prompt": "Character sheet of ONE character shown three times side by side, same size, evenly spaced, full body. Exactly two arms and two legs in each pose. THE COACH: a friendly Korean man in his late 40s, clearly older than a 20-something: short black hair with clearly gray temples (gray blocks at the sides), short gray-black stubble drawn as a simple flat shape, a couple of small smile lines at the eyes, slightly broader build, navy #1E2A4A polo shirt, khaki pants, silver whistle on a red lanyard, navy and red bowling shoes. Left: standing front view with arms crossed, calm confident smile. Middle: explaining with one open hand raised. Right: giving a thumbs up, warm smile.",
+      "size": "1536x1024",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/style_flat/13_sheet_pro.png",
+      "prompt": "Character sheet of ONE character shown three times side by side, same size, evenly spaced, full body. Exactly two arms and two legs in each pose. THE PRO BOWLER: a focused Korean woman in her late 20s, athletic build, black hair in a high ponytail with a wine red #8A1C3B headband, wine red #8A1C3B short-sleeve performance bowling jersey with a light sky blue #BFE3FF stripe on the sleeves, black athletic pants, a black wrist support on her right wrist, black and light gray bowling shoes, a navy bowling ball. Left: standing front view holding the navy bowling ball at her chest, calm confident face. Middle: in the finish position of a bowling delivery, low sliding step with right arm extended forward and up. Right: small fist pump with a satisfied smile.",
       "size": "1536x1024",
       "quality": "medium"
     }
