@@ -1,7 +1,7 @@
 {
  "voice": "clone",
  "speed": 1.0,
- "candidates": 2,
+ "candidates": 3,
  "lines": [
   {
    "scene": "hook",

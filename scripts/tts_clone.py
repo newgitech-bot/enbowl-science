@@ -90,7 +90,33 @@ def tail_len(x, sr):
     return (i - j) / sr
 
 
+DIG = "영일이삼사오육칠팔구"
+
+
+def num_ko(m):
+    """받아쓰기의 아라비아 숫자를 한글 읽기로 (대본은 '십오 퍼센트'처럼 한글로 씀)"""
+    t = m.group(0).replace(",", "")
+    ip, _, fp = t.partition(".")
+    n = int(ip) if ip else 0
+    out = ""
+    for v, u in ((1000, "천"), (100, "백"), (10, "십")):
+        q, n = divmod(n, v)
+        if q:
+            out += ("" if q == 1 else DIG[q]) + u
+    if n or not out:
+        out += DIG[n]
+    if fp:
+        out += "점" + "".join(DIG[int(c)] for c in fp)
+    return out
+
+
+def ko_nums(t):
+    t = t.replace("%", "퍼센트")
+    return re.sub(r"\d[\d,]*(?:\.\d+)?", num_ko, t)
+
+
 def cer(a, b):
+    b = ko_nums(b)
     a = re.sub(r"[^가-힣0-9]", "", a); b = re.sub(r"[^가-힣0-9]", "", b)
     d = list(range(len(b) + 1))
     for i, ca in enumerate(a, 1):
@@ -108,7 +134,7 @@ def norm(t):
     return re.sub(r"[^가-힣0-9]", "", t)
 
 
-def paragraphs(lines, maxc=int(spec.get("para_chars", 150))):
+def paragraphs(lines, maxc=int(spec.get("para_chars", 125))):
     """이어지는 줄을 maxc 글자 안쪽으로 묶는다 (정리 장면은 따로)."""
     groups, cur, n = [], [], 0
     for i, ln in enumerate(lines):
@@ -157,28 +183,41 @@ if MODE == "flow":
     NC = int(spec.get("candidates", 3))
     sr = cv.sample_rate
     lines = spec["lines"]
-    for gi, idxs in enumerate(paragraphs(lines)):
-        texts = [lines[i]["text"] for i in idxs]
-        para = " ".join(texts)
+    OK = float(spec.get("cer_ok", 0.15))
+
+    def best_take(text, seed):
         cands = []
         for c in range(NC):
-            torch.manual_seed(7000 + 100 * gi + c)
-            x = trim(synth(para, whole=True), sr)
-            tmp = f"/tmp/para_{gi}_{c}.wav"
+            torch.manual_seed(seed + c)
+            x = trim(synth(text, whole=True), sr)
+            tmp = f"/tmp/take_{seed}_{c}.wav"
             sf.write(tmp, x, sr, subtype="PCM_16")
             segs, _ = asr.transcribe(tmp, language="ko", beam_size=5, word_timestamps=True)
             segs = list(segs)
-            words = [(w.start, w.end, w.word) for s_ in segs for w in (s_.words or [])]
+            words = [(w.start, w.end, ko_nums(w.word)) for s_ in segs for w in (s_.words or [])]
             hyp = " ".join(s_.text.strip() for s_ in segs)
-            # 정확도 + 너무 느리거나 빠른 것 감점(글자당 0.09~0.16초 정도가 자연스러움)
-            rate = len(x) / sr / max(1, len(norm(para)))
-            score = cer(para, hyp) + 0.5 * max(0.0, abs(rate - 0.125) - 0.035)
+            rate = len(x) / sr / max(1, len(norm(text)))
+            score = cer(text, hyp) + 0.5 * max(0.0, abs(rate - 0.125) - 0.035)
             cands.append((score, c, x, words, hyp))
-            print(f"문단{gi} 후보{c}: 점수 {score:.3f} 글자당 {rate:.3f}s | {hyp}", flush=True)
+            print(f"  후보{c}: 점수 {score:.3f} 글자당 {rate:.3f}s | {hyp}", flush=True)
+            if score < 0.04:
+                break
         cands.sort(key=lambda z: z[0])
-        score, c, x, words, hyp = cands[0]
-        print(f"-> 문단{gi} 후보{c} 선택", flush=True)
-        parts = split_at_lines(x, sr, texts, words) if len(idxs) > 1 and words else [x]
+        return cands[0]
+
+    for gi, idxs in enumerate(paragraphs(lines)):
+        texts = [lines[i]["text"] for i in idxs]
+        print(f"문단{gi} ({len(idxs)}줄)", flush=True)
+        score, c, x, words, hyp = best_take(" ".join(texts), 7000 + 100 * gi)
+        if len(idxs) > 1 and score <= OK and words:
+            parts = split_at_lines(x, sr, texts, words)
+            print(f"-> 문단{gi} 후보{c} 사용 (점수 {score:.3f})", flush=True)
+        elif len(idxs) == 1:
+            parts = [x]
+        else:
+            # 문단으로 읽다 빠뜨리거나 틀리면 줄마다 따로 (예전 방식)
+            print(f"-> 문단{gi} 점수 {score:.3f} 높음, 줄마다 따로 만든다", flush=True)
+            parts = [best_take(t, 9000 + 100 * gi + 10 * k)[2] for k, t in enumerate(texts)]
         for i, y in zip(idxs, parts):
             f = out / f"{i:02d}_{lines[i]['scene']}.wav"
             sf.write(str(f), y, sr, subtype="PCM_16")
