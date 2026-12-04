@@ -1,0 +1,11 @@
+{
+  "character": "three recurring human characters, all Korean adults drawn in the same cute flat style with slightly big heads. (1) THE AMATEUR BOWLER: a cheerful young man in his mid 20s, short fluffy black hair with a small cowlick, round face, wearing a mustard yellow short-sleeve bowling shirt with a white collar, light blue jeans and red-white bowling shoes. (2) THE RESEARCHER: a calm woman in her early 30s, dark brown hair tied in a low ponytail, round thin black glasses, white lab coat over a teal green t-shirt, dark gray trousers, often holding a tablet. (3) THE COACH: a friendly man in his mid 40s, short black hair graying at the sides, short neat stubble, wearing a navy blue polo shirt and khaki pants, a silver whistle on a red lanyard around his neck. Each character has exactly two arms and two legs",
+  "items": [
+    {
+      "out": "assets/gpt/ep12/01_cover.png",
+      "prompt": "Cover scene. Bright clean bowling alley seen from slightly behind the approach, glossy light-wood approach floor, lanes and white pins far in the background, soft warm lights. The amateur bowler stands in the middle facing the lanes, turning his head back toward the viewer with an excited proud face, one fist raised in celebration, a mustard yellow bowling ball in the ball return beside him. To his left the researcher holds a tablet against her chest and looks at him with a small curious smile, one finger raised as if about to say something. To his right the coach stands with arms crossed, smiling calmly. All three are in the upper-middle part of the frame; keep the bottom third of the image calm and simple (plain approach floor) so text can be placed there later. Vertical portrait composition.",
+      "size": "1024x1536",
+      "quality": "medium"
+    }
+  ]
+}
