@@ -1,0 +1,18 @@
+{
+  "style": "Minimal flat vector illustration in the style of modern Korean fintech app illustrations (Toss, Karrot). Built from simple geometric shapes. NO black outlines at all, no line art, no gradients, no shading, no glossy highlights, no texture. Faces are very simple: two small solid dark dot eyes, no nose or a tiny simple nose, a small simple curved mouth line, small rosy cheek circles. Slightly chunky proportions with rounded hands. Strictly limited flat color palette: wine red #8A1C3B, light sky blue #BFE3FF, mustard yellow #F2B630, navy #1E2A4A, warm skin tone #F4C7A1, dark hair #2B2B2B, light gray #E6E6E6. Pure white #FFFFFF background, no floor, no shadow except one very soft flat oval under the feet. No text, no letters, no numbers anywhere in the image. ",
+  "character": "",
+  "items": [
+    {
+      "out": "assets/gpt/style_flat/01_amateur_sheet.png",
+      "prompt": "Character sheet of ONE character shown three times side by side, same size, evenly spaced: a cheerful young Korean man in his mid 20s with short fluffy black hair and one small cowlick, wearing a mustard yellow short-sleeve bowling shirt with a white collar, light blue jeans rolled at the hem, red and white bowling shoes. Left: standing front view, relaxed, small smile. Middle: excited, both fists up, open happy mouth. Right: puzzled, scratching the back of his head, small frown. Exactly two arms and two legs each.",
+      "size": "1536x1024",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/style_flat/02_trio.png",
+      "prompt": "Three different Korean adult characters standing side by side with slightly different poses, facing three-quarter toward each other as if talking. Left: THE RESEARCHER, a calm woman in her early 30s, dark brown hair in a low ponytail, round thin glasses, white lab coat over a teal shirt, dark gray trousers, holding a tablet and pointing at it. Middle: THE AMATEUR BOWLER, a cheerful young man in his mid 20s, short fluffy black hair with a cowlick, mustard yellow short-sleeve bowling shirt with white collar, light blue jeans, holding a mustard yellow bowling ball, curious face. Right: THE COACH, a friendly man in his mid 40s, short black hair graying at the sides, navy polo shirt, khaki pants, silver whistle on a red lanyard, one hand raised explaining. Each character has exactly two arms and two legs.",
+      "size": "1536x1024",
+      "quality": "medium"
+    }
+  ]
+}
