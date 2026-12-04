@@ -25,9 +25,16 @@ import requests
 API = "https://api.openai.com/v1/images"
 MODELS = ["gpt-image-2", "gpt-image-1.5", "gpt-image-1"]
 
+# 2026-12-05 준서님 결정: GPT 기본 웹툰 화풍(굵은 외곽선·음영·누런 색감) 대신 미니멀 플랫 벡터.
 STYLE = (
-    "Flat cute 2D illustration, thick clean black outlines, simple soft shading, "
-    "Korean Instagram card-news style. No text, no letters, no numbers anywhere in the image. "
+    "Minimal flat vector illustration in the style of modern Korean fintech app illustrations (Toss, Karrot). "
+    "Built from simple geometric shapes. NO black outlines at all, no line art, no gradients, no shading, "
+    "no glossy highlights, no texture. Faces are very simple: two small solid dark dot eyes, no nose or a tiny "
+    "simple nose, a small simple curved mouth line, small rosy cheek circles. Slightly chunky proportions with "
+    "rounded hands. Limited flat colors, no warm sepia tint. Use very light cool gray #EEF0F3 for anything white "
+    "on the characters (lab coat, collars, shoe soles) so it stays visible on a white background. "
+    "Pure white #FFFFFF background unless a scene is asked for, no shadow except one very soft flat oval under the feet. "
+    "No text, no letters, no numbers anywhere in the image. "
 )
 KEEP = "Keep the character exactly the same as in the reference image (face, colors, outfit, proportions). "
 
