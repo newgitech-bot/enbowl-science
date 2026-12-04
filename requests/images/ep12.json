@@ -6,6 +6,69 @@
       "prompt": "Cover scene. Bright clean bowling alley seen from slightly behind the approach, glossy light-wood approach floor, lanes and white pins far in the background, soft warm lights. The amateur bowler stands in the middle facing the lanes, turning his head back toward the viewer with an excited proud face, one fist raised in celebration, a mustard yellow bowling ball in the ball return beside him. To his left the researcher holds a tablet against her chest and looks at him with a small curious smile, one finger raised as if about to say something. To his right the coach stands with arms crossed, smiling calmly. All three are in the upper-middle part of the frame; keep the bottom third of the image calm and simple (plain approach floor) so text can be placed there later. Vertical portrait composition.",
       "size": "1024x1536",
       "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep12/02_hot.png",
+      "refs": [
+        "assets/gpt/ep12/01_cover.png"
+      ],
+      "prompt": "Plain white background, no scenery, characters only, centered, full body with some margin around. IMPORTANT ANATOMY: each character has exactly two arms and two legs. Only the amateur bowler. He stands facing the viewer, both fists pumped up in excitement, big confident grin, eyes sparkling, slightly leaning forward as if saying the next one is a strike too. A mustard yellow bowling ball rests on the floor beside his feet.",
+      "size": "1024x1024",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep12/03_tablet.png",
+      "refs": [
+        "assets/gpt/ep12/01_cover.png"
+      ],
+      "prompt": "Plain white background, no scenery, characters only, centered, full body with some margin around. IMPORTANT ANATOMY: each character has exactly two arms and two legs. Only the researcher. She stands facing the viewer, holding her tablet turned outward toward the viewer with one hand, the screen showing only a simple bar chart made of plain colored bars (no text, no numbers), her other hand pointing at the screen, calm friendly explaining face.",
+      "size": "1024x1024",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep12/04_shuffle.png",
+      "refs": [
+        "assets/gpt/ep12/01_cover.png"
+      ],
+      "prompt": "Plain white background, no scenery, characters only, centered, full body with some margin around. IMPORTANT ANATOMY: each character has exactly two arms and two legs. Only the researcher. She is shuffling a big stack of plain white cards between her two hands, several blank cards flying in the air between her hands, focused playful face. The cards are completely blank (no marks, no text).",
+      "size": "1024x1024",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep12/05_miss.png",
+      "refs": [
+        "assets/gpt/ep12/01_cover.png"
+      ],
+      "prompt": "Plain white background, no scenery, characters only, centered, full body with some margin around. IMPORTANT ANATOMY: each character has exactly two arms and two legs. The amateur bowler and the coach. The amateur bowler looks slightly disappointed, scratching the back of his head, holding a mustard yellow bowling ball in the other hand. The coach stands next to him with a gentle smile, lightly patting his shoulder, reassuring.",
+      "size": "1024x1024",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep12/07_gauge.png",
+      "refs": [
+        "assets/gpt/ep12/01_cover.png"
+      ],
+      "prompt": "Plain white background, no scenery, characters only, centered, full body with some margin around. IMPORTANT ANATOMY: each character has exactly two arms and two legs. Only the amateur bowler. He stands sideways in a relaxed pose looking down at his open right hand with a thoughtful face, as if remembering the feel of the last throw, a mustard yellow bowling ball held in his left arm.",
+      "size": "1024x1024",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep12/09_coach.png",
+      "refs": [
+        "assets/gpt/ep12/01_cover.png"
+      ],
+      "prompt": "Plain white background, no scenery, characters only, centered, full body with some margin around. IMPORTANT ANATOMY: each character has exactly two arms and two legs. The coach and the amateur bowler. The coach stands on the left explaining with an open hand gesture toward empty space beside them, confident kind face. The amateur bowler stands on the right nodding with a convinced smile, holding a mustard yellow bowling ball against his chest.",
+      "size": "1024x1024",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep12/10_team.png",
+      "refs": [
+        "assets/gpt/ep12/01_cover.png"
+      ],
+      "prompt": "Plain white background, no scenery, characters only, centered, full body with some margin around. IMPORTANT ANATOMY: each character has exactly two arms and two legs. All three characters standing side by side, happy: the researcher on the left holding her tablet and smiling, the amateur bowler in the middle giving a thumbs up with a big smile, the coach on the right giving a small approving nod with a thumbs up.",
+      "size": "1024x1024",
+      "quality": "medium"
     }
   ]
 }
