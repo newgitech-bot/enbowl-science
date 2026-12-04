@@ -1,0 +1,86 @@
+{
+  "style": "Minimal flat vector illustration in the style of modern Korean fintech app illustrations (Toss, Karrot). Built from simple geometric shapes. NO black outlines at all, no line art, no gradients, no shading, no glossy highlights, no texture. Faces are very simple: two small solid dark dot eyes, no nose or a tiny simple nose, a small simple curved mouth line, small rosy cheek circles. Slightly chunky proportions with rounded hands. Strictly limited flat color palette: wine red #8A1C3B, light sky blue #BFE3FF, mustard yellow #F2B630, navy #1E2A4A, warm skin tone #F4C7A1, dark hair #2B2B2B, light gray #E6E6E6, very light cool gray #EEF0F3 for anything white on the characters (lab coat, collars, shoe soles) so it stays visible on a white background. Pure white #FFFFFF background, no floor, no shadow except one very soft flat oval under the feet. No text, no letters, no numbers anywhere in the image. ",
+  "character": "Recurring cast, keep each one exactly as in the reference character sheets (face, hair, colors, outfit, proportions). THE AMATEUR BOWLER: young man mid 20s, short fluffy black hair with a cowlick, mustard yellow short-sleeve bowling shirt with light gray collar, light blue rolled jeans, red and light gray bowling shoes, mustard yellow bowling ball. THE RESEARCHER: woman early 30s, dark brown low ponytail, round thin glasses, very light cool gray lab coat over a teal t-shirt, dark gray trousers, navy flat shoes, tablet. THE COACH: man late 40s, black hair with gray temples, gray-black stubble, navy polo shirt, khaki pants, silver whistle on a red lanyard, navy and red bowling shoes",
+  "items": [
+    {
+      "out": "assets/gpt/ep12/01_cover.png",
+      "refs": [
+        "assets/characters/amateur.png",
+        "assets/characters/researcher.png",
+        "assets/characters/coach.png"
+      ],
+      "size": "1024x1536",
+      "prompt": "Cover scene in the same flat vector style, but with a simple flat bowling alley background built from a few flat shapes: pale wood approach floor in flat light beige with a few thin board lines, two lanes going back to a row of simple white pins far away, a flat light wall. The amateur bowler stands in the middle, turning back toward the viewer with an excited proud face, one fist raised. To his left the researcher holds her tablet against her chest and raises one finger with a small curious smile. To his right the coach stands with arms crossed, smiling calmly. All three are in the upper-middle part of the frame; keep the bottom third of the image calm and plain (flat floor only) so text can be placed there later. Vertical portrait composition.",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep12/02_hot.png",
+      "refs": [
+        "assets/characters/amateur.png",
+        "assets/characters/researcher.png",
+        "assets/characters/coach.png"
+      ],
+      "size": "1536x1024",
+      "prompt": "Plain pure white background, no scenery, characters only, centered, full body with margin around. Exactly two arms and two legs per character. All three side by side. The amateur bowler in the middle pumps both fists up with a big excited grin, his mustard yellow bowling ball on the floor by his feet. The researcher on the left holds her tablet and raises one finger as if about to ask a question. The coach on the right has arms crossed, calm small smile.",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep12/03_tablet.png",
+      "refs": [
+        "assets/characters/researcher.png"
+      ],
+      "prompt": "Plain pure white background, no scenery, characters only, centered, full body with margin around. Exactly two arms and two legs per character. Only the researcher. She holds her tablet turned toward the viewer, the screen shows a simple flat bar chart of plain colored bars only (no text, no numbers), her other hand pointing at it, calm explaining face.",
+      "size": "1024x1024",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep12/04_shuffle.png",
+      "refs": [
+        "assets/characters/researcher.png"
+      ],
+      "prompt": "Plain pure white background, no scenery, characters only, centered, full body with margin around. Exactly two arms and two legs per character. Only the researcher. She shuffles a big stack of plain blank white-gray cards between her two hands, several blank cards flying in the air between her hands, focused playful face. The cards are completely blank.",
+      "size": "1024x1024",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep12/05_miss.png",
+      "refs": [
+        "assets/characters/amateur.png",
+        "assets/characters/coach.png"
+      ],
+      "prompt": "Plain pure white background, no scenery, characters only, centered, full body with margin around. Exactly two arms and two legs per character. The amateur bowler and the coach. The amateur bowler looks slightly disappointed, scratching the back of his head, holding his mustard yellow bowling ball in the other arm. The coach stands next to him with a gentle smile, lightly patting his shoulder.",
+      "size": "1024x1024",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep12/07_gauge.png",
+      "refs": [
+        "assets/characters/amateur.png"
+      ],
+      "prompt": "Plain pure white background, no scenery, characters only, centered, full body with margin around. Exactly two arms and two legs per character. Only the amateur bowler. He holds his mustard yellow bowling ball in his left arm and looks down at his open right hand with a thoughtful face, as if remembering the feel of the last throw.",
+      "size": "1024x1024",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep12/09_coach.png",
+      "refs": [
+        "assets/characters/coach.png",
+        "assets/characters/amateur.png"
+      ],
+      "prompt": "Plain pure white background, no scenery, characters only, centered, full body with margin around. Exactly two arms and two legs per character. The coach on the left explains with one open hand gesture, confident kind face. The amateur bowler on the right nods with a convinced smile, holding his mustard yellow bowling ball against his chest.",
+      "size": "1024x1024",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep12/10_team.png",
+      "refs": [
+        "assets/characters/researcher.png",
+        "assets/characters/amateur.png",
+        "assets/characters/coach.png"
+      ],
+      "size": "1536x1024",
+      "prompt": "Plain pure white background, no scenery, characters only, centered, full body with margin around. Exactly two arms and two legs per character. All three standing side by side, happy: the researcher on the left holding her tablet and smiling, the amateur bowler in the middle giving a thumbs up with a big smile, the coach on the right giving a thumbs up.",
+      "quality": "medium"
+    }
+  ]
+}
