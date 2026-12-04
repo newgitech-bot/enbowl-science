@@ -7,7 +7,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from card2 import W, H, rich_center, font
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../..")
 G = os.path.join(ROOT, "assets/gpt/ep12/")
@@ -41,11 +41,20 @@ def rc(d, y, text, f, lh, col, hl=None, mark=None):
 
 
 def key_white(im):
-    im = im.convert("RGBA")
-    a = im.convert("L").point(lambda v: 0 if v > 246 else (255 if v < 228 else int((246 - v) / 18 * 255)))
-    im.putalpha(a)
-    bb = a.getbbox()
-    return im.crop(bb) if bb else im
+    """테두리와 이어진 흰 배경만 지운다(흰·연회색 옷은 남김)."""
+    import numpy as np
+    from scipy import ndimage
+    im = im.convert("RGBA"); a = np.asarray(im).astype(np.int16)
+    rgb = a[..., :3]
+    white = (rgb.min(axis=2) > 236) & ((rgb.max(axis=2) - rgb.min(axis=2)) < 14)
+    lab, _ = ndimage.label(white)
+    edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    bg = np.isin(lab, list(edge))
+    alpha = np.where(bg, 0, 255).astype(np.uint8)
+    alpha = np.asarray(Image.fromarray(alpha).filter(ImageFilter.GaussianBlur(0.8)))
+    out = Image.fromarray(np.dstack([a[..., :3].astype(np.uint8), alpha]), "RGBA")
+    bb = out.getchannel("A").point(lambda v: 255 if v > 20 else 0).getbbox()
+    return out.crop(bb) if bb else out
 
 
 def art(name, h=None, w=None):
@@ -142,7 +151,7 @@ def s_data():
         ctext(d, x + bw / 2, yy + 105, a, font("Black", 90), col if i else (180, 120, 140))
         ctext(d, x + bw / 2, yy + 225, b, font("SemiBold", 36), T["ink"])
     ctext(d, W / 2, 600, "기록이 가장 많은 상위 100명만 골랐어요", font("Medium", 30), T["gray"])
-    a = art("03_tablet", h=440, w=470); paste_c(img, a, W * 0.26, 680)
+    a = art("03_tablet", h=470, w=470); paste_c(img, a, W * 0.28, 660)
     x = W * 0.71
     ctext(d, x, 720, "프레임 수", font("SemiBold", 34), T["ink"])
     ctext(d, x, 770, "459,423", font("Black", 84), T["main"])
@@ -156,7 +165,7 @@ def s_data():
 def s_shuffle():
     img, d = base()
     head(d, "실제 기록의 순서를 10만 번 섞어", "*섞은 기록*과 비교했어요")
-    a = art("04_shuffle", h=360, w=420); paste_c(img, a, W / 2, 290)
+    a = art("04_shuffle", h=370, w=520); paste_c(img, a, W / 2, 290)
     ctext(d, W / 2, 680, "실제 기록", font("Bold", 32), T["main"])
     frame_row(d, W / 2, 730, [1, 1, 1, 0, 1, 1, 0, 0, 1, 1])
     ctext(d, W / 2, 820, "순서를 섞은 기록", font("Bold", 32), T["gray"])
@@ -248,19 +257,17 @@ def s_why():
     d.rounded_rectangle((90, 180, W - 90, 400), radius=28, fill=T["soft"])
     rc(d, 206, "연구진은 방금 친 스트라이크 덕분이 아니라\n*게임마다 스트라이크 비율이 오르내리기*\n때문으로 봤어요.", font("SemiBold", 36), 56, T["ink"], hl=T["main"])
     rc(d, 420, "대회 16강 이후 경기만 봐도 결과가 같았어요.", font("Medium", 30), 46, T["gray"])
-    a = art("09_coach", h=600, w=470); img.paste(a, (50, 560), a)
-    y = 590
-    for h, t in (("한 프레임 놓쳐도", "평소 루틴대로\n다음 투구하기"), ("스트라이크가 계속 줄면", "그때 라인이나\n볼 조정 고민하기")):
-        x = 540
-        d.rounded_rectangle((x, y, W - 70, y + 250), radius=26, fill=WHITE, outline=T["line"], width=3)
-        d.rounded_rectangle((x, y, x + 16, y + 250), radius=8, fill=T["main"])
-        assert d.textlength(h, font=font("Bold", 38)) < W - 70 - x - 60, h
-        d.text((x + 40, y + 30), h, font=font("Bold", 38), fill=T["main"])
-        yy = y + 100
+    a = art("09_coach", h=400, w=760); paste_c(img, a, W / 2, 490)
+    bw = 430; gap = 40; xs = (W - bw * 2 - gap) / 2
+    for i, (h, t) in enumerate((("한 프레임 놓쳐도", "평소 루틴대로\n다음 투구하기"), ("스트라이크가 계속 줄면", "그때 라인이나\n볼 조정 고민하기"))):
+        x = xs + i * (bw + gap); y = 930
+        d.rounded_rectangle((x, y, x + bw, y + 250), radius=26, fill=WHITE, outline=T["line"], width=3)
+        d.rounded_rectangle((x, y, x + bw, y + 16), radius=8, fill=T["main"])
+        f = font("Bold", 36); assert d.textlength(h, font=f) < bw - 40, h
+        ctext(d, x + bw / 2, y + 44, h, f, T["main"])
+        yy = y + 120
         for ln in t.split("\n"):
-            f = font("SemiBold", 34); assert d.textlength(ln, font=f) < W - 70 - x - 60, ln
-            d.text((x + 40, yy), ln, font=f, fill=T["ink"]); yy += 50
-        y += 280
+            ctext(d, x + bw / 2, yy, ln, font("SemiBold", 34), T["ink"]); yy += 50
     footer(d); return img
 
 
