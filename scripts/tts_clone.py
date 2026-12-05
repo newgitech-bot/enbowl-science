@@ -64,7 +64,9 @@ import torch, re
 import numpy as np
 
 
-SPEED = float(spec.get("speed", 1.0))
+# 말 속도: 기준 녹음을 '줄었어요.'에서 자른 뒤 조금 느려져서 1.12 배로 읽는다 (2026-12-05 준서님 요청).
+# narration.json 의 "speed" 는 구글 음성용이라 여기선 "clone_speed" 만 본다.
+SPEED = float(spec.get("clone_speed", 1.12))
 
 
 def synth(text, whole=False):
