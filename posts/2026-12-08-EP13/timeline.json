@@ -1,0 +1,50 @@
+{
+ "shots": [
+  {
+   "name": "hook",
+   "start": 0.0,
+   "end": 4.473
+  },
+  {
+   "name": "first",
+   "start": 4.473,
+   "end": 10.473
+  },
+  {
+   "name": "right",
+   "start": 10.473,
+   "end": 14.202
+  },
+  {
+   "name": "wait",
+   "start": 14.202,
+   "end": 19.996
+  },
+  {
+   "name": "go",
+   "start": 19.996,
+   "end": 25.294
+  },
+  {
+   "name": "chat",
+   "start": 25.294,
+   "end": 30.357
+  },
+  {
+   "name": "step",
+   "start": 30.357,
+   "end": 36.329
+  },
+  {
+   "name": "cheer",
+   "start": 36.329,
+   "end": 40.133
+  },
+  {
+   "name": "summary",
+   "start": 40.133,
+   "end": 49.457
+  }
+ ],
+ "total": 49.46
+}

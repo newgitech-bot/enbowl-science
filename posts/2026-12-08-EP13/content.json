@@ -1,0 +1,90 @@
+{
+ "format": "reel",
+ "style": "block-character",
+ "ep": 13,
+ "publish_date": "2026-12-08",
+ "kind": "볼링 에티켓",
+ "thumb_offset_ms": 1500,
+ "overlay": {
+  "frames": 1187,
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 4.473,
+    "text": "옆 레인과 *동시에*\n올라섰다면?"
+   },
+   {
+    "start": 4.473,
+    "end": 10.473,
+    "text": "*먼저 올라선 사람*이\n먼저 던져요"
+   },
+   {
+    "start": 10.473,
+    "end": 14.202,
+    "text": "애매하면\n*오른쪽 레인*이 먼저"
+   },
+   {
+    "start": 14.202,
+    "end": 19.996,
+    "text": "옆 사람 투구가 끝날 때까지\n*기다렸다가*"
+   },
+   {
+    "start": 19.996,
+    "end": 25.294,
+    "text": "내가 준비를 마쳤다면\n*바로* 던지기"
+   },
+   {
+    "start": 25.294,
+    "end": 30.357,
+    "text": "이야기는\n*뒤쪽 자리*에서"
+   },
+   {
+    "start": 30.357,
+    "end": 36.329,
+    "text": "던진 뒤엔\n*어프로치에서 내려오기*"
+   },
+   {
+    "start": 36.329,
+    "end": 40.133,
+    "text": "세리머니도\n*내 레인 안에서*"
+   }
+  ],
+  "chips": [
+   {
+    "start": 4.873,
+    "end": 10.473,
+    "text": "미국볼링협회(USBC) 에티켓 안내",
+    "y": 1150
+   },
+   {
+    "start": 30.957,
+    "end": 33.044,
+    "text": "스페어를 남겼다면",
+    "y": 1150
+   }
+  ],
+  "summary": {
+   "start": 40.133,
+   "result": "먼저 올라선 사람이 먼저,\n애매하면 *오른쪽 레인*이\n먼저 던져요",
+   "tips_label": "다음 게임에서",
+   "tips": [
+    "자세 잡기 전 *양옆 보기*",
+    "준비를 마쳤다면 *바로* 던지기",
+    "던진 뒤 *어프로치에서 내려오기*"
+   ],
+   "note": "미국볼링협회(USBC) 볼링 에티켓 안내 기준",
+   "source": "USBC, Bowling Etiquette, bowl.com"
+  },
+  "caption_style": "stroke",
+  "subtitles": "auto"
+ },
+ "source": {
+  "short": "USBC, Bowling Etiquette",
+  "citation": "United States Bowling Congress (USBC). Bowling Etiquette. bowl.com.",
+  "url": "https://bowl.com/bowling-etiquette"
+ },
+ "narration": {
+  "voice": "clone",
+  "dir": "narration_clone"
+ }
+}
