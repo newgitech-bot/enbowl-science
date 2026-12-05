@@ -25,16 +25,19 @@ import requests
 API = "https://api.openai.com/v1/images"
 MODELS = ["gpt-image-2", "gpt-image-1.5", "gpt-image-1"]
 
-# 2026-12-05 준서님 결정: GPT 기본 웹툰 화풍(굵은 외곽선·음영·누런 색감) 대신 미니멀 플랫 벡터.
+# 2026-12-05 준서님 결정: 기존 귀여운 만화체를 유지하되 AI 티(굵은 검정 외곽선·눈 반짝이·음영·누런 색감·과한 디테일)를 뺀 손그림 잉크 화풍.
 STYLE = (
-    "Minimal flat vector illustration in the style of modern Korean fintech app illustrations (Toss, Karrot). "
-    "Built from simple geometric shapes. NO black outlines at all, no line art, no gradients, no shading, "
-    "no glossy highlights, no texture. Faces are very simple: two small solid dark dot eyes, no nose or a tiny "
-    "simple nose, a small simple curved mouth line, small rosy cheek circles. Slightly chunky proportions with "
-    "rounded hands. Limited flat colors, no warm sepia tint. Use very light cool gray #EEF0F3 for anything white "
-    "on the characters (lab coat, collars, shoe soles) so it stays visible on a white background. "
-    "Pure white #FFFFFF background unless a scene is asked for, no shadow except one very soft flat oval under the feet. "
-    "No text, no letters, no numbers anywhere in the image. "
+    "Hand-drawn cartoon illustration for a Korean Instagram card-news, in the same cute style as before "
+    "(simple rounded characters, slightly big heads), but drawn like a human illustrator's ink drawing, "
+    "not like AI art: lines are a thin-to-medium hand-inked brush pen line in dark charcoal-navy #2A2D3A "
+    "(not pure black), with natural slight variation in thickness and a few tiny gaps where lines meet. "
+    "Flat color fills only, colors may sit slightly off the lines like a quick hand coloring. No "
+    "gradients, no airbrushed shading, no glossy highlights, no rim light, no soft glow. Eyes are simple "
+    "small solid ovals or dots with NO white shine highlights. Mouths are a single simple line or small "
+    "shape. Blush is a small flat circle or two short lines. Keep details minimal: no fabric folds, no "
+    "stubble texture, no shoe laces, no stitching, no tiny accessories beyond what is described. Neutral "
+    "cool white paper background #FFFFFF unless a scene is asked for, absolutely no warm sepia or yellow tint. Colors "
+    "are clear and slightly muted. No text, no letters, no numbers anywhere in the image.  "
 )
 KEEP = "Keep the character exactly the same as in the reference image (face, colors, outfit, proportions). "
 
