@@ -1,17 +1,19 @@
-"""EP.13 레인 커티시(옆 레인과 투구 순서) 릴스 애니메이션. 샷 타이밍은 timeline.json(초 단위)을 따른다.
+"""EP.13 원페어 레인커티시 릴스 애니메이션. 샷 타이밍은 timeline.json(초 단위)을 따른다.
 사용법: python anim_ep13.py TIMELINE.json OUT_DIR FRAMES   (FRAMES 예: 0,5,10 또는 0-100)
 환경변수: RW, RH (해상도), SPP (샘플 수)
-장소: 볼링장 world.alley() (앤볼 레인 x=0, 오른쪽 레인 x=2) + 코스믹 볼링장 sets.cosmic(X=-50)
-등장인물: 앤볼(주인공) · veteran(오른쪽 레인 볼러) · rookie(어프로치 수다·스페어 남김) · kid(세리머니) · coach(정리)
-샷: hook(바닥 광각 올려다보기, 둘이 동시에 올라서 서로 쳐다봄 → 천장 수직 부감으로 휙)
-    first(뒤쪽 높은 망원, 먼저 선 쪽 바닥 발광 → 투구하는 베테랑 등 뒤 낮은 트래킹)
-    right(천장 부감, 오른쪽 레인 바닥 화살표 → 베테랑 얼굴 돌리 줌)
-    wait(앤볼 어깨 너머 망원, 옆 레인 볼 → 옆 레인 핀 접사 → 파울라인에서 앤볼 투구 정면 광각)
-    go(코스믹: 볼 접사 심도 → 휙 돌아 등 뒤 바닥 광각 → 핀 데크 스트라이크)
-    chat(코스믹: 높은 부감 회전, 말풍선 → 파울라인 바닥에서 둘이 내려가는 뒷모습)
-    step(코스믹: 핀 데크 망원 7·10 남음 → 높은 크레인, 루키가 내려가고 앤볼이 올라섬)
-    cheer(볼링장: 핀 데크 스트라이크 → 아이 세리머니, 내 레인 경계선 발광, 크레인 업)
-    summary(코치와 앤볼, 양옆 보기, 크레인 다운)
+장소: 볼링장 world.alley(7) (레인 1~7번 = x -6..6, 앤볼 3번 x=-2, 같은 페어 4번 x=0) + 코스믹 볼링장 sets.cosmic(X=-50)
+등장인물: 앤볼(3번) · veteran(1번) · rookie(2번) · kid(4번, 같은 페어) · pro(5번) · 동호인 둘(6·7번) · coach(경기임원)
+천장 부감 샷에서는 천장·모니터를 숨기고 높이 14m 에서 레인 7개를 한 화면에 내려다본다(바닥 번호·발광판·페어 띠).
+샷: hook(바닥 광각 올려다보기, 3·4번이 서로 눈치 → 천장 부감으로 휙, 번호 등장)
+    one(부감: 2·4번 빨강, 나머지 초록, 초록 레인 투구 → 3번 등 뒤 바닥 광각)
+    two(부감: 1·2·4·5번 빨강 → 왼쪽 위 높은 비스듬한 부감)
+    pair(부감: 페어 띠가 차례로 → 3·4번 페어 뒤 망원)
+    pair2(부감: 같은 페어 4번 + 1·2·5·6 빨강, 7번 초록 투구 → 7번 레인 바닥 광각)
+    consec(4번 아이 어깨 너머, 멈칫 → 부감: 양옆 페어 불이 하나씩 켜진 뒤 아이 투구)
+    card(경기임원 망원, 화이트 → 옐로우카드 → 아래서 올려다보기)
+    red(레드카드 접사 심도 → 3번 레인 점수 모니터 앞 '0')
+    go(코스믹: 양옆 페어 초록, 바로 투구 등 뒤 바닥 광각 → 핀 데크 스트라이크)
+    summary(앤볼이 양옆을 살핌, 크레인 다운)
 """
 import json
 import math
@@ -36,9 +38,12 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 L = W.L
 BR = 0.17
 HIDE = (0, 0, -6)
-xs = W.alley(5)
+xs = W.alley(7, npc=False)          # 레인 1~7번
+LX = {i + 1: x for i, x in enumerate(xs)}
+# 천장 부감 때 숨길 것: 볼링장 안의 높은 물체(천장·조명 띠·모니터·벽 위쪽)
+CEIL = [o for o in bpy.data.objects if o.type in ("MESH", "FONT") and o.location.z > 2.4 and abs(o.location.x) < 20]
 CZ = S.cosmic(-50.0)
-cx = CZ["lanes"]                    # [-52, -50, -48]
+cx = CZ["lanes"]
 PINS = {}
 for x in xs + cx:
     PINS[x] = W.pin_set(x, f"p{x}")
@@ -46,44 +51,72 @@ P0 = {p.name: p.location.copy() for ps in PINS.values() for p in ps}
 S._fill_light((cx[1], -7.5, 2.2), 260, color=(0.85, 0.7, 1.0))
 
 # ---------------- 등장인물 ----------------
-E = S.person("enbowl", (0, -4, 0), math.pi, "smile")
-V = S.person("veteran", (2, -4, 0), math.pi, "smile")
-K = S.person("rookie", HIDE, math.pi, "smile")
-D = S.person("kid", HIDE, math.pi, "happy")
-C = S.person("coach", HIDE, 0, "smile")
-CH = {"E": E, "V": V, "K": K, "D": D, "C": C}
-FACE = {"E": "smile", "V": "smile", "K": "smile", "D": "happy", "C": "smile"}
-BALL = {"E": W.ball(), "V": W.ball((150, 120, 230), slash=None), "K": W.ball((255, 200, 60), slash=None),
-        "D": W.ball((90, 200, 120), r=0.15, slash=None)}
+G1 = S.person("rookie", HIDE, math.pi, "smile")
+G1n = W.character(HIDE, math.pi, "smile", shirt=(60, 190, 150), hair="spike")
+G2n = W.character(HIDE, math.pi, "smile", shirt=(255, 120, 150), hair="bob")
+CH = {
+    "V": S.person("veteran", HIDE, math.pi, "smile"),
+    "K": G1,
+    "E": S.person("enbowl", HIDE, math.pi, "smile"),
+    "D": S.person("kid", HIDE, math.pi, "smile"),
+    "P": S.person("pro", HIDE, math.pi, "focus"),
+    "G6": G1n,
+    "G7": G2n,
+    "C": S.person("coach", HIDE, 0, "focus"),
+}
+FACE = {k: ("focus" if k in ("P", "C") else "smile") for k in CH}
+LANE_OF = {"V": 1, "K": 2, "E": 3, "D": 4, "P": 5, "G6": 6, "G7": 7}
+BCOL = {"V": (150, 120, 230), "K": (255, 200, 60), "E": W.CHAR, "D": (90, 200, 120), "P": (220, 40, 60),
+        "G6": (60, 130, 255), "G7": (255, 140, 40)}
+BALL = {k: W.ball(c, slash=W.ORANGE if k == "E" else None) for k, c in BCOL.items()}
 
 # ---------------- 소품 ----------------
-# 먼저 올라선 쪽 바닥 발광판
-TILE = W.box(HIDE, (1.3, 0.9, 0.012), (255, 150, 40), 0.0, emit=3.0)
-TILE2 = W.box(HIDE, (1.3, 0.9, 0.012), (120, 130, 160), 0.0, emit=0.6)
-# 오른쪽 레인 화살표 (바닥 꺾쇠 4개)
-CHEV = []
-for i in range(4):
-    g = W.empty(f"chev{i}", HIDE)
-    for k in (-1, 1):
-        W.box((0.17 * k, 0, 0), (0.42, 0.1, 0.012), (255, 214, 60), 0.0, emit=4.0, P=g, rot=(0, 0, R(-35 * k)))
-    CHEV.append(g)
-# 말풍선 (chat)
-BUB = []
-for i in range(2):
-    g = W.empty(f"bub{i}", HIDE)
-    W.box((0, 0, 0), (0.62, 0.12, 0.4), (255, 255, 255), 0.08, emit=0.6, P=g)
-    W.box((0.12 * (1 if i else -1), 0, -0.24), (0.12, 0.1, 0.14), (255, 255, 255), 0.03, emit=0.6, P=g,
-          rot=(0, R(35 if i else -35), 0))
-    for j in range(3):
-        W.sphere((-0.15 + j * 0.15, -0.07, 0), 0.04, (40, 40, 46), 0.4, 0.0, P=g, seg=12)
-    BUB.append(g)
-# 내 레인 경계선 (cheer): 어프로치 양옆
-EDGE = [W.box(HIDE, (0.05, 4.6, 0.02), (255, 214, 60), 0.0, emit=5.0) for _ in range(2)]
+M = {"me": W.mat(W.ORANGE, 0.5, emit=2.2), "wait": W.mat((255, 60, 80), 0.5, emit=2.2),
+     "go": W.mat((60, 220, 120), 0.5, emit=1.8)}
+TILES = {}
+for i, x in LX.items():
+    TILES[i] = W.box(HIDE, (1.45, 4.3, 0.012), (255, 255, 255), 0.0)
+NUMS = {}
+FONT = bpy.data.fonts.load(os.path.join(W.ROOT, "fonts/Pretendard-Black.otf"))
+
+
+def text_obj(body, size, rgb, emit, rot=(0, 0, 0)):
+    bpy.ops.object.text_add(location=HIDE, rotation=rot)
+    t = bpy.context.object
+    t.data.body = body
+    t.data.font = FONT
+    t.data.size = size
+    t.data.extrude = 0.01
+    t.data.align_x = "CENTER"
+    t.data.align_y = "CENTER"
+    t.data.materials.append(W.mat(rgb, 0.4, emit=emit))
+    return t
+
+
+for i in LX:
+    NUMS[i] = text_obj(str(i), 0.95, (255, 255, 255), 3.0)
+# 페어 띠 (어프로치 뒤)
+PAIRS = [((1, 2), (90, 150, 255)), ((3, 4), W.ORANGE), ((5, 6), (90, 150, 255)), ((7,), (170, 174, 190))]
+PBAR = []
+for lanes, col in PAIRS:
+    x0 = sum(LX[i] for i in lanes) / len(lanes)
+    w = 2.0 * len(lanes) - 0.25
+    PBAR.append((W.box(HIDE, (w, 0.55, 0.05), col, 0.02, emit=1.6), (x0, -5.55, 0.03)))
+# 양옆 페어 확인 불 (consec)
+LAMP = {s: W.sphere(HIDE, 0.32, (120, 120, 130), 0.3, 0.2, seg=24) for s in ("L", "R")}
+LAMP_M = {"off": W.mat((110, 110, 120), 0.4), "on": W.mat((60, 230, 120), 0.3, emit=5.0)}
+# 카드 (경기임원)
+CARDS = {k: W.box(HIDE, (0.36, 0.02, 0.5), c, 0.015, emit=0.3 if k != "red" else 0.8)
+         for k, c in (("white", (250, 250, 250)), ("yellow", (255, 214, 40)), ("red", (235, 40, 50)))}
+# 점수 모니터 앞 '0'
+ZERO_BG = W.box(HIDE, (1.4, 0.04, 0.8), (30, 10, 14), 0.02)
+ZERO = text_obj("0", 0.75, (255, 60, 70), 6.0, rot=(R(90), 0, 0))
+# 코스믹 양옆 초록판
+CZT = [W.box(HIDE, (1.45, 4.3, 0.012), (255, 255, 255), 0.0) for _ in range(2)]
 
 W.lights_world()
 cam = W.camera()
 sc = W.setup_render(int(os.environ.get("RW", 1080)), int(os.environ.get("RH", 1920)), int(os.environ.get("SPP", 32)))
-WBG = bpy.context.scene.world.node_tree.nodes["Background"]
 
 
 # ---------------- 도구 ----------------
@@ -98,13 +131,19 @@ def look2(loc, target, lens, roll=0.0, focus=None, fstop=None):
         cam.data.dof.aperture_fstop = fstop or 2.8
 
 
-def top(x, y, z, lens, yaw=0.0):
-    """천장에서 거의 수직으로 내려다보기 (화면 위쪽 = +y 방향, yaw 로 회전)"""
+def top(x=0.0, y=-6.0, z=14.0, lens=18, yaw=0.0):
+    """천장을 숨기고 수직으로 내려다보기 (화면 위쪽 = 레인 방향 +y)"""
+    ceiling(False)
     cam.location = (x, y, z)
     cam.data.lens = lens
     cam.rotation_mode = "QUATERNION"
     cam.rotation_quaternion = Quaternion((0, 0, 1), R(yaw))
     cam.data.dof.use_dof = False
+
+
+def ceiling(on):
+    for o in CEIL:
+        o.hide_render = not on
 
 
 def lerpv(a, b, k):
@@ -156,14 +195,6 @@ def reset(J, loc, rz=math.pi):
         J[k].rotation_euler = (0, 0, 0)
 
 
-def gone(J):
-    J["root"].location = HIDE
-
-
-def breathe(J, t, sp=2.5):
-    J["root"].location.z += 0.012 * abs(math.sin(t * sp))
-
-
 def hold_pose(J):
     J["shR"].rotation_euler = (R(-35), 0, R(8))
     J["shL"].rotation_euler = (R(-35), 0, R(-8))
@@ -179,24 +210,6 @@ def hand_pos(J):
     sh = J["shR"].matrix_world.translation
     h = J["handR"].matrix_world.translation
     return h + (h - sh).normalized() * (BR * 0.9)
-
-
-def walk(J, a, b, t, t0, t1, rz=math.pi, carry=None):
-    """a→b 로 걷기 (t0~t1). carry: 가슴에 든 볼"""
-    u = smooth((t - t0) / max(t1 - t0, 1e-3))
-    reset(J, lerpv(a, b, u), rz)
-    moving = t0 < t < t1
-    ph = (t - t0) * 9.0
-    if moving:
-        J["legL"].rotation_euler.x = R(28) * math.sin(ph)
-        J["legR"].rotation_euler.x = -R(28) * math.sin(ph)
-        J["root"].location.z += 0.03 * abs(math.sin(ph))
-    if carry is not None:
-        hold_pose(J)
-        ball_at_chest(J, carry)
-    elif moving:
-        J["shL"].rotation_euler.x = -R(22) * math.sin(ph)
-        J["shR"].rotation_euler.x = R(22) * math.sin(ph)
 
 
 Y0, YF, REL_U, TA, TRAVEL = -4.0, -0.6, 0.86, 1.9, 1.7
@@ -252,14 +265,20 @@ def pins_pose(lane_x, t_after, standing=()):
         p.location = base + d * 0.4 * k + Vector((0, 0, 0.08 * math.sin(math.pi * k)))
 
 
+def wait_pose(key, x, t, y=Y0):
+    J, b = CH[key], BALL[key]
+    reset(J, (x, y, 0))
+    hold_pose(J)
+    J["root"].location.z += 0.012 * abs(math.sin(t * 2.5 + x))
+    ball_at_chest(J, b)
+
+
 def throw(key, lane_x, t, t0, standing=()):
     """t0 에 투구 시작. 반환: 핀에 맞은 뒤 지난 시간(음수면 아직)"""
     J, b = CH[key], BALL[key]
     u = (t - t0) / TA
     if u < 0:
-        reset(J, (lane_x, Y0, 0))
-        hold_pose(J)
-        ball_at_chest(J, b)
+        wait_pose(key, lane_x, t)
         pins_reset(lane_x)
         return -9
     approach(J, lane_x, min(u, 1.0))
@@ -273,239 +292,218 @@ def throw(key, lane_x, t, t0, standing=()):
         b.location = path(s, lane_x + 0.25, lane_x)
         b.rotation_euler = (-(s * L) / BR, 0, 0)
     else:
-        b.location = path(1, lane_x + 0.25, lane_x) + Vector((0, 0.6 * min(1, s - 1) * 3, 0))
-        if s > 1.25:
-            b.location = HIDE
+        b.location = HIDE
     after = t - t_rel - TRAVEL
     pins_pose(lane_x, after, standing)
     return after
 
 
-def chev(on_t, lane_x):
-    for i, g in enumerate(CHEV):
-        k = ease_out((on_t - 0.18 * i) / 0.3)
-        if k <= 0:
-            g.location = HIDE
+def lanes(t, waiting=(), throwing=None, me=None, show=True, tiles=None, tile_t=0.0):
+    """레인 1~7 볼러 배치. waiting: 기다리는 레인, throwing: {레인: 투구 시작 시각}, tiles: {레인: 상태}"""
+    throwing = throwing or {}
+    for key, i in LANE_OF.items():
+        if not show:
             continue
-        g.location = (lane_x, -3.0 + 0.45 * i, 0.012)
-        g.scale = (k, k, 1)
+        x = LX[i]
+        if i in throwing:
+            throw(key, x, t, throwing[i])
+        else:
+            wait_pose(key, x, t)
+            if i in waiting:
+                face(key, "nervous" if key in ("K", "D") else FACE[key])
+    for i, st in (tiles or {}).items():
+        k = ease_out((tile_t - 0.08 * abs(i - 3)) / 0.35)
+        if k <= 0:
+            continue
+        o = TILES[i]
+        o.data.materials[0] = M[st]
+        o.location = (LX[i], -2.55, 0.006)
+        o.scale = (1, k, 1)
+
+
+def nums(t_on=9.0):
+    for i, o in NUMS.items():
+        k = ease_out((t_on - 0.06 * i) / 0.3)
+        if k <= 0:
+            continue
+        o.location = (LX[i], -0.95, 0.015)
+        o.scale = (k, k, k)
 
 
 def frame(f):
     name, f0, f1 = next(s for s in SHOTS if s[1] <= f < s[2]) if f < SHOTS[-1][2] else SHOTS[-1]
     t = (f - f0) / FPS
     dur = (f1 - f0) / FPS
-    for k in CH:
-        gone(CH[k])
-        face(k, "smile")
-    face("D", "happy")
+    ceiling(True)
+    for k, J in CH.items():
+        J["root"].location = HIDE
+        face(k, "focus" if k in ("P", "C") else "smile")
     for b in BALL.values():
         b.location = HIDE
         b.rotation_euler = (0, 0, 0)
-    for o in [TILE, TILE2] + CHEV + BUB + EDGE:
+    for o in list(TILES.values()) + list(NUMS.values()) + list(LAMP.values()) + list(CARDS.values()) + CZT + [ZERO, ZERO_BG]:
+        o.location = HIDE
+        o.scale = (1, 1, 1)
+    for o, _ in PBAR:
         o.location = HIDE
         o.scale = (1, 1, 1)
     for x in PINS:
         pins_reset(x)
     cam.rotation_mode = "QUATERNION"
+    cam.data.dof.use_dof = False
 
     if name == "hook":
-        # 둘이 동시에 뒤에서 걸어 올라와 어프로치에 선다 → 서로 쳐다봄
-        walk(E, (0, -6.4, 0), (0, Y0, 0), t, 0.2, 1.8, carry=BALL["E"])
-        walk(V, (2, -6.4, 0), (2, Y0, 0), t, 0.2, 1.8, carry=BALL["V"])
-        k = smooth((t - 2.0) / 0.4)
-        E["head"].rotation_euler.z = R(-40) * k
-        V["head"].rotation_euler.z = R(40) * k
-        if t > 2.2:
+        lanes(t)
+        E, D = CH["E"], CH["D"]
+        k = smooth((t - 1.0) / 0.4)
+        E["head"].rotation_euler.z = R(-35) * k * math.sin(min(1, (t - 1.0) / 1.4) * math.pi)
+        D["head"].rotation_euler.z = R(35) * k
+        face("D", "nervous")
+        if t > 1.6:
             face("E", "wow")
-            face("V", "wow")
-        c, tc = cut(t, [2.6])
-        if c == 0:   # 바닥 광각 올려다보기: 둘이 동시에 걸어 들어와 서로 쳐다봄
-            kk = smooth(tc / 2.6)
-            look2((1.0 + 0.15 * kk, -1.5 - 0.25 * kk, 0.22), (1.0, -4.0, 1.0), 18, roll=-8 + 4 * kk)
-        else:        # 천장 수직 부감으로 휙: 두 레인에 나란히 선 두 사람
-            kk = smooth(tc / max(dur - 2.6, 0.1))
-            top(1.0, -5.3 + 0.3 * kk, 3.9 - 0.4 * kk, 15, yaw=-12 + 12 * kk + whip(tc, 20, 0.3))
-    elif name == "first":
-        # 베테랑이 먼저 올라서고(발광판), 앤볼은 늦게 → 베테랑 투구
-        c, tc = cut(t, [dur * 0.42])
-        if c == 0:
-            walk(V, (2, -6.2, 0), (2, Y0, 0), t, 0.0, 1.1, carry=BALL["V"])
-            walk(E, (0, -7.0, 0), (0, Y0, 0), t, 0.9, 2.4, carry=BALL["E"])
-            ko = ease_out((t - 1.1) / 0.35)
-            if ko > 0:
-                TILE.location = (2, Y0, 0.01)
-                TILE.scale = (ko, ko, 1)
-            if t > 2.4:
-                TILE2.location = (0, Y0, 0.01)
-            if t > 1.6:
-                E["head"].rotation_euler.z = R(-35)
-            look2((-1.6, -11.0, 3.6), (1.0, -4.6, 0.55), 62, roll=4)
-        else:        # 베테랑 투구, 등 뒤 낮은 트래킹
-            TILE.location = (2, Y0, 0.01)
-            reset(E, (0, Y0, 0))
-            hold_pose(E)
-            ball_at_chest(E, BALL["E"])
-            E["head"].rotation_euler.z = R(-30)
-            throw("V", 2, tc, 0.15)
-            u = smooth(tc / (dur * 0.58))
-            look2((2.6, -6.4 + 2.4 * u, 0.4), (2.0, 1.5 + 4 * u, 0.6), 22, roll=6 + whip(tc, 20))
-    elif name == "right":
-        # 동시에 섰을 때: 오른쪽 레인(베테랑) 바닥에 화살표
-        reset(E, (0, Y0, 0))
-        reset(V, (2, Y0, 0))
-        for J, key in ((E, "E"), (V, "V")):
-            hold_pose(J)
-            breathe(J, t)
-            ball_at_chest(J, BALL[key])
-        chev(t - 0.6, 2)
-        c, tc = cut(t, [dur * 0.5])
-        if c == 0:   # 천장 부감, 살짝 회전
-            top(1.0, -4.6, 3.85, 16, yaw=-10 + 14 * smooth(tc / (dur * 0.5)))
-        else:        # 베테랑 얼굴 돌리 줌, 앤볼은 손으로 '먼저 하세요'
-            face("V", "happy")
-            E["head"].rotation_euler.z = R(-40)
-            E["shL"].rotation_euler = (R(-70), 0, R(-35))
-            kk = smooth(tc / (dur * 0.5))
-            d = 1.3 + 2.4 * kk
-            dirv = Vector((-0.45, 1.0, 0.1)).normalized()
-            tgt = Vector((1.55, Y0, 1.2))
-            look2((tgt + dirv * d).to_tuple(), tgt.to_tuple(), min(16 * d / 1.3, 46), focus=d, fstop=2.4)
-    elif name == "wait":
-        # 베테랑 투구(1초 앞에서 시작)를 기다렸다가 앤볼이 던진다
-        throw("V", 2, t + 1.0, 0.0)
-        c, tc = cut(t, [1.5, 3.0])
-        if c < 2:
-            reset(E, (0, Y0, 0))
-            hold_pose(E)
-            breathe(E, t)
-            ball_at_chest(E, BALL["E"])
-            E["head"].rotation_euler.z = R(-25)
-        if c == 0:   # 앤볼 어깨 너머 망원: 옆 레인 볼러와 굴러가는 볼
-            look2((-0.5, -7.2, 1.75), (1.6, 2.0, 0.4), 50, roll=-5, focus=4.2, fstop=2.0)
-        elif c == 1:  # 옆 레인 핀 데크 바닥 접사
-            look2((2.55, L - 2.6, 0.12), (2.0, L - 0.6, 0.25), 34, roll=8 + whip(tc, -14))
-        else:        # 앤볼 차례: 파울라인에서 정면 광각
-            reset(V, (2.3, -2.6, 0), 0)
-            face("E", "focus")
-            throw("E", 0, tc, 0.1)
-            look2((0.35, 0.9, 0.35), (0.0, -3.0, 0.95), 20, roll=-6 + whip(tc, 16))
-    elif name == "go":
-        # 코스믹: 준비 끝 → 바로 투구
-        lx = cx[2]
-        D["root"].location = (cx[1] - 0.3, -6.6, 0)
-        D["root"].rotation_euler = (0, 0, 0.3)
-        face("E", "focus")
-        c, tc = cut(t, [1.3, dur * 0.72])
-        if c == 0:   # 볼을 든 손 접사, 네온 보케
-            reset(E, (lx, Y0, 0))
-            hold_pose(E)
-            breathe(E, t)
-            ball_at_chest(E, BALL["E"])
-            bpy.context.view_layer.update()
-            bl = BALL["E"].location
-            look2((bl.x + 0.75, bl.y + 1.25, bl.z + 0.2), (bl.x, bl.y, bl.z + 0.05), 45, roll=10, focus=1.45, fstop=1.8)
-        else:
-            after = throw("E", lx, t, 1.3)
-            if c == 1:   # 휙 돌아 등 뒤 바닥 광각
-                u = smooth(tc / (dur * 0.72 - 1.3))
-                look2((lx + 0.7, -6.0 + 2.0 * u, 0.2), (lx, 2.0 + 4 * u, 0.8), 18, roll=-12 + whip(tc, -28, 0.3))
-            else:        # 핀 데크 정면 망원
-                look2((lx - 0.5, L - 3.4, 0.75), (lx, L - 0.6, 0.3), 40, roll=-4)
-                if after > 0.4:
-                    face("E", "happy")
-    elif name == "chat":
-        # 루키와 아이가 어프로치에서 수다 → 뒤쪽 자리로 내려간다. 앤볼은 오른쪽 레인에서 대기
-        lx = cx[1]
-        reset(E, (cx[2], Y0, 0))
-        hold_pose(E)
-        breathe(E, t)
-        ball_at_chest(E, BALL["E"])
-        c, tc = cut(t, [dur * 0.5])
-        if c == 0:
-            reset(K, (lx - 0.25, -3.4, 0), math.pi / 2 + 0.2)
-            reset(D, (lx + 0.35, -3.5, 0), -math.pi / 2 - 0.2)
-            for J, ph in ((K, 0), (D, 1.1)):
-                J["head"].rotation_euler.x = 0.12 * math.sin(t * 6 + ph)
-                J["shR"].rotation_euler = (R(-40) + R(25) * math.sin(t * 5 + ph), 0, 0)
-            face("K", "happy")
-            face("E", "nervous")
-            E["head"].rotation_euler.z = R(35)
-            for i, (J, ph) in enumerate(((K, 0.0), (D, 0.5))):
-                k = ease_out(((t - 0.3 - ph) % 1.0) / 0.25)
-                bpy.context.view_layer.update()
-                hp = J["head"].matrix_world.translation
-                BUB[i].location = (hp.x + (-0.25 if i == 0 else 0.25), hp.y, hp.z + 0.95)
-                BUB[i].scale = (k, k, k)
-            a = R(-25) + R(30) * smooth(tc / (dur * 0.5))
-            top_x, top_y = lx + 0.5, -3.6
-            look2((top_x + 2.6 * math.sin(a), top_y - 2.6 * math.cos(a), 3.7), (top_x, top_y + 0.2, 0.5), 20, roll=-10)
-        else:       # 파울라인 바닥에서 본 뒷모습: 둘이 뒤쪽 자리로
-            walk(K, (lx - 0.25, -3.4, 0), (lx - 0.5, -6.8, 0), tc, 0.1, 2.4, rz=0)
-            walk(D, (lx + 0.35, -3.5, 0), (lx + 0.3, -6.9, 0), tc, 0.3, 2.6, rz=0)
-            face("E", "smile")
-            u = smooth(tc / (dur * 0.5))
-            look2((lx + 0.8, -1.6, 0.18), (lx + 0.1, -5.5, 0.9), 19, roll=7 + whip(tc, 20))
-    elif name == "step":
-        # 루키 투구, 7·10 핀이 남음 → 어프로치에서 내려가고 앤볼이 올라선다
-        lx = cx[1]
-        c, tc = cut(t, [dur * 0.45])
-        if c == 0:
-            reset(E, (cx[2], -5.6, 0))
-            hold_pose(E)
-            ball_at_chest(E, BALL["E"])
-            after = throw("K", lx, t + TA * REL_U + TRAVEL - 0.5, 0.0, standing=(6, 9))
-            look2((lx + 0.5, L - 5.0, 0.55), (lx, L - 0.7, 0.3), 70, roll=5, focus=4.3, fstop=2.4)
-            if after > 0.8:
-                face("K", "nervous")
-        else:
-            pins_pose(lx, 5.0, standing=(6, 9))
-            face("K", "nervous")
-            walk(K, (lx, -1.0, 0), (lx - 0.4, -6.8, 0), tc, 0.0, 2.6, rz=0)
-            walk(E, (cx[2], -5.6, 0), (cx[2], Y0, 0), tc, 1.0, 2.4, carry=BALL["E"])
+        c, tc = cut(t, [2.7])
+        if c == 0:   # 바닥 광각 올려다보기: 3·4번이 서로 눈치
+            kk = smooth(tc / 2.7)
+            look2((-1.0 + 0.1 * kk, -1.6 - 0.2 * kk, 0.22), (-1.0, -4.0, 1.0), 18, roll=-7 + 4 * kk)
+        else:        # 천장 부감으로 휙: 레인 7개, 번호
+            nums(tc - 0.15)
+            kk = ease_out(tc / 0.7)
+            top(0, -6.0, 14 - 5 * (1 - kk), 18, yaw=-25 * (1 - kk))
+    elif name == "one":
+        c, tc = cut(t, [dur * 0.55])
+        lanes(t, waiting=(2, 4), throwing={1: 0.3, 3: 0.5, 5: 0.4, 6: 0.6, 7: 0.35},
+              tiles={3: "me", 2: "wait", 4: "wait", 1: "go", 5: "go", 6: "go", 7: "go"}, tile_t=t)
+        nums()
+        if c == 0:   # 1~5번에 가깝게 내려다보기
+            top(-2.0, -4.6, 9.0 + 1.0 * smooth(tc / (dur * 0.55)), 18)
+        else:        # 3번 등 뒤 바닥 광각: 2·4번 빨간 판 위에서 대기
+            look2((-2.9, -5.1, 1.0), (-1.8, -1.5, 0.3), 18, roll=8 + whip(tc, 18))
+    elif name == "two":
+        c, tc = cut(t, [dur * 0.55])
+        lanes(t, waiting=(1, 2, 4, 5), throwing={3: 0.4, 6: 0.5, 7: 0.3},
+              tiles={3: "me", 1: "wait", 2: "wait", 4: "wait", 5: "wait", 6: "go", 7: "go"}, tile_t=t)
+        nums()
+        if c == 0:   # 줌아웃하며 넓어지는 범위
+            top(-1.0, -5.6, 9.5 + 4.5 * smooth(tc / (dur * 0.55)), 18)
+        else:        # 왼쪽 위 높은 비스듬한 부감
+            ceiling(True)
+            u = smooth(tc / (dur * 0.45))
+            look2((-9.0 + 1.5 * u, -10.5 + u, 4.0), (0.5, -2.8, 0.2), 22, roll=-6 + whip(tc, -20))
+    elif name == "pair":
+        c, tc = cut(t, [dur * 0.55])
+        lanes(t)
+        nums()
+        for j, (o, loc) in enumerate(PBAR):
+            k = ease_out((t - 0.3 - 0.35 * j) / 0.35)
+            if k > 0:
+                o.location = loc
+                o.scale = (k, 1, 1)
+        if c == 0:   # 뒤쪽 높은 비스듬한 부감 (천장·뒷벽 숨김)
+            ceiling(False)
             u = smooth(tc / (dur * 0.55))
-            look2((cx[1] + 1.0 - 0.4 * u, -10.4 + 0.8 * u, 2.2 + 2.2 * u), (cx[1] + 0.9, -3.4, 0.5), 24, roll=-4 + whip(tc, -14))
-    elif name == "cheer":
-        # 볼링장: 아이 스트라이크 → 내 레인 경계선 안에서 세리머니
-        lx = 0
-        c, tc = cut(t, [1.25])
-        reset(V, (2, Y0, 0))
-        hold_pose(V)
-        ball_at_chest(V, BALL["V"])
-        face("V", "happy")
+            look2((0.0, -15.5 + u, 9.5), (0.0, -3.0, 0.0), 22, roll=0)
+        else:        # 3·4번 페어 뒤 망원: 둘이 한 페어
+            face("E", "happy")
+            face("D", "happy")
+            look2((-1.0, -10.6, 2.3), (-1.0, -4.2, 0.8), 45, roll=whip(tc, 10), focus=6.6, fstop=2.8)
+    elif name == "pair2":
+        c, tc = cut(t, [dur * 0.5])
+        lanes(t, waiting=(1, 2, 4, 5, 6), throwing={3: 0.5, 7: 0.3},
+              tiles={3: "me", 4: "wait", 1: "wait", 2: "wait", 5: "wait", 6: "wait", 7: "go"}, tile_t=t)
+        nums()
+        for o, loc in PBAR:
+            o.location = loc
         if c == 0:
-            pins_pose(lx, tc - 0.45)
-            b = BALL["D"]
-            s = min(1.0, 0.7 + tc * 0.3 / 0.45)
-            b.location = path(s, lx + 0.25, lx) if tc < 0.6 else HIDE
-            b.rotation_euler = (-(s * L) / BR, 0, 0)
-            look2((lx - 1.15, L - 2.4, 0.3), (lx + 0.1, L - 0.6, 0.3), 28, roll=-9)
+            top(yaw=-3 * smooth(t / dur))
+        else:        # 7번 레인 바닥 광각: 7번은 같이 던진다
+            look2((7.3, -1.4, 0.25), (1.0, -4.2, 0.9), 20, roll=-9 + whip(tc, -18))
+    elif name == "consec":
+        # 앤볼이 방금 던졌다(3번), 같은 페어 4번 아이가 바로 던지려다 멈칫 → 양옆 페어 한 명씩 던진 뒤 투구
+        tL, tR = 0.7, 1.5                  # 2번·5번 투구 시작
+        d_go = tR + TA * REL_U + 0.2       # 아이 투구 시작
+        lanes(t, throwing={3: -1.2, 2: tL, 5: tR, 4: d_go})
+        D = CH["D"]
+        if t < d_go:
+            face("D", "nervous")
+            D["root"].location.y = Y0 + 0.25 * math.sin(min(1, t / 0.5) * math.pi) * (t < 0.6)
+        for s, (x0, tt) in (("L", (-5.0, tL + TA * REL_U)), ("R", (3.0, tR + TA * REL_U))):
+            LAMP[s].location = (x0, -5.55, 1.8)
+            LAMP[s].data.materials[0] = LAMP_M["on" if t > tt else "off"]
+        c, tc = cut(t, [dur * 0.42])
+        if c == 0:   # 아이 어깨 너머 낮은 망원
+            look2((0.5, -7.0, 1.2), (-0.3, 2.0, 0.5), 32, roll=-6)
         else:
-            pins_pose(lx, 3.0)
-            reset(D, (lx, -2.6, 0), math.pi)
-            face("D", "wow")
-            ph = tc * 2 * math.pi / 0.62
-            D["root"].location.z = 0.3 * abs(math.sin(ph / 2))
-            D["root"].rotation_euler.z = math.pi + R(10) * math.sin(ph / 2)
-            D["shL"].rotation_euler = (0, R(-160), 0)
-            D["shR"].rotation_euler = (0, R(160), 0)
-            for i, k in enumerate((-1, 1)):
-                EDGE[i].location = (lx + k * 0.74, -2.6, 0.012)
-                EDGE[i].scale = (1, ease_out(tc / 0.4), 1)
-            u = smooth((tc) / max(dur - 1.25, 0.1))
-            look2((lx + 0.2 + 1.2 * u, -0.2 - 0.6 * u, 0.3 + 3.2 * u), (lx + 0.6 * u, -2.7, 0.7 - 0.4 * u), 20, roll=whip(tc, 18))
-    else:  # summary: 코치와 앤볼, 양옆 보기
-        reset(E, (0, Y0, 0))
-        hold_pose(E)
-        ball_at_chest(E, BALL["E"])
-        E["head"].rotation_euler.z = R(40) * math.sin(t * 1.6)
+            for o, loc in PBAR:
+                o.location = loc
+            nums()
+            for o in LAMP.values():
+                o.scale = (2.4, 2.4, 2.4)
+            top(0.0, -5.4, 12.0, 18, yaw=whip(tc, 14))
+    elif name == "card":
+        C = CH["C"]
+        reset(C, (-1.0, -5.9, 0), 0)
+        face("C", "focus")
+        lanes(t, waiting=(1, 2, 3, 4, 5, 6, 7))
+        face("D", "nervous")
+        up = ease_out((t - 0.3) / 0.35)
+        sw = dur * 0.5
+        C["shR"].rotation_euler = (0, 0, 0)
+        C["shR"].rotation_euler.x = R(-165) * up
+        bpy.context.view_layer.update()
+        hp = C["handR"].matrix_world.translation
+        card = CARDS["white" if t < sw else "yellow"]
+        card.location = (hp.x - 0.05, hp.y - 0.06, hp.z + 0.3)
+        card.rotation_euler = (0, R(-8), 0)
+        c, tc = cut(t, [sw])
+        if c == 0:   # 망원 정면
+            look2((-0.2, -9.6, 1.9), (-0.9, -5.9, 1.2), 45, roll=4, focus=3.8, fstop=2.0)
+        else:        # 아래서 올려다보기 (옐로우카드)
+            cl = card.location
+            look2((cl.x + 0.35, cl.y - 1.25, 0.45), (cl.x + 0.2, cl.y, cl.z + 0.05), 22, roll=-10 + whip(tc, 22))
+    elif name == "red":
+        C = CH["C"]
+        reset(C, (-1.0, -5.9, 0), 0)
+        face("C", "focus")
+        C["shR"].rotation_euler.x = R(-165)
+        bpy.context.view_layer.update()
+        hp = C["handR"].matrix_world.translation
+        CARDS["red"].location = (hp.x - 0.05, hp.y - 0.06, hp.z + 0.3)
+        lanes(t, waiting=(1, 2, 3, 4, 5, 6, 7))
+        face("E", "wow")
+        c, tc = cut(t, [1.5])
+        if c == 0:   # 레드카드 접사
+            cl = CARDS["red"].location
+            look2((cl.x + 0.5, cl.y - 1.3, cl.z - 0.1), (cl.x, cl.y, cl.z), 50, roll=9, focus=1.4, fstop=1.6)
+        else:        # 3번 레인 점수 모니터 앞 '0'
+            k = ease_out((tc - 0.15) / 0.3)
+            ZERO_BG.location = (LX[3], -0.8, 3.1)
+            ZERO.location = (LX[3], -0.83, 3.1)
+            ZERO.scale = (k, k, k)
+            look2((-1.2, -4.6, 1.5), (LX[3], -0.8, 3.0), 30, roll=whip(tc, -12))
+    elif name == "go":
+        lx = cx[1]
+        for i, x in enumerate((cx[0], cx[2])):
+            k = ease_out((t - 0.1) / 0.3)
+            CZT[i].data.materials[0] = M["go"]
+            CZT[i].location = (x, -2.55, 0.006)
+            CZT[i].scale = (1, k, 1)
+        after = throw("E", lx, t, 0.5)
+        face("E", "focus" if after < 0.3 else "happy")
+        c, tc = cut(t, [dur * 0.62])
+        if c == 0:   # 등 뒤 바닥 광각, 양옆 초록
+            u = smooth(tc / (dur * 0.62))
+            look2((lx + 0.6, -6.6 + 2.2 * u, 0.22), (lx, 2.0 + 4 * u, 0.9), 18, roll=-10 + whip(tc, -22, 0.3))
+        else:        # 핀 데크
+            look2((lx - 0.5, L - 3.4, 0.75), (lx, L - 0.6, 0.3), 40, roll=-4)
+    else:  # summary: 앤볼이 양옆을 살핀다
+        lanes(t, waiting=(1, 2, 4, 5, 6, 7))
+        E = CH["E"]
+        E["head"].rotation_euler.z = R(45) * math.sin(t * 1.6)
         face("E", "focus")
-        reset(C, (-1.0, -4.3, 0), R(-150))
-        C["shL"].rotation_euler = (R(-80), 0, R(-20))
-        face("C", "happy")
-        reset(V, (2, -5.8, 0))
+        C = CH["C"]
+        reset(C, (-3.0, -6.0, 0), R(-150))
         k2 = smooth(t / 3.5)
-        look2((1.9 - 0.3 * k2, -1.4 - 0.4 * k2, 2.6 - 1.4 * k2), (-0.3, -4.4, 0.9), 24)
+        look2((0.2 - 0.3 * k2, -1.3 - 0.4 * k2, 2.8 - 1.4 * k2), (-2.3, -4.4, 0.9), 22)
 
 
 def parse(spec):
@@ -516,7 +514,42 @@ def parse(spec):
     return out
 
 
-if __name__ == "__main__":
+def thumb():
+    """썸네일 재료: bg.png(원페어 상태 부감) + face.png(놀란 앤볼, 배경 투명)"""
+    frame(0)
+    sc.render.filepath = os.path.join(OUT, "bg.png")
+    if os.environ.get("ONLY_FACE"):
+        sc.render.filepath = ""
+    for k, J in CH.items():
+        J["root"].location = HIDE
+    lanes(0.0, waiting=(1, 2, 4, 5, 6), tiles={3: "me", 4: "wait", 1: "wait", 2: "wait", 5: "wait", 6: "wait", 7: "go"},
+          tile_t=5.0)
+    nums()
+    for o, loc in PBAR:
+        o.location = loc
+    top(0.0, -7.2, 12.5, 18)
+    if not os.environ.get("ONLY_FACE"):
+        sc.render.filepath = os.path.join(OUT, "bg.png")
+        bpy.ops.render.render(write_still=True)
+    ceiling(True)
+    for k, J in CH.items():
+        J["root"].location = HIDE
+    for b in BALL.values():
+        b.location = HIDE
+    E = CH["E"]
+    reset(E, (200.0, 0.0, 0), R(-15))           # 빈 곳에서 혼자 (배경 투명)
+    face("E", "wow")
+    E["shL"].rotation_euler = (0, R(-150), 0)
+    E["shR"].rotation_euler = (0, R(150), 0)
+    sc.render.film_transparent = True
+    look2((199.7, -2.6, 1.15), (200.0, 0.0, 0.95), 40)
+    sc.render.filepath = os.path.join(OUT, "face.png")
+    bpy.ops.render.render(write_still=True)
+
+
+if __name__ == "__main__" and sys.argv[3] == "thumb":
+    thumb()
+elif __name__ == "__main__":
     for f in parse(sys.argv[3]):
         frame(f)
         sc.render.filepath = os.path.join(OUT, f"{f:04d}.png")

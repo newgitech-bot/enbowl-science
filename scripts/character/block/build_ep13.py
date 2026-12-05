@@ -1,4 +1,4 @@
-"""EP.13 (레인 커티시: 옆 레인과 투구 순서) 타임라인·오버레이·오디오를 나레이션 길이에 맞춰 만든다.
+"""EP.13 (원페어 레인커티시) 타임라인·오버레이·오디오를 나레이션 길이에 맞춰 만든다.
 사용법: python scripts/character/block/build_ep13.py [NARRATION_DIR]
 결과: posts/2026-12-08-EP13/timeline.json, content.json(overlay), audio.json
 같은 문단(durations.json 의 para) 안의 다음 줄은 0.3초 뒤에 이어지고, 문단 사이는 0.65초 쉰다.
@@ -11,8 +11,8 @@ from pathlib import Path
 POST = Path("posts/2026-12-08-EP13")
 NDIR = Path(sys.argv[1]) if len(sys.argv) > 1 else POST / "narration_clone"
 # 장면별 최소 길이(초). 문단 마지막 줄만 화면 때문에 늘어날 수 있다.
-BASE = [("hook", 4.2), ("first", 5.2), ("right", 3.0), ("wait", 4.6), ("go", 4.0), ("chat", 4.6), ("step", 5.6),
-        ("cheer", 3.6), ("summary", 8)]
+BASE = [("hook", 4.6), ("one", 6.0), ("two", 5.4), ("pair", 5.0), ("pair2", 6.5), ("consec", 5.6), ("card", 4.4),
+        ("red", 3.2), ("go", 5.0), ("summary", 8)]
 LEAD = 0.12
 nd = json.load(open(NDIR / "durations.json"))
 info = {d["scene"]: d for d in nd}
@@ -50,26 +50,27 @@ S = lambda n: shots[n][0]  # noqa: E731
 E = lambda n: shots[n][1]  # noqa: E731
 
 captions = [
-    (S("hook"), E("hook"), "옆 레인과 *동시에*\n올라섰다면?"),
-    (S("first"), E("first"), "*먼저 올라선 사람*이\n먼저 던져요"),
-    (S("right"), E("right"), "애매하면\n*오른쪽 레인*이 먼저"),
-    (S("wait"), E("wait"), "옆 사람 투구가 끝날 때까지\n*기다렸다가*"),
-    (S("go"), E("go"), "내가 준비를 마쳤다면\n*바로* 던지기"),
-    (S("chat"), E("chat"), "이야기는\n*뒤쪽 자리*에서"),
-    (S("step"), E("step"), "던진 뒤엔\n*어프로치에서 내려오기*"),
-    (S("cheer"), E("cheer"), "세리머니도\n*내 레인 안에서*"),
+    (S("hook"), E("hook"), "대회에선 왜\n*더 기다릴까요*?"),
+    (S("one"), E("one"), "*1레인 커티시*\n일반적인 매너"),
+    (S("two"), E("two"), "*2레인 커티시*\n경력 볼러 · 작은 대회"),
+    (S("pair"), E("pair"), "*원페어 레인커티시*\n프로 · 협회 대회"),
+    (S("pair2"), E("pair2"), "3번이면 *1·2·4·5·6번*이\n기다리고 7번은 같이"),
+    (S("consec"), E("consec"), "같은 페어는\n*연달아 던지지 않기*"),
+    (S("card"), E("card"), "어기면\n*지연투구*"),
+    (S("red"), E("red"), "*레드카드*면\n그 프레임 0점"),
+    (S("go"), E("go"), "양옆 페어가 비면\n*바로* 던지기"),
 ]
 chips = [
-    (at("first", 0.4), E("first"), "미국볼링협회(USBC) 에티켓 안내", 1150),
-    (at("step", 0.6), frac("step", 0.45), "스페어를 남겼다면", 1150),
+    (at("pair", 0.5), E("pair"), "대한볼링협회 경기규정 제16조", 1150),
+    (at("card", 0.6), E("card"), "화이트카드 · 옐로우카드는 벌칙 없음", 1150),
 ]
 summary = {
     "start": S("summary"),
-    "result": "먼저 올라선 사람이 먼저,\n애매하면 *오른쪽 레인*이\n먼저 던져요",
-    "tips_label": "다음 게임에서",
-    "tips": ["자세 잡기 전 *양옆 보기*", "준비를 마쳤다면 *바로* 던지기", "던진 뒤 *어프로치에서 내려오기*"],
-    "note": "미국볼링협회(USBC) 볼링 에티켓 안내 기준",
-    "source": "USBC, Bowling Etiquette, bowl.com",
+    "result": "대회에선 양옆 *페어*까지\n기다려요",
+    "tips_label": "다음 대회에서",
+    "tips": ["요강에서 *커티시 범위* 확인", "오르기 전 *양옆 페어* 보기", "양옆이 비었으면 *바로* 던지기"],
+    "note": "원페어 레인커티시: 대한볼링협회 경기규정 제16조 · 월드볼링 규칙 4.23",
+    "source": "대한볼링협회 경기규정 (2024), World Bowling Rules (2019)",
 }
 ov = {
     "frames": int(round(TOTAL * 24)),
@@ -82,12 +83,12 @@ ov = {
 
 c = json.load(open(POST / "content.json", encoding="utf-8")) if (POST / "content.json").exists() else {}
 c.update({
-    "format": "reel", "style": "block-character", "ep": 13, "publish_date": "2026-12-08", "kind": "볼링 에티켓",
+    "format": "reel", "style": "block-character", "ep": 13, "publish_date": "2026-12-08", "kind": "볼링 규정",
     "thumb_offset_ms": 1500, "overlay": ov,
     "source": {
-        "short": "USBC, Bowling Etiquette",
-        "citation": "United States Bowling Congress (USBC). Bowling Etiquette. bowl.com.",
-        "url": "https://bowl.com/bowling-etiquette",
+        "short": "대한볼링협회 경기규정 제16조",
+        "citation": "대한볼링협회 (2024). 경기규정 제16조 지연투구(원페어 레인커티시). / World Bowling (2019). Playing Rules 4.23 Slow bowling / Lane Courtesy.",
+        "url": "https://bowling.or.kr/41",
     },
     "narration": {"voice": "clone", "dir": NDIR.name},
 })
@@ -100,35 +101,43 @@ for n in names[1:]:
     ev.append(["whoosh", round(S(n) - 0.25, 3), 0.9])
 for a, *_ in captions + chips:
     ev.append(["pop", round(a + 0.05, 3), 0.8])
-# hook: 둘이 걸어 들어옴(발소리 tick) → 서로 쳐다봄 → 컷 2.5
-for i in range(5):
-    ev.append(["tick", at("hook", 0.3 + i * 0.33), 0.5])
-ev += [["pop", at("hook", 2.15), 0.9], ["whoosh", at("hook", 2.5), 0.8]]
-# first: 발광판 켜짐 → 컷 42% → 베테랑 투구(0.15 시작)
-fc = frac("first", 0.42)
-ev += [["rise", at("first", 1.1), 0.9], ["whoosh", round(fc - 0.1, 3), 0.7]]
-ev.append(["roll", round(fc + 0.15 + TA * REL, 3), 0.8])
-if fc + 0.15 + TA * REL + TRAVEL < E("first"):
-    ev.append(["pin_crash", round(fc + 0.15 + TA * REL + TRAVEL, 3), 0.8])
-# right: 화살표 4개 → 컷 50%
-for i in range(4):
-    ev.append(["tick", at("right", 0.6 + 0.18 * i), 0.9])
-ev.append(["whoosh", round(frac("right", 0.5) - 0.1, 3), 0.7])
-# wait: 베테랑 볼(1초 앞에서 시작한 투구) → 핀 → 앤볼 투구(3.0 + 0.1)
-ev += [["roll", at("wait", 0.0), 0.7], ["whoosh", at("wait", 1.45), 0.7],
-       ["pin_crash", at("wait", TA * REL + TRAVEL - 1.0), 0.9], ["whoosh", at("wait", 2.95), 0.7],
-       ["roll", at("wait", 3.1 + TA * REL), 0.7]]
-# go: 접사 → 1.3 휙 → 72% 핀 데크
-ev += [["heartbeat", at("go", 0.2), 0.5], ["whoosh", at("go", 1.2), 0.9], ["roll", at("go", 1.3 + TA * REL), 0.8],
-       ["whoosh", round(frac("go", 0.72) - 0.1, 3), 0.7], ["pin_crash", at("go", 1.3 + TA * REL + TRAVEL), 1.0]]
-# chat: 말풍선 pop → 컷 50%
-for i in range(4):
-    ev.append(["pop", at("chat", 0.3 + 0.5 * i), 0.6])
-ev.append(["whoosh", round(frac("chat", 0.5) - 0.1, 3), 0.7])
-# step: 핀(0.5초) → 7·10 남음(drip) → 컷 45%
-ev += [["pin_crash", at("step", 0.5), 0.8], ["drip", at("step", 1.6), 0.6], ["whoosh", round(frac("step", 0.45) - 0.1, 3), 0.7]]
-# cheer: 스트라이크 → 1.25 컷 → 경계선
-ev += [["pin_crash", at("cheer", 0.05), 1.0], ["whoosh", at("cheer", 1.15), 0.8], ["rise", at("cheer", 1.3), 0.8]]
+
+
+def tiles_tick(n, t0=0.0):
+    for i in range(4):
+        ev.append(["tick", at(n, t0 + 0.08 * i), 0.8])
+
+
+def throw_sfx(n, t0, crash=True):
+    ev.append(["roll", at(n, t0 + TA * REL), 0.5])
+    if crash and S(n) + t0 + TA * REL + TRAVEL < E(n):
+        ev.append(["pin_crash", at(n, t0 + TA * REL + TRAVEL), 0.5])
+
+
+# hook: 눈치(heartbeat) → 2.7 부감, 번호 pop
+ev += [["heartbeat", at("hook", 0.4), 0.6], ["heartbeat", at("hook", 1.4), 0.5], ["whoosh", at("hook", 2.6), 0.9]]
+for i in range(7):
+    ev.append(["tick", at("hook", 2.85 + 0.06 * i), 0.6])
+tiles_tick("one"); throw_sfx("one", 0.5)
+ev.append(["whoosh", round(frac("one", 0.55) - 0.1, 3), 0.7])
+tiles_tick("two"); throw_sfx("two", 0.4)
+ev.append(["whoosh", round(frac("two", 0.55) - 0.1, 3), 0.7])
+for j in range(4):
+    ev.append(["rise", at("pair", 0.3 + 0.35 * j), 0.6])
+ev.append(["whoosh", round(frac("pair", 0.55) - 0.1, 3), 0.7])
+tiles_tick("pair2"); throw_sfx("pair2", 0.3)
+ev.append(["whoosh", round(frac("pair2", 0.5) - 0.1, 3), 0.7])
+# consec: 아이 멈칫 → 2번·5번 투구 → 불 켜짐 chime 대신 tick → 아이 투구
+ev += [["thud", at("consec", 0.3), 0.6], ["roll", at("consec", 0.7 + TA * REL), 0.5], ["tick", at("consec", 0.7 + TA * REL), 1.0],
+       ["roll", at("consec", 1.5 + TA * REL), 0.5], ["tick", at("consec", 1.5 + TA * REL), 1.0],
+       ["whoosh", round(frac("consec", 0.42) - 0.1, 3), 0.7]]
+# card: 카드 들기 → 바꿈
+ev += [["pop", at("card", 0.4), 0.9], ["whoosh", round(frac("card", 0.5) - 0.1, 3), 0.7], ["pop", round(frac("card", 0.5), 3), 0.9]]
+# red: 레드카드 → 0
+ev += [["heartbeat", at("red", 0.1), 0.7], ["whoosh", at("red", 1.4), 0.8], ["drip", at("red", 1.65), 0.8]]
+# go: 양옆 초록 → 바로 투구 → 스트라이크
+ev += [["rise", at("go", 0.1), 0.7], ["roll", at("go", 0.5 + TA * REL), 0.8],
+       ["whoosh", round(frac("go", 0.62) - 0.1, 3), 0.7], ["pin_crash", at("go", 0.5 + TA * REL + TRAVEL), 1.0]]
 ev.append(["chime", S("summary"), 1.0])
 for name in names:   # 대본 줄 순서대로 (subtitles.py 가 이 순서로 맞춘다)
     ev.append(["voice", round(S(name) + LEAD, 3), str(NDIR / info[name]["file"])])

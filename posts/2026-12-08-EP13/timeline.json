@@ -3,48 +3,53 @@
   {
    "name": "hook",
    "start": 0.0,
-   "end": 4.473
+   "end": 4.84
   },
   {
-   "name": "first",
-   "start": 4.473,
-   "end": 10.473
+   "name": "one",
+   "start": 4.84,
+   "end": 11.219
   },
   {
-   "name": "right",
-   "start": 10.473,
-   "end": 14.202
+   "name": "two",
+   "start": 11.219,
+   "end": 16.815
   },
   {
-   "name": "wait",
-   "start": 14.202,
-   "end": 19.996
+   "name": "pair",
+   "start": 16.815,
+   "end": 22.059
+  },
+  {
+   "name": "pair2",
+   "start": 22.059,
+   "end": 29.123
+  },
+  {
+   "name": "consec",
+   "start": 29.123,
+   "end": 34.723
+  },
+  {
+   "name": "card",
+   "start": 34.723,
+   "end": 39.822
+  },
+  {
+   "name": "red",
+   "start": 39.822,
+   "end": 43.112
   },
   {
    "name": "go",
-   "start": 19.996,
-   "end": 25.294
-  },
-  {
-   "name": "chat",
-   "start": 25.294,
-   "end": 30.357
-  },
-  {
-   "name": "step",
-   "start": 30.357,
-   "end": 36.329
-  },
-  {
-   "name": "cheer",
-   "start": 36.329,
-   "end": 40.133
+   "start": 43.112,
+   "end": 48.112
   },
   {
    "name": "summary",
-   "start": 40.133,
-   "end": 49.457
+   "start": 48.112,
+   "end": 58.526
   }
  ],
- "total": 49.46
+ "total": 58.53
 }
