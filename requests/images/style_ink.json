@@ -1,0 +1,31 @@
+{
+  "style": "Hand-drawn cartoon illustration for a Korean Instagram card-news, in the same cute style as before (simple rounded characters, slightly big heads), but drawn like a human illustrator's ink drawing, not like AI art: lines are a thin-to-medium hand-inked brush pen line in dark charcoal-navy #2A2D3A (not pure black), with natural slight variation in thickness and a few tiny gaps where lines meet. Flat color fills only, colors may sit slightly off the lines like a quick hand coloring. No gradients, no airbrushed shading, no glossy highlights, no rim light, no soft glow. Eyes are simple small solid ovals or dots with NO white shine highlights. Mouths are a single simple line or small shape. Blush is a small flat circle or two short lines. Keep details minimal: no fabric folds, no stubble texture, no shoe laces, no stitching, no tiny accessories beyond what is described. Neutral cool white paper background #FFFFFF, absolutely no warm sepia or yellow tint over the image. Colors are clear and slightly muted. No text, no letters, no numbers anywhere in the image. ",
+  "character": "",
+  "items": [
+    {
+      "out": "assets/gpt/style_ink/01_trio.png",
+      "size": "1536x1024",
+      "prompt": "Plain white background, characters only, full body. All three side by side, slightly different poses and heights, turned a little toward each other: the researcher on the left holds her tablet and raises one finger as if asking a question; the amateur bowler in the middle pumps both fists up with an excited open-mouth grin, his mustard yellow bowling ball on the floor by his feet; the coach on the right has arms crossed and a calm small smile."
+    },
+    {
+      "out": "assets/gpt/style_ink/02_amateur_sheet.png",
+      "size": "1536x1024",
+      "prompt": "Plain white background. Character sheet of ONLY THE AMATEUR BOWLER shown three times side by side, same size: left standing relaxed holding his mustard yellow bowling ball, small smile; middle excited with both fists up; right puzzled, scratching the back of his head."
+    },
+    {
+      "out": "assets/gpt/style_ink/03_researcher_sheet.png",
+      "size": "1536x1024",
+      "prompt": "Plain white background. Character sheet of ONE character shown three times side by side, same size, full body. Exactly two arms and two legs in each pose. THE RESEARCHER: calm Korean woman early 30s, dark brown hair in a low ponytail, round thin glasses, white lab coat over a teal t-shirt, dark gray trousers, white flat shoes. Left: standing relaxed holding a tablet against her chest, gentle smile. Middle: holding the tablet out and pointing at its plain blank screen, explaining. Right: thinking with one finger on her chin, looking up."
+    },
+    {
+      "out": "assets/gpt/style_ink/04_coach_sheet.png",
+      "size": "1536x1024",
+      "prompt": "Plain white background. Character sheet of ONE character shown three times side by side, same size, full body. Exactly two arms and two legs in each pose. THE COACH: friendly Korean man late 40s, short black hair with gray temples, a few small smile lines at the eyes, slightly broader build, navy polo shirt, khaki pants, silver whistle on a red lanyard, dark shoes. Left: arms crossed, calm confident smile. Middle: explaining with one open hand raised. Right: thumbs up, warm smile."
+    },
+    {
+      "out": "assets/gpt/style_ink/05_pro_sheet.png",
+      "size": "1536x1024",
+      "prompt": "Plain white background. Character sheet of ONE character shown three times side by side, same size, full body. Exactly two arms and two legs in each pose. THE PRO BOWLER: focused Korean woman late 20s, athletic build, black hair in a high ponytail with a wine red headband, wine red short-sleeve bowling jersey with a light sky blue stripe on each sleeve, black athletic pants, a black wrist support on her right wrist, black and white bowling shoes, a navy bowling ball. Left: standing holding the navy ball at her chest, calm confident face. Middle: finish pose of a bowling delivery, low sliding step, right arm extended forward and up. Right: small fist pump with a satisfied smile."
+    }
+  ]
+}
