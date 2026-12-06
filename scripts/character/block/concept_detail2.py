@@ -43,5 +43,5 @@ if os.environ.get("CLOSE"):
     W.look(cam, (2.1, -6.0, 1.5), (1.0, -3.7, 0.25), 32)
     sc.render.filepath = out.replace(".png", "_br.png"); bpy.ops.render.render(write_still=True)
     P["root"].rotation_euler.z = R(15); P["shR"].rotation_euler = (R(-20), 0, R(10)); P["elR"].rotation_euler = (R(-70), 0, 0)
-    W.look(cam, (2.75, -3.75, 1.25), (2.15, -1.9, 0.8), 40)
+    W.look(cam, (2.95, -4.1, 1.3), (2.15, -1.9, 0.92), 36)
     sc.render.filepath = out.replace(".png", "_p.png"); bpy.ops.render.render(write_still=True)

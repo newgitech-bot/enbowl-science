@@ -214,53 +214,54 @@ def fp_arm(cam, wrist, fdir, bdir, elbow, side=1, grip=0.6, thumb=0.4, shirt=ORA
     if guard:
         box((0, 0, 0.05), (0.082, 0.077, 0.07), (28, 28, 32), 0.012, P=F)
         box((0, 0.039, 0.05), (0.06, 0.004, 0.012), ORANGE, 0.002, P=F)
-    box((0, 0, 0.11), (0.08, 0.074, 0.1), SKIN, 0.025, P=F)
-    sl = box((0, 0, 0.16 + (L_ - 0.16) / 2), (0.115, 0.105, L_ - 0.16 + 0.1), shirt, 0.035, P=F)   # 긴소매
-    box((0, 0, 0.165), (0.12, 0.11, 0.03), tuple(int(c * 0.8) for c in shirt), 0.01, P=F)         # 소매 끝단
+    box((0, 0, L_ / 2), (0.075, 0.07, L_), SKIN, 0.015, P=F)                                   # 팔뚝 (맨살)
+    box((0, 0, L_ + 0.12), (0.1, 0.1, 0.26), shirt, 0.02, P=F)                                   # 반팔 소매 (팔꿈치 위)
     return h
 
 
 # ---------------- 고디테일 사람 (블록 스타일) ----------------
-def person_hd(loc=(0, 0, 0), rot_z=0.0, shirt=(40, 120, 220), pants=(50, 52, 62), hair=(30, 28, 30),
+def person_hd(loc=(0, 0, 0), rot_z=0.0, shirt=(46, 110, 200), pants=(52, 54, 64), hair=(34, 30, 30),
               kind="smile", shoes=((240, 240, 236), (220, 60, 50)), wrist=True, scale=1.0, cap=None):
-    """블록 사람 (대충 버전): 큰 네모 머리, 단순한 몸. 디테일은 카라·볼링화 밑창·손목 보호대 정도만.
-    키 약 1.5. 정면 -y. 관절 이름은 예전과 같음 (shL/elL/handL ...)."""
+    """8등신 블록 사람 (2026-12-06 준서님 선택: 시안 2번). 키 약 1.75, 각진 블록, 작은 머리.
+    정면 -y. 관절: root > leg(L/R) > knee > shoe, root > hips > chest > head / sh(L/R) > el > hand."""
     root = empty("person", loc, rot=(0, 0, rot_z)); root.scale = (scale,) * 3
     J = {"root": root}
     for k, nm in ((-1, "R"), (1, "L")):
-        leg = empty("leg" + nm, (0.1 * k, 0, 0.6), root)
-        box((0, 0, -0.15), (0.16, 0.18, 0.3), pants, 0.03, P=leg)
-        knee = empty("knee" + nm, (0, 0, -0.3), leg)
-        box((0, 0, -0.12), (0.155, 0.175, 0.24), pants, 0.03, P=knee)
-        sh = empty("shoe" + nm, (0, -0.03, -0.27), knee)
-        box((0, -0.02, -0.03), (0.17, 0.28, 0.04), shoes[1], 0.012, P=sh)
-        box((0, -0.01, 0.01), (0.165, 0.26, 0.07), shoes[0], 0.025, P=sh)
-        J["leg" + nm] = leg; J["knee" + nm] = knee
-    hips = empty("hips", (0, 0, 0.6), root); J["hips"] = hips
+        leg = empty("leg" + nm, (0.09 * k, 0, 0.84), root)
+        box((0, 0, -0.2), (0.13, 0.14, 0.42), pants, 0.02, P=leg)
+        knee = empty("knee" + nm, (0, 0, -0.41), leg)
+        box((0, 0, -0.18), (0.125, 0.135, 0.38), pants, 0.02, P=knee)
+        sh = empty("shoe" + nm, (0, -0.03, -0.39), knee)
+        box((0, -0.02, -0.025), (0.125, 0.27, 0.035), shoes[1], 0.008, P=sh)
+        box((0, -0.01, 0.015), (0.12, 0.25, 0.055), shoes[0], 0.015, P=sh)
+        J["leg" + nm] = leg; J["knee" + nm] = knee; J["shoe" + nm] = sh
+    hips = empty("hips", (0, 0, 0.84), root); J["hips"] = hips
     chest = empty("chest", (0, 0, 0.0), hips); J["chest"] = chest
-    box((0, 0, 0.24), (0.46, 0.3, 0.5), shirt, 0.04, P=chest)
-    box((0, 0, 0.02), (0.465, 0.305, 0.06), (36, 34, 36), 0.01, P=chest)                          # 벨트
+    box((0, 0, 0.27), (0.38, 0.2, 0.54), shirt, 0.02, P=chest)
+    box((0, 0, 0.02), (0.385, 0.205, 0.05), (36, 34, 36), 0.01, P=chest)                          # 벨트
     for k in (-1, 1):                                                                              # 카라
-        box((0.07 * k, -0.152, 0.47), (0.13, 0.02, 0.07), WHITE, 0.01, rot=(0, R(-22 * k), 0), P=chest)
-    head = empty("head", (0, 0, 0.5), chest); J["head"] = head
-    hz = 0.27
-    box((0, 0, hz), (0.56, 0.5, 0.54), SKIN, 0.04, P=head)
-    box((0, 0.02, hz + 0.25), (0.58, 0.52, 0.1), hair, 0.03, P=head)
-    box((0, 0.23, hz + 0.08), (0.58, 0.07, 0.36), hair, 0.03, P=head)
+        box((0.06 * k, -0.102, 0.52), (0.1, 0.02, 0.05), WHITE, 0.01, rot=(0, R(-22 * k), 0), P=chest)
+    box((0, 0, 0.58), (0.09, 0.09, 0.08), SKIN, 0.01, P=chest)                                    # 목
+    head = empty("head", (0, 0, 0.6), chest); J["head"] = head
+    hz = 0.13
+    box((0, 0, hz), (0.2, 0.22, 0.24), SKIN, 0.03, P=head)
+    box((0, 0.02, hz + 0.13), (0.21, 0.23, 0.05), hair, 0.015, P=head)
+    box((0, 0.1, hz + 0.03), (0.21, 0.05, 0.2), hair, 0.01, P=head)
     if cap:
-        box((0, 0.02, hz + 0.3), (0.6, 0.54, 0.12), cap, 0.04, P=head)
-        box((0, -0.32, hz + 0.25), (0.46, 0.2, 0.03), cap, 0.01, P=head)
+        box((0, 0.01, hz + 0.15), (0.22, 0.24, 0.06), cap, 0.015, P=head)
+        box((0, -0.15, hz + 0.13), (0.17, 0.1, 0.015), cap, 0.005, P=head)
     J["face"] = empty("face", (0, 0, 0), head); J["hz"] = hz
     face_hd(J, kind)
     for k, nm in ((-1, "R"), (1, "L")):
-        sh = empty("sh" + nm, (0.29 * k, 0, 0.42), chest)
-        box((0, 0, -0.1), (0.13, 0.14, 0.2), shirt, 0.03, P=sh)
-        el = empty("el" + nm, (0, 0, -0.2), sh)
-        box((0, 0, -0.1), (0.1, 0.11, 0.2), SKIN, 0.025, P=el)
+        sh = empty("sh" + nm, (0.24 * k, 0, 0.5), chest)
+        box((0, 0, -0.09), (0.1, 0.11, 0.2), shirt, 0.02, P=sh)                                  # 반팔
+        box((0, 0, -0.23), (0.08, 0.09, 0.1), SKIN, 0.015, P=sh)
+        el = empty("el" + nm, (0, 0, -0.28), sh)
+        box((0, 0, -0.12), (0.075, 0.085, 0.24), SKIN, 0.015, P=el)
         if wrist and nm == "R":
-            box((0, 0, -0.17), (0.11, 0.12, 0.06), (28, 28, 32), 0.012, P=el)
+            box((0, 0, -0.21), (0.085, 0.095, 0.05), (28, 28, 32), 0.01, P=el)
         h = hand(el, -k, grip=0.3)
-        h["root"].location = (0, 0, -0.2); h["root"].scale = (1.1,) * 3
+        h["root"].location = (0, 0, -0.24); h["root"].scale = (0.85,) * 3
         J["sh" + nm] = sh; J["el" + nm] = el; J["hand" + nm] = h
     return J
 
@@ -269,19 +270,20 @@ def face_hd(J, kind="smile"):
     for o in list(J["face"].children):
         bpy.data.objects.remove(o, do_unlink=True)
     F, hz = J["face"], J["hz"]
-    fy = -0.252
-    eye_z = hz + 0.04
+    fy = -0.112
     for k in (-1, 1):
-        if kind == "awk":   # 당황: 눈 동그랗게 + 눈썹 팔자
-            sphere((0.09 * k, fy, eye_z), 0.03, WHITE, 0.4, 0, P=F, seg=16)
-            sphere((0.09 * k, fy - 0.022, eye_z), 0.015, (20, 20, 24), 0.4, 0, P=F, seg=12)
-            box((0.09 * k, fy - 0.004, eye_z + 0.075), (0.08, 0.012, 0.018), (40, 30, 30), 0.004, rot=(0, R(-18 * k), 0), P=F)
+        if kind == "awk":   # 당황: 눈 크게 + 팔자 눈썹 + 땀
+            box((0.05 * k, fy, hz + 0.02), (0.035, 0.01, 0.045), EYE_W, 0.006, P=F)
+            box((0.05 * k, fy - 0.004, hz + 0.02), (0.018, 0.008, 0.022), EYE_C, 0.004, P=F)
+            box((0.05 * k, fy, hz + 0.07), (0.045, 0.01, 0.01), EYE_C, 0.003, rot=(0, R(-15 * k), 0), P=F)
         else:
-            box((0.09 * k, fy, eye_z), (0.034, 0.012, 0.055), (24, 22, 26), 0.008, P=F)
-            box((0.09 * k, fy - 0.004, eye_z + 0.07), (0.075, 0.012, 0.016), (40, 30, 30), 0.004, rot=(0, R(8 * k), 0), P=F)
-        box((0.15 * k, fy, hz - 0.04), (0.06, 0.006, 0.03), (255, 160, 140), 0.01, P=F)          # 볼터치
+            box((0.05 * k, fy, hz + 0.02), (0.025, 0.01, 0.035), EYE_C, 0.005, P=F)
     if kind == "awk":
-        box((0, fy, hz - 0.11), (0.08, 0.01, 0.02), (150, 60, 60), 0.006, rot=(0, R(8), 0), P=F)
-        box((0.17, fy - 0.01, hz + 0.12), (0.025, 0.01, 0.05), (120, 200, 255), 0.01, P=F)        # 땀
+        box((0, fy, hz - 0.06), (0.045, 0.01, 0.01), (150, 60, 60), 0.003, rot=(0, R(10), 0), P=F)
+        box((0.11, fy + 0.02, hz + 0.07), (0.012, 0.01, 0.03), (120, 200, 255), 0.004, P=F)
     else:
-        box((0, fy, hz - 0.1), (0.1, 0.01, 0.03), (150, 60, 60), 0.008, P=F)
+        box((0, fy, hz - 0.05), (0.05, 0.01, 0.012), (150, 60, 60), 0.003, P=F)
+
+
+EYE_C = (24, 22, 26)
+EYE_W = (250, 250, 250)
