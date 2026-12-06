@@ -20,6 +20,8 @@
    "crop": [y0, y1], "phases": [{"name": "푸시어웨이", "muscles": "대둔근 · 대퇴사두근", "x": 0.09}, ...],
    "focus": 3, "focus_title": "...", "focus_text": "...", "todo": "...", "source": "..."}
   phases[].x 는 그림 너비 대비 그 단계 인물의 가운데 위치(0~1).
+핀 배치 도식 (kind "pins", SUN03): 위에서 본 핀 10개 + 볼이 지나는 길 + 핀끼리 쓰러뜨리는 순서. 그림 없이 코드로 그림.
+  형식은 make_pins 설명 참고.
 kind 가 없으면 예전 형식(SUN01):
   {"type": "공감 한 컷", "headline": "*10번 핀* 하나\\n남았을 때", "sub": "...", "art": "assets/gpt/sun01/main.png",
    "palette": {"main": [R,G,B], "mark": [R,G,B]}}
@@ -242,8 +244,131 @@ def make_motion(spec, root):
     return img
 
 
+PIN_POS = {1: (0, 0), 2: (-0.5, 1), 3: (0.5, 1), 4: (-1, 2), 5: (0, 2), 6: (1, 2),
+           7: (-1.5, 3), 8: (-0.5, 3), 9: (0.5, 3), 10: (1.5, 3)}
+
+
+def _spline(pts, n=24):
+    out = []
+    p = [pts[0]] + pts + [pts[-1]]
+    for i in range(1, len(p) - 2):
+        p0, p1, p2, p3 = p[i - 1], p[i], p[i + 1], p[i + 2]
+        for k in range(n):
+            t = k / n
+            out.append(tuple(0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t
+                                    + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t ** 3) for j in range(2)))
+    out.append(pts[-1])
+    return out
+
+
+def _arrow(d, a, b, r, col, w=5):
+    import math
+    ang = math.atan2(b[1] - a[1], b[0] - a[0])
+    sx, sy = a[0] + math.cos(ang) * (r + 6), a[1] + math.sin(ang) * (r + 6)
+    ex, ey = b[0] - math.cos(ang) * (r + 8), b[1] - math.sin(ang) * (r + 8)
+    d.line((sx, sy, ex, ey), fill=col, width=w)
+    h = 16
+    for s in (0.5, -0.5):
+        d.line((ex, ey, ex - math.cos(ang + s) * h, ey - math.sin(ang + s) * h), fill=col, width=w)
+
+
+def make_pins(spec, root):
+    """핀 배치 도식 (kind "pins", SUN03): 위에서 본 핀 10개 + 볼이 지나는 길 + 핀끼리 쓰러뜨리는 순서.
+    {"kind": "pins", "tag": "...", "title": "...", "ball_hits": [1,3,5,9],
+     "ball_path": [[lat,row],...] (lat 는 핀 간격 12인치 단위, row 는 앞줄부터 0~3),
+     "chains": [[1,2,4,7],[3,6,10],[5,8]], "zones": [{"text": "포켓", "at": [lat,row], "on": true}],
+     "list_title": "...", "list": [["볼", "1 · 3 · 5 · 9번", true], ...],
+     "focus_title": "...", "focus_text": "...", "todo": "...", "note": "...", "source": "..."}"""
+    from brand import ORANGE, INK as BINK, GRAY as BGRAY, LINE, LIGHT
+    img = Image.new("RGB", (W, H), LIGHT)
+    d = ImageDraw.Draw(img)
+    if spec.get("tag"):
+        d.text((72, 70), spec["tag"], font=font("SemiBold", 26), fill=BGRAY)
+    y = 120
+    for line in spec["title"].split("\n"):
+        d.text((72, y), line, font=font("ExtraBold", 70), fill=BINK)
+        y += 90
+    # 핀 데크 (볼러 쪽이 아래)
+    cx, sx, sy, pr = 330, 132, 104, 34
+    by = y + 12 + 3 * sy + 80
+    deck = (cx - 2.2 * sx, by - 3 * sy - 80, cx + 2.2 * sx, by + 130)
+    d.rounded_rectangle(deck, radius=28, fill=(255, 255, 255))
+
+    def P(lat, row):
+        return (cx + lat * sx, by - row * sy)
+    # 핀끼리 쓰러뜨리는 순서 (회색 화살표)
+    for ch in spec.get("chains", []):
+        for a, b in zip(ch, ch[1:]):
+            _arrow(d, P(*PIN_POS[a]), P(*PIN_POS[b]), pr, (170, 170, 176))
+    # 볼이 지나는 길 (주황 띠)
+    path = [P(*p) for p in spec["ball_path"]]
+    curve = _spline(path)
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    od = ImageDraw.Draw(ov)
+    band = Image.new("L", (W, H), 0)
+    bd = ImageDraw.Draw(band)
+    for qx, qy in _spline(path, 80):
+        bd.ellipse((qx - 22, qy - 22, qx + 22, qy + 22), fill=70)
+    od.line(curve, fill=ORANGE + (255,), width=6, joint="curve")
+    bx, byy = path[0]
+    od.ellipse((bx - 34, byy - 34, bx + 34, byy + 34), fill=ORANGE + (255,))
+    soft = Image.new("RGBA", (W, H), ORANGE + (0,))
+    soft.putalpha(band)
+    img.paste(soft, (0, 0), soft)
+    img.paste(ov, (0, 0), ov)
+    d = ImageDraw.Draw(img)
+    hits = set(spec.get("ball_hits", []))
+    fn = font("ExtraBold", 30)
+    for n, (lat, row) in PIN_POS.items():
+        x, yy = P(lat, row)
+        on = n in hits
+        d.ellipse((x - pr, yy - pr, x + pr, yy + pr), fill=ORANGE if on else (255, 255, 255),
+                  outline=ORANGE if on else (150, 150, 156), width=4)
+        t = str(n)
+        d.text((x - d.textlength(t, font=fn) / 2, yy - 19), t, font=fn, fill=(255, 255, 255) if on else BINK)
+    for z in spec.get("zones", []):
+        x, yy = P(*z["at"])
+        fz = font("ExtraBold" if z.get("on") else "SemiBold", 26)
+        d.text((x - d.textlength(z["text"], font=fz) / 2, yy - 15), z["text"], font=fz,
+               fill=ORANGE if z.get("on") else BGRAY)
+    # 오른쪽 목록
+    lx, ly = 650, deck[1] + 40
+    d.text((lx, ly), spec["list_title"], font=font("ExtraBold", 30), fill=BINK)
+    ly += 64
+    for who, what, on in spec["list"]:
+        col = ORANGE if on else BINK
+        d.text((lx, ly), who, font=font("ExtraBold", 30), fill=col)
+        d.text((lx + 108, ly), "→", font=font("Bold", 30), fill=BGRAY)
+        d.text((lx + 158, ly), what, font=font("Bold" if on else "SemiBold", 30), fill=col)
+        ly += 62
+    if spec.get("note"):
+        ly += 14
+        for line in spec["note"].split("\n"):
+            d.text((lx, ly), line, font=font("Medium", 22), fill=BGRAY)
+            ly += 32
+    y = deck[3] + 30
+    d.line((72, y, W - 72, y), fill=LINE, width=2)
+    y += 26
+    d.text((72, y), spec["focus_title"], font=font("ExtraBold", 33), fill=ORANGE)
+    y += 50
+    for line in spec["focus_text"].split("\n"):
+        d.text((72, y), line, font=font("SemiBold", 30), fill=BINK)
+        y += 43
+    if spec.get("todo"):
+        y += 10
+        for line in spec["todo"].split("\n"):
+            d.text((72, y), line, font=font("Medium", 27), fill=(80, 80, 86))
+            y += 38
+    assert y < H - 108, f"글이 출처와 겹쳐요 (y={y})"
+    d.text((72, H - 100), spec["source"], font=font("Medium", 20), fill=BGRAY)
+    d.text((72, H - 64), "@enbowl_korea", font=font("SemiBold", 22), fill=BGRAY)
+    return img
+
+
 def make(spec, root):
     pal = spec.get("palette", {})
+    if spec.get("kind") == "pins":
+        return make_pins(spec, root)
     if spec.get("kind") == "motion":
         return make_motion(spec, root)
     if spec.get("kind") == "phases":
