@@ -125,6 +125,9 @@ def publish_image(post_dir, caption, dry_run):
 def publish_reel(post_dir, caption, c, dry_run):
     video = post_dir / "reel.mp4"
     if dry_run:
+        th = post_dir / "thumb.jpg"
+        if th.exists():
+            print(f"표지(thumb.jpg, {th.stat().st_size / 1e3:.0f}KB) 있음: cover_url 로 지정")
         print(f"릴스 {video.stat().st_size / 1e6:.1f}MB 검사 통과")
         return None
     ig = os.environ["IG_USER_ID"]
@@ -133,6 +136,10 @@ def publish_reel(post_dir, caption, c, dry_run):
     # 1) 캐러셀 이미지처럼 GitHub raw URL 을 인스타그램이 직접 가져가게 한다
     repo = os.environ.get("GITHUB_REPOSITORY", "newgitech-bot/enbowl-science")
     ref = os.environ.get("IMAGE_REF") or os.environ.get("GITHUB_SHA") or "main"
+    # 따로 디자인한 표지(thumb.jpg)가 있으면 인스타 표지로 쓴다. 없으면 thumb_offset 장면.
+    thumb = post_dir / "thumb.jpg"
+    if thumb.exists():
+        common["cover_url"] = f"https://raw.githubusercontent.com/{repo}/{ref}/{thumb.as_posix()}"
     url = f"https://raw.githubusercontent.com/{repo}/{ref}/{video.as_posix()}"
     try:
         cid = call("POST", f"{ig}/media", video_url=url, **common)["id"]

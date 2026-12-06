@@ -1,0 +1,55 @@
+{
+ "shots": [
+  {
+   "name": "hook",
+   "start": 0.0,
+   "end": 4.84
+  },
+  {
+   "name": "one",
+   "start": 4.84,
+   "end": 11.219
+  },
+  {
+   "name": "two",
+   "start": 11.219,
+   "end": 16.815
+  },
+  {
+   "name": "pair",
+   "start": 16.815,
+   "end": 22.059
+  },
+  {
+   "name": "pair2",
+   "start": 22.059,
+   "end": 29.123
+  },
+  {
+   "name": "consec",
+   "start": 29.123,
+   "end": 34.723
+  },
+  {
+   "name": "card",
+   "start": 34.723,
+   "end": 39.822
+  },
+  {
+   "name": "red",
+   "start": 39.822,
+   "end": 43.112
+  },
+  {
+   "name": "go",
+   "start": 43.112,
+   "end": 48.112
+  },
+  {
+   "name": "summary",
+   "start": 48.112,
+   "end": 58.526
+  }
+ ],
+ "total": 58.53
+}

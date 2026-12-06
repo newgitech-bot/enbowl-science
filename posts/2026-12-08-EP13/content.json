@@ -1,0 +1,95 @@
+{
+ "format": "reel",
+ "style": "block-character",
+ "ep": 13,
+ "publish_date": "2026-12-08",
+ "kind": "볼링 규정",
+ "thumb_offset_ms": 1500,
+ "overlay": {
+  "frames": 1405,
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 4.84,
+    "text": "대회에선 왜\n*더 기다릴까요*?"
+   },
+   {
+    "start": 4.84,
+    "end": 11.219,
+    "text": "*1레인 커티시*\n일반적인 매너"
+   },
+   {
+    "start": 11.219,
+    "end": 16.815,
+    "text": "*2레인 커티시*\n경력 볼러 · 작은 대회"
+   },
+   {
+    "start": 16.815,
+    "end": 22.059,
+    "text": "*원페어 레인커티시*\n프로 · 협회 대회"
+   },
+   {
+    "start": 22.059,
+    "end": 29.123,
+    "text": "3번이면 *1·2·4·5·6번*이\n기다리고 7번은 같이"
+   },
+   {
+    "start": 29.123,
+    "end": 34.723,
+    "text": "같은 페어는\n*연달아 던지지 않기*"
+   },
+   {
+    "start": 34.723,
+    "end": 39.822,
+    "text": "어기면\n*지연투구*"
+   },
+   {
+    "start": 39.822,
+    "end": 43.112,
+    "text": "*레드카드*면\n그 프레임 0점"
+   },
+   {
+    "start": 43.112,
+    "end": 48.112,
+    "text": "양옆 페어가 비면\n*바로* 던지기"
+   }
+  ],
+  "chips": [
+   {
+    "start": 17.315,
+    "end": 22.059,
+    "text": "대한볼링협회 경기규정 제16조",
+    "y": 1150
+   },
+   {
+    "start": 35.323,
+    "end": 39.822,
+    "text": "화이트카드 · 옐로우카드는 벌칙 없음",
+    "y": 1150
+   }
+  ],
+  "summary": {
+   "start": 48.112,
+   "result": "대회에선 양옆 *페어*까지\n기다려요",
+   "tips_label": "다음 대회에서",
+   "tips": [
+    "요강에서 *커티시 범위* 확인",
+    "오르기 전 *양옆 페어* 보기",
+    "양옆이 비었으면 *바로* 던지기"
+   ],
+   "note": "원페어 레인커티시: 대한볼링협회 경기규정 제16조 · 월드볼링 규칙 4.23",
+   "source": "대한볼링협회 경기규정 (2024), World Bowling Rules (2019)"
+  },
+  "caption_style": "stroke",
+  "subtitles": "auto"
+ },
+ "source": {
+  "short": "대한볼링협회 경기규정 제16조",
+  "citation": "대한볼링협회 (2024). 경기규정 제16조 지연투구(원페어 레인커티시). / World Bowling (2019). Playing Rules 4.23 Slow bowling / Lane Courtesy.",
+  "url": "https://bowling.or.kr/41"
+ },
+ "narration": {
+  "voice": "clone",
+  "dir": "narration_clone"
+ }
+}
