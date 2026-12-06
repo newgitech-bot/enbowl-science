@@ -336,32 +336,64 @@ def lane(x0, idx):
         sphere((x0 + k, -1.5, 0.0), 0.025, (170, 90, 40), 0.5, 0, seg=12)
 
 
-def alley(n=5, tex=True, npc=True):
+def alley(n=30, tex=True, npc=True, H=7.5, theme="white"):
+    """기본 볼링장 (2026-12-06 준서님: 앞으로 항상 이 배경): 레인 30개, 천장 7.5m, 하얀 톤.
+    예전 좁은 주황 볼링장은 alley(5, H=4.2, theme="warm").
+    lights_world() 는 마지막 alley() 설정(천장·폭·톤)을 따라간다."""
+    _ALLEY.update(H=H, width=n * PITCH + 8, white=theme == "white")
+    wh = theme == "white"
+    TH = {"backwall": (244, 245, 248) if wh else (250, 214, 160), "ceil": (232, 234, 238) if wh else (40, 44, 70),
+          "side": (238, 240, 244) if wh else (250, 200, 140), "rear": (246, 247, 250) if wh else (255, 236, 205)}
     if tex:
         make_textures()
     xs = [(i - n // 2) * PITCH for i in range(n)]
     W = n * PITCH + 8
     panel_cols = [(60, 190, 150), (150, 120, 230), None, (255, 200, 50), (0, 170, 210)]
+    if wh:
+        panel_cols = [(236, 238, 242), (236, 238, 242), None, (236, 238, 242), (236, 238, 242)]
     for i, x in enumerate(xs):
         lane(x, i)
         if panel_cols[i % 5] is None:
             box((x, L - 0.5, 1.5), (PITCH - 0.1, 0.12, 0.75), m=img_mat(os.path.join(TEX, "mask_enbowl.png"), 0.6), bevel=0.03)
         else:
-            box((x, L - 0.5, 1.5), (PITCH - 0.1, 0.12, 0.75), panel_cols[i % 5], 0.03, emit=0.25)
+            box((x, L - 0.5, 1.5), (PITCH - 0.1, 0.12, 0.75), panel_cols[i % 5], 0.03, emit=0.05 if wh else 0.25)
+            if wh:
+                box((x, L - 0.57, 1.2), (PITCH - 0.3, 0.02, 0.05), (255, 114, 0), 0.005, emit=1.5)
         box((x, L + 0.7, 0.55), (PITCH - 0.1, 0.1, 1.1), (44, 42, 62), 0)                      # 피트 커튼
         box((x, L - 0.55, 1.05), (PITCH - 0.2, 0.3, 0.04), (255, 240, 200), 0, emit=1.2)      # 핀 조명
     for i in range(n + 1):           # 레인 사이 캐핑
         x = (i - n // 2 - 0.5) * PITCH
         box((x, L / 2 - 1, 0.02), (PITCH - LANE_W - 0.48, L + 2, 0.08), (236, 238, 244), 0.02)
     # 벽·천장
-    box((0, L + 1.3, 3.5), (W, 0.2, 7), (250, 214, 160), 0)
-    box((0, 6, 4.2), (W, 34, 0.2), (40, 44, 70), 0)                                            # 천장
+    box((0, L + 1.3, H), (W, 0.2, 2 * H), TH["backwall"], 0)
+    if wh:   # 핀 쪽 벽 위 레인 번호 띠
+        box((0, L + 1.15, 2.75), (W, 0.12, 1.0), (70, 74, 88), 0.01)
+        box((0, L + 1.08, 2.27), (W, 0.03, 0.04), (255, 114, 0), 0, emit=2.0)
+        for sx in range(-60, 61, 20):   # 핀 쪽 벽 위 큰 간판 (ENBOWL) 여러 개
+            if abs(sx) > W / 2 - 4:
+                continue
+            bpy.ops.object.text_add(location=(sx, L + 1.18, 4.6), rotation=(R(90), 0, 0))
+            t = bpy.context.object
+            t.data.body = "ENBOWL"
+            t.data.font = bpy.data.fonts.load(os.path.join(ROOT, "fonts/Pretendard-Black.otf"))
+            t.data.size = 1.3; t.data.extrude = 0.03; t.data.align_x = "CENTER"; t.data.align_y = "CENTER"
+            t.data.materials.append(mat((255, 114, 0), 0.4, emit=1.2))
+        for yy in (3.7, 5.6):
+            box((0, L + 1.17, yy), (W, 0.03, 0.05), (210, 214, 222), 0)
+        for i, x in enumerate(xs):
+            bpy.ops.object.text_add(location=(x, L + 1.08, 2.8), rotation=(R(90), 0, 0))
+            t = bpy.context.object
+            t.data.body = str(i + 1)
+            t.data.font = bpy.data.fonts.load(os.path.join(ROOT, "fonts/Pretendard-Black.otf"))
+            t.data.size = 0.55; t.data.align_x = "CENTER"; t.data.align_y = "CENTER"
+            t.data.materials.append(mat((255, 255, 255), 0.4, emit=1.5))
+    box((0, 6, H), (W, 34, 0.2), TH["ceil"], 0)                                            # 천장
     for y in range(-10, 18, 3):                                                                   # 천장 조명 줄
         for i in range(n + 1):
             x = (i - n // 2 - 0.5) * PITCH
-            box((x, y, 4.05), (0.25, 2.2, 0.06), (255, 248, 230), 0, emit=2.5)
+            box((x, y, H - 0.15), (0.25, 2.2, 0.06), (255, 255, 252) if wh else (255, 248, 230), 0, emit=2.5)
     for k in (-1, 1):
-        box((k * W / 2, 4, 3.5), (0.2, 34, 7), (250, 200, 140), 0)
+        box((k * W / 2, 4, H), (0.2, 34, 2 * H), TH["side"], 0)
         # 옆벽 네온 줄
         box((k * (W / 2 - 0.12), 4, 3.2), (0.04, 30, 0.08), (255, 114, 0), 0, emit=5.0)
         box((k * (W / 2 - 0.12), 4, 2.9), (0.04, 30, 0.05), (60, 200, 255), 0, emit=5.0)
@@ -380,7 +412,7 @@ def alley(n=5, tex=True, npc=True):
         box((x, -0.6, 3.1), (1.5, 0.12, 0.88), (30, 32, 40), 0.03)
         plane((x, -0.67, 3.1), (1.36, 0.76), img_mat(os.path.join(TEX, f"score{'ABC'[i % 3]}.png"), 1.4),
               rot=(R(90), 0, 0))
-        box((x, -0.6, 3.75), (0.06, 0.06, 0.5), (30, 32, 40), 0)
+        box((x, -0.6, 3.5 + (H - 3.5) / 2), (0.06, 0.06, H - 3.5), (30, 32, 40), 0)
     # 좌석 구역 (어프로치 뒤)
     box((0, -8.5, -0.02), (W, 7, 0.04), m=_carpet(), bevel=0)
     box((0, -5.3, 0.06), (W, 0.25, 0.12), (220, 222, 230), 0.01)              # 단차
@@ -395,7 +427,7 @@ def alley(n=5, tex=True, npc=True):
         for dx, c in ((-0.15, (255, 90, 90)), (0.12, (60, 190, 255))):          # 음료 컵
             box((x + dx, -6.6, 0.38), (0.08, 0.08, 0.12), c, 0.01)
     # 뒷벽 (카메라가 캐릭터를 정면에서 볼 때 보이는 배경)
-    box((0, -11.2, 3.5), (W, 0.2, 7), (255, 236, 205), 0)
+    box((0, -11.2, H), (W, 0.2, 2 * H), TH["rear"], 0)
     for k, p in ((-3.2, "poster1"), (3.2, "poster2")):
         plane((k, -11.08, 1.9), (1.0, 1.4), img_mat(os.path.join(TEX, p + ".png"), 0.15), rot=(R(90), 0, R(180)))
     _neon("BOWLING", (0, -11.05, 2.9), 0.55)
@@ -439,7 +471,7 @@ def _neon(text, loc, size):
 
 def _npcs(xs):
     """옆 레인의 다른 볼러들 (배경)"""
-    far = [x for x in xs if abs(x) >= 2 * PITCH - 0.01]
+    far = [x for x in xs if 2 * PITCH - 0.01 <= abs(x) <= 5 * PITCH + 0.01]   # 레인이 많아도 가까운 옆 레인에만
     styles = [((150, 120, 230), "bob"), ((250, 200, 60), "cap"), ((90, 200, 230), "spike"), ((255, 120, 150), "bob")]
     for i, x in enumerate(far):
         sh, hr = styles[i % len(styles)]
@@ -462,7 +494,13 @@ def _npcs(xs):
             J2["shR"].rotation_euler = (0, R(150), 0)
 
 
-def lights_world(sun=2.0, sky=0.45):
+_ALLEY = {}
+
+
+def lights_world(sun=2.0, sky=0.45, H=None, width=None, white=None):
+    H = H if H is not None else _ALLEY.get("H", 4.2)
+    width = width if width is not None else _ALLEY.get("width", 8)
+    white = white if white is not None else _ALLEY.get("white", False)
     sc = bpy.context.scene
     w = bpy.data.worlds.new("w")
     sc.world = w
@@ -479,11 +517,12 @@ def lights_world(sun=2.0, sky=0.45):
     coll().objects.link(so)
     for y in (-7, -2, 4, 10, 16):     # 실내 보조광
         ld = bpy.data.lights.new("a", "AREA")
-        ld.size = 8
-        ld.energy = 380
-        ld.color = (1, 0.95, 0.88)
+        ld.shape = "RECTANGLE"
+        ld.size, ld.size_y = max(8, width), 5
+        ld.energy = 380 * max(1, width / 8) * (0.45 if white else 1.0)
+        ld.color = (1, 1, 1) if white else (1, 0.95, 0.88)
         o = bpy.data.objects.new("a", ld)
-        o.location = (0, y, 3.9)
+        o.location = (0, y, H - 0.3)
         coll().objects.link(o)
 
 
