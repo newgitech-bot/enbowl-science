@@ -176,21 +176,24 @@ def stage_pill(text, size=32):
     return img
 
 def pov_bar(fr, pov, stage_text=None, stage_k=1.0):
-    """POV 릴스 상단 검정 띠 (레퍼런스 'POV : 선발투수' 형식, 2026-12-06 준서님 요청).
-    pov: {"title": "POV : 볼링 절망편", "sub": "영문 부제(선택)", "y": 띠 위쪽(기본 230)}. 단계(stage) 글자는 띠 안 아래줄."""
-    y0 = pov.get("y", 230)
-    hgt = 210 if pov.get("sub") else 175
+    """POV 릴스 상단 검정 띠 (레퍼런스 'POV : 선발투수' 형식, 2026-12-06 준서님 요청: 얇게).
+    pov: {"title": "POV : 볼링 절망편", "sub": "영문 부제(선택)", "y": 띠 위쪽(기본 250)}. 단계(stage) 글자는 띠 안 아랫줄."""
+    y0 = pov.get("y", 250)
+    rows = [("title", 50)] + ([("sub", 22)] if pov.get("sub") else []) + [("stage", 24)]
+    hgt = 18 + sum(int(sz * 1.3) for _, sz in rows) + 6
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
-    d.rectangle((0, y0, W, y0 + hgt), fill=(12, 12, 16, 215))
-    d.text((W / 2, y0 + 58), pov["title"], font=font("Black", 66), fill=WHITE, anchor="mm")
-    yy = y0 + 112
+    d.rectangle((0, y0, W, y0 + hgt), fill=(12, 12, 16, 210))
+    yy = y0 + 12
+    pos = {}
+    for k, sz in rows:
+        pos[k] = yy + sz * 0.65; yy += int(sz * 1.3)
+    d.text((W / 2, pos["title"]), pov["title"], font=font("Black", 50), fill=WHITE, anchor="mm")
     if pov.get("sub"):
-        d.text((W / 2, yy), pov["sub"], font=font("Medium", 30), fill=(200, 200, 210), anchor="mm")
-        yy += 46
+        d.text((W / 2, pos["sub"]), pov["sub"], font=font("Medium", 22), fill=(190, 190, 200), anchor="mm")
     fr.alpha_composite(lay)
     if stage_text:
         lay2 = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d2 = ImageDraw.Draw(lay2)
-        d2.text((W / 2, yy + 6), stage_text, font=font("SemiBold", 30), fill=(255, 190, 120), anchor="mm")
+        d2.text((W / 2, pos["stage"]), stage_text, font=font("SemiBold", 24), fill=(255, 190, 120), anchor="mm")
         paste(fr, lay2, 0, 0, stage_k, rise=0)
 
 def chip(text, size=46, bg=ORANGE, fg=WHITE):
