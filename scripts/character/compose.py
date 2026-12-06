@@ -109,6 +109,35 @@ def sub_y(spec, s, e, h):
             return y
     return SUB_SLOTS[0]
 
+def thought(text, size=50):
+    """속마음 생각 풍선 (POV 릴스): 흰 둥근 풍선 + 아래 왼쪽으로 작은 원 2개 꼬리. *강조* 는 주황."""
+    f = font("Bold", size)
+    segs = rich_lines(text)[0]
+    tmp = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    tw = sum(tmp.textlength(p, font=f) for p, _ in segs)
+    pw, ph = int(tw + 76), int(size * 1.9)
+    img = Image.new("RGBA", (pw + 8, ph + 70), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    sh = (0, 0, 0, 45)
+    d.rounded_rectangle((6, 8, pw + 6, ph + 8), ph // 2, fill=sh)
+    d.rounded_rectangle((2, 2, pw, ph), ph // 2, fill=(255, 255, 255, 250), outline=(225, 228, 236, 255), width=3)
+    for cx, cy, r in ((pw * 0.3, ph + 18, 15), (pw * 0.22, ph + 48, 9)):
+        d.ellipse((cx - r + 3, cy - r + 4, cx + r + 3, cy + r + 4), fill=sh)
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 255, 255, 250), outline=(225, 228, 236, 255), width=3)
+    x = 40
+    for p_, hl in segs:
+        d.text((x, ph / 2), p_, font=f, fill=ORANGE if hl else (22, 22, 26), anchor="lm")
+        x += d.textlength(p_, font=f)
+    return img
+
+def stage_pill(text, size=32):
+    """POV 릴스 단계 표시 (예: '1프레임 · 투구 준비'). 제목 아래 작은 반투명 알약."""
+    f = font("Bold", size)
+    tw = ImageDraw.Draw(Image.new("RGB", (1, 1))).textlength(text, font=f)
+    img = Image.new("RGBA", (int(tw + 48), int(size * 1.7)), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    d.rounded_rectangle((0, 0, img.width - 1, img.height - 1), img.height // 2, fill=(16, 18, 30, 150))
+    d.text((24, img.height / 2), text, font=f, fill=WHITE, anchor="lm")
+    return img
+
 def chip(text, size=46, bg=ORANGE, fg=WHITE):
     f = font("Bold", size)
     tw = ImageDraw.Draw(Image.new("RGB", (1, 1))).textlength(text, font=f)
@@ -209,6 +238,9 @@ def render(spec, frames_dir, out):
         if not isinstance(c, dict): continue
         im = subtitle(c["text"])
         subs.append((c["start"], c["end"], im, c.get("y") or sub_y(spec, c["start"], c["end"], im.height)))
+    thoughts = [(c["start"], c["end"], thought(c["text"], c.get("size", 50)), c.get("x", W / 2), c.get("y", 1150))
+                for c in spec.get("thoughts", [])]
+    stages = [(c["start"], c["end"], stage_pill(c["text"])) for c in spec.get("stage", [])]
     n = spec["frames"]
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
            "-r", str(FPS), "-i", "-", "-i", AUDIO, "-shortest",
@@ -223,11 +255,22 @@ def render(spec, frames_dir, out):
         fr.alpha_composite(Image.open(src).convert("RGBA"))
         d = ImageDraw.Draw(fr)
         # 상단 라벨
-        summ = spec["summary"]
+        summ = spec.get("summary") or {"start": 1e9}
         for s, e, im in caps:
             if s <= t < e:
                 k = min(ease((t - s) / 0.25), ease((e - t) / 0.2))
                 paste(fr, im, (W - im.width) / 2, 270, k, rise=0)
+        for s, e, im in stages:
+            if s <= t < e:
+                k = min(ease((t - s) / 0.25), ease((e - t) / 0.2))
+                paste(fr, im, (W - im.width) / 2, spec.get("stage_y", 390), k, rise=0)
+        for s, e, im, x, y in thoughts:
+            if s <= t < e:
+                a = (t - s) / 0.18
+                sc = 1.0 if a >= 1 else max(0.05, 0.6 + 0.55 * a - 0.15 * a * a)   # 뿅 (살짝 커졌다 돌아옴)
+                k = min(1.0, ease(a * 1.5), ease((e - t) / 0.15))
+                im2 = im if sc == 1.0 else im.resize((max(1, int(im.width * sc)), max(1, int(im.height * sc))))
+                paste(fr, im2, x - im2.width / 2, y - im2.height / 2, k, rise=0)
         for s, e, im, y in chips:
             if s <= t < e:
                 k = min(ease((t - s) / 0.3), ease((e - t) / 0.2))

@@ -336,8 +336,11 @@ def lane(x0, idx):
         sphere((x0 + k, -1.5, 0.0), 0.025, (170, 90, 40), 0.5, 0, seg=12)
 
 
-def alley(n=5, tex=True, npc=True, H=4.2, theme="warm"):
-    """H: 천장 높이. theme: warm(기존 주황 톤) / white(하얀 톤, 2026-12-06 준서님 요청)."""
+def alley(n=30, tex=True, npc=True, H=7.5, theme="white"):
+    """기본 볼링장 (2026-12-06 준서님: 앞으로 항상 이 배경): 레인 30개, 천장 7.5m, 하얀 톤.
+    예전 좁은 주황 볼링장은 alley(5, H=4.2, theme="warm").
+    lights_world() 는 마지막 alley() 설정(천장·폭·톤)을 따라간다."""
+    _ALLEY.update(H=H, width=n * PITCH + 8, white=theme == "white")
     wh = theme == "white"
     TH = {"backwall": (244, 245, 248) if wh else (250, 214, 160), "ceil": (232, 234, 238) if wh else (40, 44, 70),
           "side": (238, 240, 244) if wh else (250, 200, 140), "rear": (246, 247, 250) if wh else (255, 236, 205)}
@@ -468,7 +471,7 @@ def _neon(text, loc, size):
 
 def _npcs(xs):
     """옆 레인의 다른 볼러들 (배경)"""
-    far = [x for x in xs if abs(x) >= 2 * PITCH - 0.01]
+    far = [x for x in xs if 2 * PITCH - 0.01 <= abs(x) <= 5 * PITCH + 0.01]   # 레인이 많아도 가까운 옆 레인에만
     styles = [((150, 120, 230), "bob"), ((250, 200, 60), "cap"), ((90, 200, 230), "spike"), ((255, 120, 150), "bob")]
     for i, x in enumerate(far):
         sh, hr = styles[i % len(styles)]
@@ -491,7 +494,13 @@ def _npcs(xs):
             J2["shR"].rotation_euler = (0, R(150), 0)
 
 
-def lights_world(sun=2.0, sky=0.45, H=4.2, width=8, white=False):
+_ALLEY = {}
+
+
+def lights_world(sun=2.0, sky=0.45, H=None, width=None, white=None):
+    H = H if H is not None else _ALLEY.get("H", 4.2)
+    width = width if width is not None else _ALLEY.get("width", 8)
+    white = white if white is not None else _ALLEY.get("white", False)
     sc = bpy.context.scene
     w = bpy.data.worlds.new("w")
     sc.world = w
