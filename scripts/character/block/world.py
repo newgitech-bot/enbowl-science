@@ -366,6 +366,17 @@ def alley(n=5, tex=True, npc=True, H=4.2, theme="warm"):
     if wh:   # 핀 쪽 벽 위 레인 번호 띠
         box((0, L + 1.15, 2.75), (W, 0.12, 1.0), (70, 74, 88), 0.01)
         box((0, L + 1.08, 2.27), (W, 0.03, 0.04), (255, 114, 0), 0, emit=2.0)
+        for sx in range(-60, 61, 20):   # 핀 쪽 벽 위 큰 간판 (ENBOWL) 여러 개
+            if abs(sx) > W / 2 - 4:
+                continue
+            bpy.ops.object.text_add(location=(sx, L + 1.18, 4.6), rotation=(R(90), 0, 0))
+            t = bpy.context.object
+            t.data.body = "ENBOWL"
+            t.data.font = bpy.data.fonts.load(os.path.join(ROOT, "fonts/Pretendard-Black.otf"))
+            t.data.size = 1.3; t.data.extrude = 0.03; t.data.align_x = "CENTER"; t.data.align_y = "CENTER"
+            t.data.materials.append(mat((255, 114, 0), 0.4, emit=1.2))
+        for yy in (3.7, 5.6):
+            box((0, L + 1.17, yy), (W, 0.03, 0.05), (210, 214, 222), 0)
         for i, x in enumerate(xs):
             bpy.ops.object.text_add(location=(x, L + 1.08, 2.8), rotation=(R(90), 0, 0))
             t = bpy.context.object
