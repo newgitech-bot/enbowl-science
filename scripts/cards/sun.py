@@ -365,8 +365,99 @@ def make_pins(spec, root):
     return img
 
 
+def make_body(spec, root):
+    """몸통 방향 도식 (kind "body", SUN03): 위에서 본 어깨 3가지 + 원인·해법 표. 그림 없이 코드로 그림.
+    {"kind": "body", "tag": "...", "title": "...",
+     "panels": [{"deg": 25, "name": "열린 상태", "sub": "볼이 오른쪽으로", "on": true}, ...]  (deg: 몸통이 오른쪽으로 돈 각도),
+     "rows_title": "...", "rows": [["원인", "결과", "해법"], ...], "rows_on": 0,
+     "todo": "...", "note": "...", "source": "..."}"""
+    import math
+    from brand import ORANGE, INK as BINK, GRAY as BGRAY, LINE, LIGHT
+    img = Image.new("RGB", (W, H), LIGHT)
+    d = ImageDraw.Draw(img)
+    if spec.get("tag"):
+        d.text((72, 70), spec["tag"], font=font("SemiBold", 26), fill=BGRAY)
+    y = 120
+    for line in spec["title"].split("\n"):
+        d.text((72, y), line, font=font("ExtraBold", 70), fill=BINK)
+        y += 90
+    top = y + 14
+    n = len(spec["panels"])
+    gap = 24
+    pw = (W - 2 * 60 - gap * (n - 1)) / n
+    ph = 400
+    for i, p in enumerate(spec["panels"]):
+        x0 = 60 + i * (pw + gap)
+        on = p.get("on")
+        d.rounded_rectangle((x0, top, x0 + pw, top + ph), radius=26, fill=(255, 255, 255),
+                            outline=ORANGE if on else None, width=4 if on else 0)
+        cx, cy = x0 + pw / 2, top + 210
+        # 목표 라인 (점선, 위쪽이 핀)
+        for yy in range(int(top + 28), int(top + ph - 120), 18):
+            d.line((cx, yy, cx, yy + 9), fill=(196, 196, 200), width=3)
+        a = math.radians(p["deg"])
+        fx, fy = math.sin(a), -math.cos(a)        # 몸통이 향하는 방향
+        sx_, sy_ = math.cos(a), math.sin(a)        # 어깨선 방향
+        L, T = 92, 24
+        poly = [(cx + sx_ * L + fx * T, cy + sy_ * L + fy * T), (cx + sx_ * L - fx * T, cy + sy_ * L - fy * T),
+                (cx - sx_ * L - fx * T, cy - sy_ * L - fy * T), (cx - sx_ * L + fx * T, cy - sy_ * L + fy * T)]
+        col = ORANGE if on else (90, 90, 96)
+        d.polygon(poly, fill=(214, 214, 218) if not on else (255, 214, 182))
+        for (ex, ey) in ((cx + sx_ * L, cy + sy_ * L), (cx - sx_ * L, cy - sy_ * L)):
+            d.ellipse((ex - T, ey - T, ex + T, ey + T), fill=(214, 214, 218) if not on else (255, 214, 182))
+        d.ellipse((cx - 34, cy - 34, cx + 34, cy + 34), fill=BINK)
+        # 볼 방향 화살표
+        ax, ay = cx + fx * 50, cy + fy * 50
+        bx, by_ = cx + fx * 150, cy + fy * 150
+        d.line((ax, ay, bx, by_), fill=col, width=8)
+        for s in (0.45, -0.45):
+            d.line((bx, by_, bx - math.sin(a + s) * 26, by_ + math.cos(a + s) * 26), fill=col, width=8)
+        fnn = font("ExtraBold", 32)
+        d.text((cx - d.textlength(p["name"], font=fnn) / 2, top + ph - 92), p["name"], font=fnn, fill=ORANGE if on else BINK)
+        fs = font("SemiBold", 24)
+        d.text((cx - d.textlength(p["sub"], font=fs) / 2, top + ph - 46), p["sub"], font=fs, fill=BINK if on else BGRAY)
+    y = top + ph + 22
+    if spec.get("panel_note"):
+        fpn = font("Medium", 22)
+        d.text((W / 2 - d.textlength(spec["panel_note"], font=fpn) / 2, y), spec["panel_note"], font=fpn, fill=BGRAY)
+        y += 34
+    y += 14
+    d.line((72, y, W - 72, y), fill=LINE, width=2)
+    y += 26
+    d.text((72, y), spec["rows_title"], font=font("ExtraBold", 33), fill=ORANGE)
+    y += 58
+    cols = spec.get("cols", [72, 390, 700])
+    for j, row in enumerate(spec["rows"]):
+        on = j == spec.get("rows_on")
+        hh = 0
+        for k, cell in enumerate(row):
+            fc = font("ExtraBold" if k == 0 else "SemiBold", 28)
+            yy = y
+            for ln in cell.split("\n"):
+                d.text((cols[k], yy), ln, font=fc, fill=ORANGE if (on and k == 1) else BINK)
+                yy += 40
+            hh = max(hh, yy - y)
+            if k < len(row) - 1:
+                d.text((cols[k + 1] - 44, y), "→", font=font("Bold", 28), fill=BGRAY)
+        y += hh + 20
+        if j < len(spec["rows"]) - 1:
+            d.line((72, y - 10, W - 72, y - 10), fill=(232, 232, 228), width=2)
+            y += 10
+    if spec.get("todo"):
+        y += 8
+        for line in spec["todo"].split("\n"):
+            d.text((72, y), line, font=font("Medium", 27), fill=(80, 80, 86))
+            y += 38
+    assert y < H - 108, f"글이 출처와 겹쳐요 (y={y})"
+    d.text((72, H - 100), spec["source"], font=font("Medium", 20), fill=BGRAY)
+    d.text((72, H - 64), "@enbowl_korea", font=font("SemiBold", 22), fill=BGRAY)
+    return img
+
+
 def make(spec, root):
     pal = spec.get("palette", {})
+    if spec.get("kind") == "body":
+        return make_body(spec, root)
     if spec.get("kind") == "pins":
         return make_pins(spec, root)
     if spec.get("kind") == "motion":
