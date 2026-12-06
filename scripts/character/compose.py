@@ -1,7 +1,7 @@
 """3D 프레임 위에 자막·그래픽을 얹어 릴스 mp4 로 합성."""
 import json, sys, subprocess, math
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from brand import font, ORANGE, WHITE, DARK, PEACH
 
@@ -109,25 +109,62 @@ def sub_y(spec, s, e, h):
             return y
     return SUB_SLOTS[0]
 
-def thought(text, size=50):
-    """속마음 생각 풍선 (POV 릴스): 흰 둥근 풍선 + 아래 왼쪽으로 작은 원 2개 꼬리. *강조* 는 주황."""
-    f = font("Bold", size)
+PIX_FONT = str(Path(__file__).resolve().parents[2] / "fonts" / "Galmuri11-Bold.ttf")
+
+
+def thought(text, size=50, kind="think", tail="left", px=5):
+    """픽셀 말풍선 (2026-12-06 준서님: 생각·대사 모두 픽셀 말풍선).
+    kind: think(생각: 꼬리가 작은 네모 2개) / say(대사: 계단식 삼각 꼬리). tail: left / right (꼬리 방향).
+    작은 캔버스에 갈무리11(픽셀 글꼴, OFL) 로 그린 뒤 px 배 최근접 확대. *강조* 는 주황."""
+    f = ImageFont.truetype(PIX_FONT, 12)
     segs = rich_lines(text)[0]
-    tmp = ImageDraw.Draw(Image.new("RGB", (1, 1)))
-    tw = sum(tmp.textlength(p, font=f) for p, _ in segs)
-    pw, ph = int(tw + 76), int(size * 1.9)
-    img = Image.new("RGBA", (pw + 8, ph + 70), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
-    sh = (0, 0, 0, 45)
-    d.rounded_rectangle((6, 8, pw + 6, ph + 8), ph // 2, fill=sh)
-    d.rounded_rectangle((2, 2, pw, ph), ph // 2, fill=(255, 255, 255, 250), outline=(225, 228, 236, 255), width=3)
-    for cx, cy, r in ((pw * 0.3, ph + 18, 15), (pw * 0.22, ph + 48, 9)):
-        d.ellipse((cx - r + 3, cy - r + 4, cx + r + 3, cy + r + 4), fill=sh)
-        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 255, 255, 250), outline=(225, 228, 236, 255), width=3)
-    x = 40
+    tmp = ImageDraw.Draw(Image.new("L", (1, 1))); tmp.fontmode = "1"
+    tw = int(sum(tmp.textlength(p_, font=f) for p_, _ in segs))
+    bw, bh = tw + 14, 20                       # 말풍선 몸 (픽셀 단위)
+    cw, ch = bw + 3, bh + 13                   # 그림자·꼬리 자리
+    im = Image.new("RGBA", (cw, ch), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.fontmode = "1"
+    INK, FILL, SH = (24, 24, 30, 255), (255, 255, 255, 255), (0, 0, 0, 70)
+
+    def rbox(x0, y0, x1, y1, fill, outline=None):
+        # 모서리 2칸 깎은 계단식 사각형
+        d.rectangle((x0 + 2, y0, x1 - 2, y1), fill=fill); d.rectangle((x0, y0 + 2, x1, y1 - 2), fill=fill)
+        d.point([(x0 + 1, y0 + 1), (x1 - 1, y0 + 1), (x0 + 1, y1 - 1), (x1 - 1, y1 - 1)], fill=fill)
+        if outline:
+            d.line((x0 + 2, y0, x1 - 2, y0), fill=outline); d.line((x0 + 2, y1, x1 - 2, y1), fill=outline)
+            d.line((x0, y0 + 2, x0, y1 - 2), fill=outline); d.line((x1, y0 + 2, x1, y1 - 2), fill=outline)
+            d.point([(x0 + 1, y0 + 1), (x1 - 1, y0 + 1), (x0 + 1, y1 - 1), (x1 - 1, y1 - 1)], fill=outline)
+
+    rbox(2, 2, bw + 1, bh + 1, SH)                           # 그림자
+    rbox(0, 0, bw - 1, bh - 1, FILL, INK)
+    L = tail == "left"
+    tx = 4 if L else bw - 12
+
+    def px_(x, y, c):   # 꼬리 방향에 맞춰 좌우 뒤집어 찍기
+        d.point((tx + x, y) if L else (tx + 7 - x, y), fill=c)
+
+    if kind == "say":   # 계단식 직각 삼각 꼬리 (아래로)
+        for i, b_ in enumerate((8, 7, 5, 3)):
+            y = bh - 1 + i
+            px_(0, y, INK); px_(b_, y, INK)
+            for x in range(1, b_):
+                px_(x, y, FILL)
+        px_(0, bh + 3, INK); px_(1, bh + 3, INK); px_(2, bh + 3, INK)
+        px_(0, bh + 4, INK)
+    else:               # 생각: 모서리 깎은 작은 네모 2개 (동그라미 느낌)
+        for (x0, y0, n) in ((2, bh + 1, 6), (0, bh + 8, 4)):
+            for yy in range(n):
+                for xx in range(n):
+                    corner = (xx in (0, n - 1)) and (yy in (0, n - 1))
+                    if corner:
+                        continue
+                    edge = xx in (0, n - 1) or yy in (0, n - 1) or ((xx in (1, n - 2)) and (yy in (1, n - 2)))
+                    px_(x0 + xx, y0 + yy, INK if edge else FILL)
+    x = 7
     for p_, hl in segs:
-        d.text((x, ph / 2), p_, font=f, fill=ORANGE if hl else (22, 22, 26), anchor="lm")
+        d.text((x, 3), p_, font=f, fill=(255, 114, 0, 255) if hl else INK)
         x += d.textlength(p_, font=f)
-    return img
+    return im.resize((cw * px, ch * px), Image.NEAREST)
+
 
 def stage_pill(text, size=32):
     """POV 릴스 단계 표시 (예: '1프레임 · 투구 준비'). 제목 아래 작은 반투명 알약."""
@@ -238,7 +275,8 @@ def render(spec, frames_dir, out):
         if not isinstance(c, dict): continue
         im = subtitle(c["text"])
         subs.append((c["start"], c["end"], im, c.get("y") or sub_y(spec, c["start"], c["end"], im.height)))
-    thoughts = [(c["start"], c["end"], thought(c["text"], c.get("size", 50)), c.get("x", W / 2), c.get("y", 1150))
+    thoughts = [(c["start"], c["end"], thought(c["text"], kind=c.get("kind", "think"), tail=c.get("tail", "left"),
+                                                px=c.get("px", 5)), c.get("x", W / 2), c.get("y", 1150))
                 for c in spec.get("thoughts", [])]
     stages = [(c["start"], c["end"], stage_pill(c["text"])) for c in spec.get("stage", [])]
     n = spec["frames"]
@@ -269,7 +307,7 @@ def render(spec, frames_dir, out):
                 a = (t - s) / 0.18
                 sc = 1.0 if a >= 1 else max(0.05, 0.6 + 0.55 * a - 0.15 * a * a)   # 뿅 (살짝 커졌다 돌아옴)
                 k = min(1.0, ease(a * 1.5), ease((e - t) / 0.15))
-                im2 = im if sc == 1.0 else im.resize((max(1, int(im.width * sc)), max(1, int(im.height * sc))))
+                im2 = im if sc == 1.0 else im.resize((max(1, int(im.width * sc)), max(1, int(im.height * sc))), Image.NEAREST)
                 paste(fr, im2, x - im2.width / 2, y - im2.height / 2, k, rise=0)
         for s, e, im, y in chips:
             if s <= t < e:
