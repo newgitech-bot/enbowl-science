@@ -175,24 +175,6 @@ def stage_pill(text, size=32):
     d.text((24, img.height / 2), text, font=f, fill=WHITE, anchor="lm")
     return img
 
-def pov_bar(fr, pov, stage_text=None, stage_k=1.0):
-    """POV 릴스 상단 검정 띠 (레퍼런스 'POV : 선발투수' 형식, 2026-12-06 준서님 요청).
-    pov: {"title": "POV : 볼링 절망편", "sub": "영문 부제(선택)", "y": 띠 위쪽(기본 230)}. 단계(stage) 글자는 띠 안 아래줄."""
-    y0 = pov.get("y", 230)
-    hgt = 210 if pov.get("sub") else 175
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
-    d.rectangle((0, y0, W, y0 + hgt), fill=(12, 12, 16, 215))
-    d.text((W / 2, y0 + 58), pov["title"], font=font("Black", 66), fill=WHITE, anchor="mm")
-    yy = y0 + 112
-    if pov.get("sub"):
-        d.text((W / 2, yy), pov["sub"], font=font("Medium", 30), fill=(200, 200, 210), anchor="mm")
-        yy += 46
-    fr.alpha_composite(lay)
-    if stage_text:
-        lay2 = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d2 = ImageDraw.Draw(lay2)
-        d2.text((W / 2, yy + 6), stage_text, font=font("SemiBold", 30), fill=(255, 190, 120), anchor="mm")
-        paste(fr, lay2, 0, 0, stage_k, rise=0)
-
 def chip(text, size=46, bg=ORANGE, fg=WHITE):
     f = font("Bold", size)
     tw = ImageDraw.Draw(Image.new("RGB", (1, 1))).textlength(text, font=f)
@@ -297,7 +279,6 @@ def render(spec, frames_dir, out):
                                                 px=c.get("px", 5)), c.get("x", W / 2), c.get("y", 1150))
                 for c in spec.get("thoughts", [])]
     stages = [(c["start"], c["end"], stage_pill(c["text"])) for c in spec.get("stage", [])]
-    pov_stage = [(c["start"], c["end"], c["text"]) for c in spec.get("stage", [])]
     n = spec["frames"]
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
            "-r", str(FPS), "-i", "-", "-i", AUDIO, "-shortest",
@@ -317,15 +298,7 @@ def render(spec, frames_dir, out):
             if s <= t < e:
                 k = min(ease((t - s) / 0.25), ease((e - t) / 0.2))
                 paste(fr, im, (W - im.width) / 2, 270, k, rise=0)
-        pov = spec.get("pov")
-        if pov:
-            cur = [(s_, e_, c) for s_, e_, c in pov_stage if s_ <= t < e_]
-            if cur:
-                s_, e_, c = cur[0]
-                pov_bar(fr, pov, c, min(ease((t - s_) / 0.25), ease((e_ - t) / 0.2)))
-            else:
-                pov_bar(fr, pov)
-        for s, e, im in ([] if pov else stages):
+        for s, e, im in stages:
             if s <= t < e:
                 k = min(ease((t - s) / 0.25), ease((e - t) / 0.2))
                 paste(fr, im, (W - im.width) / 2, spec.get("stage_y", 390), k, rise=0)
