@@ -1,0 +1,74 @@
+{
+  "character": "Recurring cast, keep each person exactly as in the reference character sheets (face, hair, colors, outfit, proportions). THE PRO BOWLER: Korean woman late 20s, black hair in a high ponytail with a wine red headband, wine red short-sleeve bowling jersey with a light sky blue stripe on each sleeve, black pants, black wrist support on her right wrist, black and white bowling shoes. THE RESEARCHER: Korean woman early 30s, dark brown low ponytail, round thin glasses, white lab coat over a teal t-shirt, dark gray trousers, white flat shoes, a tablet. NEW BALL CHARACTERS for this episode, both are bowling balls about knee high with tiny simple stick arms and short legs, and their three finger holes form the face: the two finger holes are the eyes and the thumb hole is the mouth. THE ROUGH BALL: deep purple #4B2E83 ball with a matte surface shown by a sprinkle of small lighter purple dots, eager and excited personality, eyebrows up. THE SMOOTH BALL: soft teal #3FA7A0 ball with a perfectly plain smooth surface (no dots), calm and relaxed personality, half-closed content eyes",
+  "items": [
+    {
+      "out": "assets/gpt/ep14/01_cover.png",
+      "refs": [
+        "assets/characters/pro.png",
+        "assets/characters/researcher.png"
+      ],
+      "size": "1024x1536",
+      "prompt": "Cover scene with a simple hand-drawn bowling alley background made of a few flat shapes: pale wood approach floor in flat light beige with a few thin board lines, one lane going back to a row of simple white pins far away, a flat very light wall. The pro bowler stands on the left, one hand on her hip, looking down with a curious smile at the two ball characters. The researcher stands on the right, holding a big round magnifying glass over the rough purple ball. In front, between them, the rough purple ball character jumps up excitedly with both tiny arms raised, and the smooth teal ball character sits calmly next to it. All characters are in the upper-middle part of the frame; keep the bottom third of the image calm and plain (flat floor only) so text can be placed there later. Vertical portrait composition.",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep14/02_vs.png",
+      "refs": [
+        "assets/gpt/ep14/01_cover.png"
+      ],
+      "size": "1536x1024",
+      "prompt": "Plain pure white background, no scenery, characters only, centered, full body with margin around. Exactly two arms and two legs per person. Only the two ball characters, facing each other with a little space between them like a friendly face-off. The rough purple ball on the left points at its own dotted matte surface with one tiny hand, proud excited face. The smooth teal ball on the right is drawn as a simple cutaway: its front half is cut open like a sliced fruit showing a simple rounded light gray core shape inside (like a small light bulb shape), and it points at its core with a calm confident face. No text.",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep14/03_robot.png",
+      "refs": [
+        "assets/gpt/ep14/01_cover.png",
+        "assets/characters/researcher.png"
+      ],
+      "size": "1536x1024",
+      "prompt": "Simple hand-drawn scene: one bowling lane seen from the side at a slight angle, flat pale wood lane. On the left a simple friendly-looking bowling robot (a white and light gray mechanical arm on a short wheeled base, rounded shapes, no face, no logos) has just released a deep purple ball that rolls down the lane. Along the edge of the lane is a row of many small identical little dark gray sensor boxes evenly spaced. The researcher stands at the right side watching the ball with her tablet in hand, focused face. No text, no numbers.",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep14/04_rough.png",
+      "refs": [
+        "assets/gpt/ep14/01_cover.png",
+        "assets/characters/researcher.png"
+      ],
+      "size": "1024x1024",
+      "prompt": "Plain pure white background, no scenery, characters only, centered, full body with margin around. Exactly two arms and two legs per person. The researcher kneels and looks at the rough purple ball character through her big round magnifying glass; inside the magnifying glass circle the ball surface looks like tiny bumpy hills. The rough purple ball grins proudly and flexes one tiny arm.",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep14/05_small.png",
+      "refs": [
+        "assets/gpt/ep14/01_cover.png"
+      ],
+      "size": "1024x1024",
+      "prompt": "Plain pure white background, no scenery, characters only, centered, full body with margin around. Exactly two arms and two legs per person. Only the smooth teal ball character, sitting down relaxed and shrugging with both tiny hands up, a small sheepish smile, as if saying 'not a big deal'. Next to it on the floor is a small plain gray kitchen-style weighing scale and a tiny plain ruler.",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep14/06_pro.png",
+      "refs": [
+        "assets/gpt/ep14/01_cover.png",
+        "assets/characters/pro.png"
+      ],
+      "size": "1024x1024",
+      "prompt": "Plain pure white background, no scenery, characters only, centered, full body with margin around. Exactly two arms and two legs per person. The pro bowler sits on a simple stool and holds the rough purple ball character on her lap, gently wiping its surface with a plain white towel, calm caring face. The purple ball looks happy and refreshed with its eyes closed. A plain square light gray sanding pad lies on the floor next to the stool.",
+      "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep14/07_team.png",
+      "refs": [
+        "assets/gpt/ep14/01_cover.png",
+        "assets/characters/pro.png",
+        "assets/characters/researcher.png"
+      ],
+      "size": "1536x1024",
+      "prompt": "Plain pure white background, no scenery, characters only, centered, full body with margin around. Exactly two arms and two legs per person. Group shot: the pro bowler on the left gives a thumbs up, the researcher on the right holds her tablet against her chest and smiles, and between them in front the rough purple ball and the smooth teal ball characters stand side by side waving their tiny arms.",
+      "quality": "medium"
+    }
+  ]
+}
