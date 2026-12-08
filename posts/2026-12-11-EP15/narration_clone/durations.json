@@ -1,0 +1,101 @@
+[
+  {
+    "scene": "dryer",
+    "who": "me",
+    "text": "바람이 왜 이렇게 약해.",
+    "bubble": "바람이 왜 이렇게 *약해*...",
+    "file": "00_dryer.wav",
+    "duration": 1.134,
+    "para": 0
+  },
+  {
+    "scene": "deck",
+    "who": "me",
+    "text": "아 왜 안 내려와.",
+    "bubble": "아 왜 안 내려와",
+    "file": "01_deck.wav",
+    "duration": 0.768,
+    "para": 1
+  },
+  {
+    "scene": "court1",
+    "who": "me",
+    "text": "먼저 치세요.",
+    "bubble": "먼저 치세요",
+    "file": "02_court1.wav",
+    "duration": 0.993,
+    "para": 2
+  },
+  {
+    "scene": "court2",
+    "who": "other",
+    "text": "아니에요, 먼저 치세요.",
+    "bubble": "아니에요 먼저 치세요",
+    "file": "03_court2.wav",
+    "duration": 1.437,
+    "para": 3
+  },
+  {
+    "scene": "court3",
+    "who": "me",
+    "text": "먼저.",
+    "bubble": "먼저...",
+    "file": "04_court3.wav",
+    "duration": 0.295,
+    "para": 4
+  },
+  {
+    "scene": "court4",
+    "who": "other",
+    "text": "먼저.",
+    "bubble": "먼저...",
+    "file": "05_court4.wav",
+    "duration": 0.344,
+    "para": 5
+  },
+  {
+    "scene": "strike",
+    "who": "me",
+    "text": "오, 이거 들어갔다!",
+    "bubble": "오 이거 *들어갔다*",
+    "file": "06_strike.wav",
+    "duration": 1.069,
+    "para": 6
+  },
+  {
+    "scene": "split",
+    "who": "me",
+    "text": "하.",
+    "bubble": "......하",
+    "file": "07_split.wav",
+    "duration": 0.15,
+    "para": 7
+  },
+  {
+    "scene": "ouch",
+    "who": "me",
+    "text": "악!",
+    "bubble": "*악!!*",
+    "file": "08_ouch.wav",
+    "duration": 0.209,
+    "para": 8
+  },
+  {
+    "scene": "spare",
+    "who": "me",
+    "text": "그래, 스페어라도 하자.",
+    "bubble": "그래 *스페어*라도 하자",
+    "file": "09_spare.wav",
+    "duration": 1.21,
+    "para": 9
+  },
+  {
+    "scene": "quit",
+    "who": "me",
+    "text": "볼링 그만둘까.",
+    "bubble": "......볼링 그만둘까",
+    "file": "10_quit.wav",
+    "duration": 1.203,
+    "para": 10
+  }
+]
