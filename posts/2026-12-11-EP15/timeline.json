@@ -28,15 +28,15 @@
   {
    "name": "spare",
    "start": 31.895,
-   "end": 44.108
+   "end": 44.608
   },
   {
    "name": "summary",
-   "start": 44.11,
-   "end": 44.11
+   "start": 44.61,
+   "end": 44.61
   }
  ],
- "total": 44.11,
+ "total": 44.61,
  "marks": {
   "deck": {
    "turn": 3.4,
@@ -66,7 +66,7 @@
   },
   "spare": {
    "go": 2.51,
-   "ceil": 7.86
+   "ceil": 8.36
   }
  }
 }

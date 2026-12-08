@@ -80,7 +80,7 @@ BG[1]["shR"].rotation_euler = (R(-35), 0, 0); BG[1]["elR"].rotation_euler = (R(-
 BG[3]["shL"].rotation_euler = (R(-20), 0, R(-10))
 
 # 점수 모니터 (내 레인): 5·7·10 이 남은 핀 그림
-def score_tex():
+def score_tex(split=True):
     from PIL import Image, ImageDraw, ImageFont
     F = lambda w, s: ImageFont.truetype(os.path.join(W.ROOT, f"fonts/Pretendard-{w}.otf"), s)  # noqa: E731
     im = Image.new("RGB", (640, 360), (20, 40, 90)); d = ImageDraw.Draw(im)
@@ -91,22 +91,27 @@ def score_tex():
     for c in range(3):
         x = 24 + c * 96
         d.rectangle((x, 126, x + 88, 206), outline=(120, 160, 230), width=3)
-    d.text((24 + 22, 166), "7", font=F("Black", 40), fill="white", anchor="mm")
+    if split:
+        d.text((24 + 22, 166), "7", font=F("Black", 40), fill="white", anchor="mm")
     sp = 54
     pos = {}
     for r_, row in enumerate([[0], [-0.5, 0.5], [-1, 0, 1], [-1.5, -0.5, 0.5, 1.5]]):
         for xx in row:
             pos[len(pos) + 1] = (470 + xx * sp, 316 - r_ * sp * 0.9)
     for n, (x, y) in pos.items():
-        up = n in (5, 7, 10)
-        d.ellipse((x - 21, y - 21, x + 21, y + 21), fill=(255, 60, 70) if up else (52, 70, 120),
+        up = n in (5, 7, 10) if split else True
+        d.ellipse((x - 21, y - 21, x + 21, y + 21), fill=((255, 60, 70) if split else (240, 240, 250)) if up else (52, 70, 120),
                   outline="white" if up else (90, 110, 160), width=3)
-        d.text((x, y), str(n), font=F("Black", 24), fill="white" if up else (120, 140, 190), anchor="mm")
-    d.text((24, 250), "SPLIT", font=F("Black", 64), fill=(255, 200, 60))
-    p = os.path.join(W.TEX, "score_ep15.png"); im.save(p); return p
+        d.text((x, y), str(n), font=F("Black", 24), fill=("white" if split else (40, 50, 90)) if up else (120, 140, 190), anchor="mm")
+    if split:
+        d.text((24, 250), "SPLIT", font=F("Black", 64), fill=(255, 200, 60))
+    else:
+        d.text((24, 250), "READY", font=F("Black", 64), fill=(140, 220, 160))
+    p = os.path.join(W.TEX, f"score_ep15_{int(split)}.png"); im.save(p); return p
 
 
-W.plane((ME, -0.68, 3.1), (1.36, 0.76), W.img_mat(score_tex(), 1.4), rot=(R(90), 0, 0))
+MON_SPLIT = W.plane((ME, -0.68, 3.1), (1.36, 0.76), W.img_mat(score_tex(True), 1.4), rot=(R(90), 0, 0))
+MON_READY = W.plane((ME, -0.681, 3.1), (1.36, 0.76), W.img_mat(score_tex(False), 1.4), rot=(R(90), 0, 0))
 
 # 내 다리 (스페어 장면에서 내려다볼 때)
 LEGS = W.empty("legs")
@@ -320,12 +325,18 @@ def deck_default():
 
 
 # ---------------- 볼 경로 ----------------
-def ball_path(u, x_end=0.065, x_mid=0.36, y0=0.3):
-    """u 0..1: 파울라인 → 포켓. 바깥으로 나갔다 훅."""
-    y = lerp(y0, L - 0.86 - 0.12, u)
-    x = ME + lerp(0.02, x_mid, math.sin(math.pi * min(1, u / 0.75) * 0.5) ** 1) if u < 0.62 else \
-        ME + lerp(x_mid, x_end, smooth((u - 0.62) / 0.38))
-    return Vector((x, y, BR))
+def ball_path(u, x0=0.12, x_bp=0.40, y_bp=12.5, x_end=0.065, y0=0.3):
+    """오른손 투구 (2026-12-08 준서님): 파울라인(15보드 근처)에서 오른쪽 끝(5보드 근처)까지 밀려 나갔다가
+    브레이크포인트(약 12.5m)에서 꺾여 1·3번 포켓으로. u 0..1 은 거리 비율."""
+    y_end = L - 0.86 - 0.12
+    y = lerp(y0, y_end, u)
+    if y < y_bp:
+        k = (y - y0) / (y_bp - y0)
+        x = lerp(x0, x_bp, 1 - (1 - k) ** 2)          # 오른쪽으로 밀려 나가며 브레이크포인트에서 기울기 0
+    else:
+        k = (y - y_bp) / (y_end - y_bp)
+        x = lerp(x_bp, x_end, k ** 1.7)               # 꺾여서 점점 더 강하게 왼쪽으로
+    return Vector((ME + x, y, BR))
 
 
 def roll_ball(b, pos, prev, axis_hint=None):
@@ -384,6 +395,9 @@ def frame(f):
     t = f / FPS
     name, tt, dur = scene_of(t)
     reset_all()
+    after = name in ("ouch", "spare") or (name == "strike" and tt >= mark("strike", "hit", 2.4) + 0.6)
+    MON_SPLIT.hide_render = not after
+    MON_READY.hide_render = after
     if name == "dryer":
         # 1. 볼 리턴기 앞, 핸드드라이어에 손. 송풍구 쪽으로 천천히 줌인. 바람이 약해 손이 거의 안 흔들림
         MYBALL.location = (RAIL_X, FRONT_Y, RAIL_Z); MYBALL.rotation_euler = (R(20), R(-30), R(10))
@@ -406,7 +420,7 @@ def frame(f):
         t_turn = mark("deck", "turn", dur * 0.52)
         t_clunk = mark("deck", "clunk", dur * 0.64)
         t_back = t_clunk + 0.25
-        base = Vector((ME + 0.02, -1.05, 1.62))
+        base = Vector((ME + 0.02, -4.25, 1.62))   # 실제 출발 자리: 파울라인 뒤 약 4.3m
         if tt < t_turn:            # 레인 정면 → 데크로 밀어 들어감
             pins_standing(())
             deck(0.75, 0.08, pins_on_deck=True)
@@ -443,14 +457,14 @@ def frame(f):
         st = mark("court", "starts", [0.9, 2.0, 3.0, 3.8])
         en = mark("court", "ends", [1.8, 2.9, 3.6, 4.3])
         u = smooth(tt / 0.9)
-        y = lerp(-2.5, -1.35, u)
-        loc = Vector((ME + 0.05, y, 1.62 + bob(tt, 1.6, 0.02 * (1 - u))))
-        pose_reset(NBP, (NB + 0.05, lerp(-2.45, -1.3, smooth((tt - 0.05) / 0.9)), 0), math.pi)
+        y = lerp(-5.35, -4.3, u)
+        loc = Vector((ME - 0.15, y, 1.62 + bob(tt, 1.6, 0.02 * (1 - u))))
+        pose_reset(NBP, (NB + 0.25, lerp(-5.3, -4.25, smooth((tt - 0.05) / 0.9)), 0), math.pi)
         turn = smooth((tt - 0.75) / 0.35)
         NBP["root"].rotation_euler.z = math.pi + R(62) * turn           # 나를 봄
         NBP["head"].rotation_euler.z = R(12) * turn
         kk = smooth((tt - 0.6) / 0.45)
-        look2(loc, lerpv((ME + 0.3, 6.0, 0.6), (NB + 0.05, -1.05, 1.15), kk), 30, roll=-3 * kk)
+        look2(loc, lerpv((ME + 0.3, 6.0, 0.6), (NB + 0.25, -3.95, 1.2), kk), 32, roll=-3 * kk)
         # 내 손짓 (0,2번째 줄) / 옆 사람 손짓 (1,3번째 줄)
         mine = 0.0; his = 0.0
         for j, (a, b) in enumerate(zip(st, en)):
@@ -490,7 +504,7 @@ def frame(f):
             MYBALL.location = ball_path(1.0) + Vector((-0.08 * ta, 1.6 * ta, -min(0.6, 2.0 * max(0, ta - 0.5))))
         if tt >= TRAVEL:
             pins_crash(tt - TRAVEL)
-        c, tc = cut(tt, [TRAVEL * 0.55, t_close, t_mon])
+        c, tc = cut(tt, [TRAVEL * 0.5, t_close, t_mon])
         if c == 0:                 # 팔로스루, 내 눈높이에서 볼을 지켜봄
             k = smooth(tc / 0.6)
             loc = Vector((ME + 0.12, -0.35 - 0.1 * k, lerp(1.2, 1.38, k)))
@@ -560,7 +574,7 @@ def frame(f):
     else:  # spare
         # 6. 스페어 다짐 → 어프로치 → 릴리스 때 볼이 복숭아뼈에 (슬로모션) → 넘어짐 → 바닥에서 가터 → 천장
         t_go = mark("spare", "go", 2.2)
-        t_rel = t_go + 1.1
+        t_rel = t_go + 1.6
         t_hit = t_rel + 0.9
         t_fall = t_hit + 0.55
         t_floor = t_fall + 0.9
@@ -568,11 +582,11 @@ def frame(f):
         pins_standing((5, 7, 10))
         if tt < t_go:              # 남은 핀 바라봄 (망원 → 줌아웃)
             k = smooth(tt / t_go)
-            look2((ME + 0.03, -3.3, 1.62 + bob(tt, 0.35, 0.008)), (ME, L - 0.5, lerp(0.3, 0.6, k)), lerp(80, 40, k))
+            look2((ME + 0.03, -4.3, 1.62 + bob(tt, 0.35, 0.008)), (ME, L - 0.5, lerp(0.3, 0.6, k)), lerp(80, 40, k))
             hold_ball(lerp(0.0, 0.4, k))
         elif tt < t_rel:           # 어프로치 (흔들리며 전진)
             k = (tt - t_go) / (t_rel - t_go)
-            y = lerp(-3.3, -0.55, smooth(k))
+            y = lerp(-4.3, -0.55, smooth(k))
             loc = Vector((ME + 0.03, y, 1.6 + bob(tt, 2.2, 0.03)))
             look2(loc, (ME, L - 0.5, lerp(0.6, -2.0, smooth((k - 0.6) / 0.4))), 30, roll=bob(tt, 1.1, 3))
             if k < 0.45:

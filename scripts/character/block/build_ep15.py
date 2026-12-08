@@ -109,7 +109,7 @@ shots.append(("ouch", t, t + ln)); t += ln
 # 6 spare
 v3 = 0.5
 go = max(2.4, v3 + V["spare"] + PAD + 0.2)
-s_rel = go + 1.1
+s_rel = go + 1.6
 s_hit = s_rel + 0.9
 s_fall = s_hit + 0.55
 s_floor = s_fall + 0.9
@@ -168,7 +168,7 @@ ev += [["slide", round(o0 + 0.2, 3), 1.2, 0.8], ["slide", round(o0 + 1.5, 3), 1.
        ["roll", round(o0 + ohit - 1.25, 3), 1.25, 0.6], ["knock", round(o0 + ohit, 3), 1.0], ["thud", round(o0 + ohit + 0.02, 3), 0.5]]
 p0 = S("spare")
 for j in range(4):
-    ev.append(["thud", round(p0 + go + 0.15 + j * 0.27, 3), 0.3])
+    ev.append(["thud", round(p0 + go + 0.15 + j * 0.38, 3), 0.3])
 ev += [["whoosh", round(p0 + s_rel - 0.1, 3), 0.8], ["heartbeat", round(p0 + s_rel + 0.1, 3), 0.8],
        ["knock", round(p0 + s_hit, 3), 0.55], ["thud", round(p0 + s_hit, 3), 0.9],
        ["whoosh", round(p0 + s_fall, 3), 0.9], ["fall", round(p0 + s_floor - 0.2, 3), 1.0],
