@@ -1,0 +1,19 @@
+{
+  "voice": "clone",
+  "speed": 1.0,
+  "para_chars": 1,
+  "candidates": 4,
+  "lines": [
+    {"scene": "dryer", "who": "me", "text": "바람이 왜 이렇게 약해.", "bubble": "바람이 왜 이렇게 *약해*..."},
+    {"scene": "deck", "who": "me", "text": "아 왜 안 내려와.", "bubble": "아 왜 안 내려와"},
+    {"scene": "court1", "who": "me", "text": "먼저 치세요.", "bubble": "먼저 치세요"},
+    {"scene": "court2", "who": "other", "text": "아니에요, 먼저 치세요.", "bubble": "아니에요 먼저 치세요"},
+    {"scene": "court3", "who": "me", "text": "먼저.", "bubble": "먼저..."},
+    {"scene": "court4", "who": "other", "text": "먼저.", "bubble": "먼저..."},
+    {"scene": "strike", "who": "me", "text": "오, 이거 들어갔다!", "bubble": "오 이거 *들어갔다*"},
+    {"scene": "split", "who": "me", "text": "하.", "bubble": "......하"},
+    {"scene": "ouch", "who": "me", "text": "악!", "bubble": "*악!!*"},
+    {"scene": "spare", "who": "me", "text": "그래, 스페어라도 하자.", "bubble": "그래 *스페어*라도 하자"},
+    {"scene": "quit", "who": "me", "text": "볼링 그만둘까.", "bubble": "......볼링 그만둘까"}
+  ]
+}
