@@ -158,6 +158,8 @@ def rises(x, sr, text, words):
         import librosa
     except Exception:
         return 0, 0
+    if not words:   # 한숨('하.')처럼 받아쓰기가 비면 끝올림 검사를 건너뛴다
+        return 0, 0
     sents = [t for t in re.split(r"(?<=[.?!])\s*", text.strip()) if t]
     tot = sum(len(norm(t)) for t in sents) or 1
     hyp_tot = sum(len(norm(w[2])) for w in words) or 1
