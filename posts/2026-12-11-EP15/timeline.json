@@ -1,0 +1,72 @@
+{
+ "shots": [
+  {
+   "name": "dryer",
+   "start": 0.0,
+   "end": 5.6
+  },
+  {
+   "name": "deck",
+   "start": 5.6,
+   "end": 12.75
+  },
+  {
+   "name": "court",
+   "start": 12.75,
+   "end": 18.745
+  },
+  {
+   "name": "strike",
+   "start": 18.745,
+   "end": 26.495
+  },
+  {
+   "name": "ouch",
+   "start": 26.495,
+   "end": 31.895
+  },
+  {
+   "name": "spare",
+   "start": 31.895,
+   "end": 44.108
+  },
+  {
+   "name": "summary",
+   "start": 44.11,
+   "end": 44.11
+  }
+ ],
+ "total": 44.11,
+ "marks": {
+  "deck": {
+   "turn": 3.4,
+   "clunk": 4.25
+  },
+  "court": {
+   "starts": [
+    1.0,
+    2.293,
+    3.934,
+    4.349
+   ],
+   "ends": [
+    2.143,
+    3.884,
+    4.379,
+    4.845
+   ]
+  },
+  "strike": {
+   "hit": 2.5,
+   "close": 3.85,
+   "monitor": 5.35
+  },
+  "ouch": {
+   "hit": 3.0
+  },
+  "spare": {
+   "go": 2.51,
+   "ceil": 7.86
+  }
+ }
+}
