@@ -1,5 +1,5 @@
 """EP.15 'POV : 볼링 절망편' 릴스 썸네일(인스타 표지).
-재료: 본 렌더 프레임 하나(5·7·10 스플릿 클로즈업, 1080x1920 PNG)
+재료: reel.mp4 의 5·7·10 스플릿 클로즈업 장면(23.6초) 한 장. 위쪽(제목·단계 표시)은 덮는다.
 사용법: python scripts/character/block/thumb_ep15.py FRAME.png OUT.jpg
 프로필 격자는 가운데 3:4(y 240~1680)만 보이므로 글자를 그 안에 둔다.
 """
@@ -18,8 +18,8 @@ src, out = sys.argv[1], sys.argv[2]
 im = Image.open(src).convert("RGBA").resize((W, H))
 ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 od = ImageDraw.Draw(ov)
-for y in range(0, 860):
-    od.line((0, y, W, y), fill=(18, 20, 44, int(215 * max(0.0, min(1.0, (860 - y) / 480)))))
+for y in range(0, 900):   # 영상 프레임의 제목·단계 표시까지 덮는다
+    od.line((0, y, W, y), fill=(18, 20, 44, int(255 * max(0.0, min(1.0, (900 - y) / 220)))))
 for y in range(1300, H):
     od.line((0, y, W, y), fill=(18, 20, 44, int(190 * min(1.0, (y - 1300) / 260))))
 im = Image.alpha_composite(im, ov)
