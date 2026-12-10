@@ -1,0 +1,137 @@
+[
+  {
+    "scene": "dryer",
+    "who": "me",
+    "text": "아, 바람이 왜 이렇게 약해.",
+    "bubble": "아 바람이 왜 이렇게 *약해*...",
+    "file": "00_dryer.wav",
+    "duration": 1.022,
+    "para": 0
+  },
+  {
+    "scene": "deck",
+    "who": "me",
+    "text": "아, 왜 또 안 내려오냐.",
+    "bubble": "아 왜 또 안 내려오냐...",
+    "file": "01_deck.wav",
+    "duration": 1.22,
+    "para": 1
+  },
+  {
+    "scene": "deck2",
+    "who": "me",
+    "text": "에라이.",
+    "bubble": "에라이...",
+    "file": "02_deck2.wav",
+    "duration": 0.363,
+    "para": 2
+  },
+  {
+    "scene": "court1",
+    "who": "me",
+    "text": "먼저 치세요.",
+    "bubble": "먼저 치세요",
+    "file": "03_court1.wav",
+    "duration": 0.752,
+    "para": 3
+  },
+  {
+    "scene": "court2",
+    "who": "other",
+    "text": "아니에요, 먼저 치세요.",
+    "bubble": "아니에요 먼저 치세요",
+    "file": "04_court2.wav",
+    "duration": 1.54,
+    "para": 4
+  },
+  {
+    "scene": "court3",
+    "who": "me",
+    "text": "아, 먼저 치세요.",
+    "bubble": "아 먼저 치세요",
+    "file": "05_court3.wav",
+    "duration": 1.039,
+    "para": 5
+  },
+  {
+    "scene": "court4",
+    "who": "other",
+    "text": "아니, 먼저.",
+    "bubble": "아니 먼저...",
+    "file": "06_court4.wav",
+    "duration": 0.877,
+    "para": 6
+  },
+  {
+    "scene": "court5",
+    "who": "me",
+    "text": "먼저.",
+    "bubble": "먼저",
+    "file": "07_court5.wav",
+    "duration": 0.524,
+    "para": 7
+  },
+  {
+    "scene": "court6",
+    "who": "other",
+    "text": "먼저.",
+    "bubble": "먼저",
+    "file": "08_court6.wav",
+    "duration": 0.435,
+    "para": 8
+  },
+  {
+    "scene": "strike",
+    "who": "me",
+    "text": "야, 이거 진짜 잘 쳤다.",
+    "bubble": "야 이거 진짜 *잘 쳤다*",
+    "file": "09_strike.wav",
+    "duration": 1.366,
+    "para": 9
+  },
+  {
+    "scene": "strike2",
+    "who": "me",
+    "text": "무조건 스트라이크다!",
+    "bubble": "무조건 *스트라이크*다",
+    "file": "10_strike2.wav",
+    "duration": 0.902,
+    "para": 10
+  },
+  {
+    "scene": "split",
+    "who": "me",
+    "text": "에반데.",
+    "bubble": "에반데...",
+    "file": "11_split.wav",
+    "duration": 0.593,
+    "para": 11
+  },
+  {
+    "scene": "ouch",
+    "who": "me",
+    "text": "악! 개아프네.",
+    "bubble": "*악!!* 개아프네",
+    "file": "12_ouch.wav",
+    "duration": 1.067,
+    "para": 12
+  },
+  {
+    "scene": "spare",
+    "who": "me",
+    "text": "일단 치고 내려오자.",
+    "bubble": "일단 치고 내려오자",
+    "file": "13_spare.wav",
+    "duration": 1.095,
+    "para": 13
+  },
+  {
+    "scene": "quit",
+    "who": "me",
+    "text": "볼링 그만둘까.",
+    "bubble": "......볼링 그만둘까",
+    "file": "14_quit.wav",
+    "duration": 1.117,
+    "para": 14
+  }
+]
