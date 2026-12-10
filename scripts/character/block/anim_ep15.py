@@ -6,7 +6,7 @@
       pin_hd / pin_set_hd, pinsetter(데크·스위퍼), ball_hd.
 장면은 볼러 시선 하나로 이어진다(2026-12-10 준서님): 각 장면 앞 'pre' 구간에서 앞 장면이 끝난 자리·시선부터 걸어가거나 볼을 집는다.
 장면: dryer(핸드드라이어 줌인) · deck(핀세터 멈춤, 핀은 안 보이고 스위퍼만 → 리턴기에 볼 내려놓는 순간 철컥)
-      · court(옆 레인과 '먼저' 8번, 옆 사람 표정 웃음 → 당황 → 짜증, 정적)
+      · court(옆 레인과 '먼저' 6번, 옆 사람 표정 웃음 → 당황 → 짜증 → 내가 먼저 레인 위로)
       · strike(투구 → 5·7·10 스플릿 → 남은 핀 클로즈업 → 점수 모니터) · ouch(볼 닦다 손가락 끼임, 화면 흔들림)
       · spare(스페어 → 복숭아뼈 슬로모션 → 넘어짐 → 바닥에서 가터 → 천장)
 """
@@ -634,6 +634,11 @@ def frame(f):
             if tt < 0.9:
                 hold_ball(0, drop=1 - smooth(tt / 0.35) + smooth((tt - 0.6) / 0.3))
             NBP["shR"].rotation_euler = (R(-50) * (1 - smooth(tt / 0.6)), 0, 0)
+            kr = 1 - smooth(tt / 0.3)                  # 내밀던 내 손을 거두며 출발
+            if kr > 0.01:
+                wrist = Vector((lerp(0.2, 0.05, kr), lerp(-0.45, -0.07, kr), lerp(-0.45, -0.65, kr)))
+                arm("R", wrist, Vector((0.25, 0.05, -0.9)).normalized(), Vector((0.05, -1, 0.05)).normalized(),
+                    wrist + Vector((0.06, -0.22, 0.32)), grip=0.05 + 0.4 * (1 - kr), thumb=0.2)
         else:
             strike_after(tt - pre)
     elif name == "ouch":

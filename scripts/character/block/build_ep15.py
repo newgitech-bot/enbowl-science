@@ -13,8 +13,9 @@ NDIR = POST / "narration_clone"
 ODIR = POST / "voice_other"
 nar = json.load(open(POST / "narration.json", encoding="utf-8"))
 lines = nar["lines"]
-GUESS = {"dryer": 1.4, "deck": 1.1, "court1": 0.8, "court2": 1.3, "court3": 0.5, "court4": 0.5, "strike": 1.1,
-         "split": 0.4, "ouch": 0.5, "spare": 1.3, "quit": 1.0}
+GUESS = {"dryer": 1.6, "deck": 1.4, "deck2": 0.6, "court1": 0.9, "court2": 1.4, "court3": 1.0, "court4": 0.8,
+         "court5": 0.35, "court6": 0.35, "strike": 1.3, "strike2": 1.2, "split": 0.6, "ouch": 1.1, "spare": 1.3, "quit": 1.2}
+BUB = {x["scene"]: x["bubble"] for x in lines}
 info = {}
 if (NDIR / "durations.json").exists():
     for d in json.load(open(NDIR / "durations.json", encoding="utf-8")):
@@ -54,63 +55,68 @@ shots, t = [], 0.0
 # 1 dryer
 v0 = 0.8
 ln = max(4.6, v0 + V["dryer"] + 1.4)
-bub(t, v0, max(v0 + V["dryer"] + PAD, ln - 0.3), "바람이 왜 이렇게 *약해*...")
+bub(t, v0, max(v0 + V["dryer"] + PAD, ln - 0.3), BUB["dryer"], x=520)
 voice(t, v0, "dryer")
 shots.append(("dryer", t, t + ln)); t += ln
-# 2 deck: 볼 집고 출발 자리로(pre) → 데크 멈춤(핀 안 보임, 스위퍼만) → 리턴기로 돌아가 볼 내려놓는 순간 철컥 → 돌아봄
+# 2 deck: 볼 집고 출발 자리로(pre) → 데크 멈춤(핀 안 보임, 스위퍼만) → 리턴기로 돌아가 볼 내려놓는 순간 철컥 → 돌아봄 → 에라이
 pre = 2.0
 v1 = pre + 0.9
 turn = max(pre + 2.4, v1 + V["deck"] + PAD + 0.2)
 place = turn + 1.3
 clunk = place + 0.1
-ln = clunk + 2.9
-bub(t, v1, turn + 0.1, "아 왜 안 내려와")
+v1b = clunk + 1.5                                   # 핀이 다 세팅된 뒤
+ln = max(clunk + 2.9, v1b + V["deck2"] + PAD + 0.3)
+bub(t, v1, turn + 0.1, BUB["deck"])
 voice(t, v1, "deck")
-bub(t, clunk + 1.0, ln - 0.1, "......")
+bub(t, v1b, ln - 0.1, BUB["deck2"])
+voice(t, v1b, "deck2")
 marks["deck"] = {"pre": pre, "turn": round(turn, 3), "place": round(place, 3), "clunk": round(clunk, 3)}
 shots.append(("deck", t, t + ln)); t += ln
-# 3 court: 볼 집고 어프로치로(pre, 옆 사람도 동시에) → '먼저' 8번, 점점 빨라지고 표정이 굳음 → 정적 (목소리 없음)
+# 3 court: 볼 집고 어프로치로(pre, 옆 사람도 동시에) → '먼저' 6번, 점점 빨라지고 표정이 굳음 → 내가 레인 위로 (2026-12-10 준서님 대본)
 pre = 1.7
-COURT = [("me", "먼저 치세요", 1.0), ("nb", "아니에요 먼저 치세요", 1.15), ("me", "아 먼저 치세요", 0.9),
-         ("nb", "아니 먼저...", 0.85), ("me", "먼저", 0.6), ("nb", "먼저", 0.55), ("me", "*먼저!*", 0.5), ("nb", "*먼저!*", 0.5)]
-FACE_AT = [0, 0, 0, 1, 1, 2, 2, 2]   # 옆 사람 표정: 0 웃음, 1 당황, 2 짜증
+COURT = [("me", "court1"), ("nb", "court2"), ("me", "court3"), ("nb", "court4"), ("me", "court5"), ("nb", "court6")]
+FACE_AT = [0, 0, 1, 1, 2, 2]   # 옆 사람 표정: 0 웃음, 1 당황, 2 짜증
 NBX, NBY = 640, 520          # 옆 사람 머리 위 (제목·단계 표시 아래)
 s_ = pre + 0.45
 starts, ends = [], []
-for j, (who, txt, d) in enumerate(COURT):
-    starts.append(round(s_, 3)); ends.append(round(s_ + d, 3))
-    s_ += d + (0.2 if j < 4 else 0.1)
-standoff = round(ends[-1] + 0.35, 3)
-ln = standoff + 1.3
+for j, (who, key) in enumerate(COURT):
+    starts.append(round(s_, 3)); ends.append(round(s_ + V[key], 3))
+    s_ += V[key] + (0.25 if j < 3 else 0.12)
+standoff = round(ends[-1] + 0.3, 3)
+ln = standoff + 0.35
 mi = ni = 0
-for j, (who, txt, d) in enumerate(COURT):
-    end = (starts[j + 1] + 0.35) if j < len(COURT) - 1 else standoff
+for j, (who, key) in enumerate(COURT):
+    end = max(starts[j] + V[key] + PAD, (starts[j + 1] + 0.3) if j < len(COURT) - 1 else ln)
+    end = min(end, ln + 0.3)
     if who == "me":
-        bub(t, starts[j], end, txt, x=400, y=1180 - 30 * (mi % 2), kind="say", tail="left"); mi += 1
+        bub(t, starts[j], end, BUB[key], x=400, y=1180 - 30 * (mi % 2), kind="say", tail="left"); mi += 1
     else:
-        bub(t, starts[j], end, txt, x=NBX - 30 * (ni % 2), y=NBY - 15 * (ni % 2), kind="say", tail="right"); ni += 1
-bub(t, standoff + 0.05, ln - 0.1, "......", x=NBX + 60, y=NBY, kind="say", tail="right")
+        bub(t, starts[j], end, BUB[key], x=NBX - 30 * (ni % 2), y=NBY - 15 * (ni % 2), kind="say", tail="right"); ni += 1
+    voice(t, starts[j], key)
 marks["court"] = {"pre": pre, "starts": starts, "ends": ends, "faces": FACE_AT, "standoff": standoff}
 shots.append(("court", t, t + ln)); t += ln
-# 4 strike: 대치 끝나자 내가 먼저 걸어 나가(pre, 어프로치) 투구 → 시선 그대로 핀으로 당겨 보기 → 뒷걸음으로 모니터
+# 4 strike: 내가 먼저 레인 위로 걸어 나가(pre, 어프로치) 투구 → 시선 그대로 핀으로 당겨 보기 → 뒷걸음으로 모니터
 pre = 1.6
-hit = pre + 2.5
-v2 = pre + 0.75
+va = pre + 0.3
+vb = va + V["strike"] + 0.15
+hit = max(pre + 2.5, vb + V["strike2"] + 0.1)
 close = hit + 1.2
 mon = close + 1.3
-sv = 0.75
-ln = mon + max(2.2, 0.9 + sv + V["split"] + PAD + 0.3)
-bub(t, v2, max(v2 + V["strike"] + PAD, hit + 0.2), "오 이거 *들어갔다*", y=1340)   # 볼 경로를 가리지 않게 아래로
-voice(t, v2, "strike")
-bub(t, mon + 0.9, ln - 0.1, "......하")
-voice(t, mon + 0.9 + sv, "split")
+sv = 0.9
+ln = mon + max(2.2, sv + V["split"] + PAD + 0.3)
+bub(t, va, vb, BUB["strike"], y=1340)               # 볼 경로를 가리지 않게 아래로
+voice(t, va, "strike")
+bub(t, vb, max(vb + V["strike2"] + PAD, hit + 0.3), BUB["strike2"], y=1340)
+voice(t, vb, "strike2")
+bub(t, mon + sv, ln - 0.1, BUB["split"])
+voice(t, mon + sv, "split")
 marks["strike"] = {"pre": pre, "hit": round(hit - pre, 3), "close": round(close - pre, 3), "monitor": round(mon - pre, 3)}
 shots.append(("strike", t, t + ln)); t += ln
 # 5 ouch: 뒤돌아 리턴기 옆으로(pre, 내 볼이 돌아옴) → 닦는데 굴러온 볼에 '딱'
 pre = 2.3
 ohit = pre + 2.6
-ln = ohit + max(2.0, V["ouch"] + 1.4)
-bub(t, ohit + 0.05, max(ohit + 0.05 + V["ouch"] + PAD, ohit + 1.6), "*악!!*", x=540, y=1080, kind="say", tail="left")
+ln = ohit + max(2.0, V["ouch"] + 1.2)
+bub(t, ohit + 0.05, max(ohit + 0.05 + V["ouch"] + PAD, ohit + 1.6), BUB["ouch"], x=540, y=1080, kind="say", tail="left")
 voice(t, ohit + 0.05, "ouch")
 marks["ouch"] = {"pre": pre, "hit": round(ohit - pre, 3)}
 shots.append(("ouch", t, t + ln)); t += ln
@@ -125,9 +131,9 @@ s_floor = s_fall + 0.9
 ceil = s_floor + 1.7
 qv = 0.8
 ln = ceil + 0.35 + qv + V["quit"] + 1.6
-bub(t, v3, go - 0.05, "그래 *스페어*라도 하자")
+bub(t, v3, go - 0.05, BUB["spare"])
 voice(t, v3, "spare")
-bub(t, ceil + 0.35, ln, "......볼링 그만둘까", y=1120)
+bub(t, ceil + 0.35, ln, BUB["quit"], y=1120)
 voice(t, ceil + 0.35 + qv, "quit")
 marks["spare"] = {"pre": pre, "go": round(go - pre, 3), "ceil": round(ceil - pre, 3)}
 shots.append(("spare", t, t + ln)); t += ln
