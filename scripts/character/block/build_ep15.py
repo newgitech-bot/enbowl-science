@@ -93,7 +93,7 @@ close = hit + 1.35
 mon = close + 1.5
 sv = 0.75                       # '......하' 말풍선 뒤 '하' 까지
 ln = mon + max(2.4, 0.25 + sv + V["split"] + PAD + 0.4)
-bub(t, v2, max(v2 + V["strike"] + PAD, hit + 0.2), "오 이거 *들어갔다*")
+bub(t, v2, max(v2 + V["strike"] + PAD, hit + 0.2), "오 이거 *들어갔다*", y=1340)   # 망원 컷에서 볼 경로를 가리지 않게 아래로
 voice(t, v2, "strike")
 bub(t, mon + 0.25, ln - 0.15, "......하")
 voice(t, mon + 0.25 + sv, "split")
