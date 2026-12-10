@@ -4,7 +4,9 @@
 장소: 하얀 볼링장 world.alley() 기본값(레인 30개·천장 7.5m). 내 레인 16번(x=0), 옆 레인 17번(x=2), 볼 리턴기는 그 사이(x=1).
 모델: 사람 detail.person_hd(8등신, 이 편만), 1인칭 손·팔(앤볼 주황 반팔, 오른손 손목 보호대), detail.ball_return,
       pin_hd / pin_set_hd, pinsetter(데크·스위퍼), ball_hd.
-장면: dryer(핸드드라이어 줌인) · deck(핀세터 멈춤 → 뒤돌면 철컥) · court(옆 레인과 '먼저 치세요' 4번)
+장면은 볼러 시선 하나로 이어진다(2026-12-10 준서님): 각 장면 앞 'pre' 구간에서 앞 장면이 끝난 자리·시선부터 걸어가거나 볼을 집는다.
+장면: dryer(핸드드라이어 줌인) · deck(핀세터 멈춤, 핀은 안 보이고 스위퍼만 → 리턴기에 볼 내려놓는 순간 철컥)
+      · court(옆 레인과 '먼저' 8번, 옆 사람 표정 웃음 → 당황 → 짜증, 정적)
       · strike(투구 → 5·7·10 스플릿 → 남은 핀 클로즈업 → 점수 모니터) · ouch(볼 닦다 손가락 끼임, 화면 흔들림)
       · spare(스페어 → 복숭아뼈 슬로모션 → 넘어짐 → 바닥에서 가터 → 천장)
 """
@@ -391,258 +393,471 @@ def reset_all():
 DRY = Vector((1.0, -3.9 - RL / 2 + 0.04, 0.36))
 
 
+# ---------------- 시선 잇기 (2026-12-10 준서님: 장면이 볼러 시선으로 이어지게) ----------------
+def aim(loc, target):
+    d = Vector(target) - Vector(loc)
+    return math.degrees(math.atan2(-d.x, d.y)), math.degrees(math.atan2(d.z, math.hypot(d.x, d.y)))
+
+
+def view(loc, yaw, pitch, lens, roll=0.0):
+    return (Vector(loc), yaw, pitch, lens, roll)
+
+
+def vt(loc, target, lens, roll=0.0):
+    y, p = aim(loc, target)
+    return view(loc, y, p, lens, roll)
+
+
+def set_view(v):
+    yaw_look(v[0], v[1], v[2], v[3], v[4])
+
+
+def mix(a, b, k, yaw_b=None):
+    """두 시선 사이. yaw 는 가까운 쪽으로 돌고, yaw_b 를 주면 그 값(연속 각)으로 돈다."""
+    yb = b[1] if yaw_b is None else yaw_b
+    if yaw_b is None:
+        while yb - a[1] > 180: yb -= 360
+        while yb - a[1] < -180: yb += 360
+    return (lerpv(a[0], b[0], k), lerp(a[1], yb, k), lerp(a[2], b[2], k), lerp(a[3], b[3], k), lerp(a[4], b[4], k))
+
+
+def walkbob(v, t, amt):
+    loc = v[0] + Vector((0, 0, bob(t, 1.9, 0.025 * amt)))
+    return (loc, v[1], v[2], v[3], v[4] + bob(t, 0.95, 1.5 * amt))
+
+
+RAILB = Vector((RAIL_X, FRONT_Y, RAIL_Z))
+HELD = Vector((0.04, -0.3, -0.5))                 # 들고 있을 때 볼 (카메라 좌표)
+START = Vector((ME + 0.02, -4.25, 1.62))         # 출발 자리 (파울라인 뒤 약 4.3m)
+SIDE = Vector((RAIL_X - 0.55, FRONT_Y + 0.01, 1.42))   # 볼 리턴기 옆 (레일 쪽을 봄)
+V_LANE = vt(START, (ME, L - 0.5, 0.6), 32)
+V_SIDE = vt(SIDE, RAILB, 32)
+DRY_END = vt((0.985, -5.5, 1.06), (1.0, -4.85, 0.3), 34, -4)
+
+
+def held_world():
+    return cam_upd() @ HELD
+
+
+def grab(B, cam_loc, spread=0.135, lift=0.0):
+    """볼 양옆을 두 손으로 잡는 손 위치(월드)"""
+    v = Vector(B) - Vector(cam_loc); v.z = 0; v.normalize()
+    sd = v.cross(Vector((0, 0, 1))).normalized()          # 화면 오른쪽
+    out = {}
+    for nm, k in (("L", -1), ("R", 1)):
+        w = Vector(B) + sd * (k * spread) - v * 0.02 + Vector((0, 0, 0.05 + lift))
+        fd = (v * 0.35 - Vector((0, 0, 0.9)) - sd * k * 0.25).normalized()
+        bd = (sd * k).normalized()
+        el = w - v * 0.28 + Vector((0, 0, 0.2)) + sd * k * 0.08
+        out[nm] = (w, fd, bd, el)
+    return out
+
+
+def put_hands(P, grip=0.5):
+    for nm, (w, fd, bd, el) in P.items():
+        arm(nm, w, fd, bd, el, grip=grip, thumb=0.4, world=True)
+
+
+def carry(B0, k, cam_loc):
+    """볼을 레일(B0)에서 들고 있는 자리로(k 0→1). 손은 볼을 따라감."""
+    Hw = held_world()
+    B = lerpv(B0, Hw, smooth(k)) + Vector((0, 0, 0.12 * math.sin(math.pi * smooth(k))))
+    MYBALL.location = B
+    put_hands(grab(B, cam_loc))
+    return B
+
+
+NBFACE = ["smile"]
+
+
+def nb_face(kind):
+    if NBFACE[0] == kind:
+        return
+    NBFACE[0] = kind
+    if kind in ("smile", "awk"):
+        D.face_hd(NBP, kind); return
+    for o in list(NBP["face"].children):
+        bpy.data.objects.remove(o, do_unlink=True)
+    F, hz, fy = NBP["face"], NBP["hz"], -0.112
+    for k in (-1, 1):   # 짜증: 반쯤 감은 눈 + 찡그린 눈썹
+        W.box((0.05 * k, fy, hz + 0.015), (0.036, 0.01, 0.013), D.EYE_C, 0.004, P=F)
+        W.box((0.048 * k, fy - 0.003, hz + 0.055), (0.055, 0.01, 0.014), D.EYE_C, 0.004, rot=(0, R(-28 * k), 0), P=F)
+    W.box((0, fy, hz - 0.058), (0.05, 0.01, 0.011), (150, 60, 60), 0.003, P=F)
+    for k in (-1, 1):
+        W.box((0.03 * k, fy, hz - 0.066), (0.014, 0.01, 0.012), (150, 60, 60), 0.003, P=F)
+    for r in (45, -45):  # 이마의 빨간 '빠직' 표시
+        W.box((0.068, fy - 0.004, hz + 0.105), (0.04, 0.008, 0.009), (225, 40, 50), 0.002, rot=(0, R(r), 0), P=F)
+
+
+def nb_stand(loc, face_me):
+    pose_reset(NBP, loc, math.pi + R(62) * face_me)
+    NBP["head"].rotation_euler.z = R(12) * face_me
+
+
 def frame(f):
     t = f / FPS
     name, tt, dur = scene_of(t)
     reset_all()
-    after = name in ("ouch", "spare") or (name == "strike" and tt >= mark("strike", "hit", 2.4) + 0.6)
+    sm = MK.get("strike", {})
+    after = name in ("ouch", "spare") or (name == "strike" and tt >= sm.get("pre", 0) + sm.get("hit", 2.5) + 0.6)
     MON_SPLIT.hide_render = not after
     MON_READY.hide_render = after
     if name == "dryer":
         # 1. 볼 리턴기 앞, 핸드드라이어에 손. 송풍구 쪽으로 천천히 줌인. 바람이 약해 손이 거의 안 흔들림
-        MYBALL.location = (RAIL_X, FRONT_Y, RAIL_Z); MYBALL.rotation_euler = (R(20), R(-30), R(10))
+        MYBALL.location = RAILB; MYBALL.rotation_euler = (R(20), R(-30), R(10))
         REDBALL.location = (RAIL_X, FRONT_Y + 0.235, RAIL_Z)
         pins_standing(())
-        deck(0.75, 0.08, pins_on_deck=True)
+        deck(1.55, 0.08, pins_on_deck=True)
         u = smooth(tt / dur)
-        loc = lerpv((0.94, -5.95, 1.42), (0.985, -5.5, 1.06), u)
-        tgt = lerpv((1.04, -3.4, 0.2), (1.0, -4.85, 0.3), u)
-        look2(loc, tgt, lerp(26, 34, u), roll=lerp(-2, -4, u))
-        for nm, side, dx in (("R", 1, 0.075), ("L", -1, -0.075)):
-            fl = 0.004 * math.sin(t * 23 + dx * 40) + 0.002 * math.sin(t * 37)     # 아주 조금만 떨림
-            w = DRY + Vector((dx, -0.15, 0.23 + fl))
-            el = DRY + Vector((dx * 2.8, -0.62, 0.4))
-            fd = Vector((-dx * 0.4, 0.85, -0.45)).normalized()
-            bd = Vector((0, 0.2, 1.0))
-            arm(nm, w, fd, bd, el, grip=0.14 + 0.02 * math.sin(t * 19 + side), thumb=0.15, world=True)
+        set_view(mix(vt((0.94, -5.95, 1.42), (1.04, -3.4, 0.2), 26, -2), DRY_END, u))
+        put_hands(dryer_hands(t))
     elif name == "deck":
-        # 2. 핀 안 내려옴 → 내려가려 뒤돈 순간 철컥 → 돌아보면 데크가 내려와 세팅
-        t_turn = mark("deck", "turn", dur * 0.52)
-        t_clunk = mark("deck", "clunk", dur * 0.64)
-        t_back = t_clunk + 0.25
-        base = Vector((ME + 0.02, -4.25, 1.62))   # 실제 출발 자리: 파울라인 뒤 약 4.3m
-        if tt < t_turn:            # 레인 정면 → 데크로 밀어 들어감
+        dz_mark = MK["deck"]
+        pre, t_turn, t_place, t_clunk = dz_mark["pre"], dz_mark["turn"], dz_mark["place"], dz_mark["clunk"]
+        REDBALL.location = (RAIL_X, FRONT_Y + 0.235, RAIL_Z)
+        MYBALL.rotation_euler = (R(20), R(-30), R(10))
+        if tt < t_clunk:              # 기다리는 동안: 데크는 핀세터 안쪽(핀 안 보임), 스위퍼만 내려와 있음
             pins_standing(())
-            deck(0.75, 0.08, pins_on_deck=True)
-            u = smooth((tt - 0.2) / 1.6)
-            loc = base + Vector((0, 0, bob(tt, 0.4, 0.01)))
-            lens = lerp(32, 95, u)
-            look2(loc, (ME, L - 0.5, lerp(0.9, 0.62, u)), lens)
-            if u < 0.5:            # 볼 들고 있음 (화면 아래)
-                hold_ball(0)
-        elif tt < t_back:          # 뒤돌아 내려가려 함
-            pins_standing(())
-            deck(0.75, 0.08, pins_on_deck=True)
-            u = smooth((tt - t_turn) / max(0.3, t_clunk - t_turn))
-            loc = base + Vector((0, -0.25 * u, -0.02 * u))
-            yaw_look(loc, lerp(0, 160, u), lerp(-8, -14, u), 30)
-            hold_ball(0)
-        else:                      # 휙 돌아봄 → 데크 내려와 세팅 → 다시 올라감
-            tb = tt - t_back
-            w = ease_out(tb / 0.28)
-            loc = base + Vector((0, -0.25, -0.02))
-            if w < 1:
-                yaw_look(loc, lerp(160, 0, w), lerp(-14, -2, w), lerp(30, 95, w), roll=8 * (1 - w))
+            deck(1.55, 0.08, pins_on_deck=True)
+        if tt < pre:                  # 손 말리던 자리에서 볼을 집어 들고 출발 자리로
+            v_pick = vt((0.9, -5.4, 1.3), RAILB, 32)
+            if tt < 0.5:
+                set_view(mix(DRY_END, v_pick, smooth(tt / 0.5)))
+                k = smooth(tt / 0.5)
+                A, Bp = dryer_hands(t), grab(RAILB, cam.location)
+                put_hands({n: tuple(lerpv(A[n][i], Bp[n][i], k) for i in range(4)) for n in A})
+                MYBALL.location = RAILB
+            elif tt < 1.0:
+                set_view(v_pick)
+                carry(RAILB, (tt - 0.5) / 0.5, cam.location)
             else:
-                look2(loc, (ME, L - 0.5, 0.6), 95)
+                k = smooth((tt - 1.0) / (pre - 1.0))
+                set_view(walkbob(mix(v_pick, V_LANE, k), tt, math.sin(math.pi * k)))
+                hold_ball(0)
+        elif tt < t_turn:             # 레인 정면 → 데크로 시선을 당겨 봄
+            u = smooth((tt - pre - 0.2) / 1.6)
+            set_view(mix(V_LANE, vt(START, (ME, L - 0.5, 0.75), 95), u))
+            if u < 0.5:
+                hold_ball(0)
+        elif tt < t_place:            # 고장인 줄 알고 리턴기로 돌아가 볼을 내려놓음
+            k = (tt - t_turn) / (t_place - t_turn)
+            v_from = vt(START, (ME, L - 0.5, 0.75), 95)
+            set_view(walkbob(mix(v_from, V_SIDE, smooth(k / 0.75)), tt, math.sin(math.pi * min(1, k / 0.75))))
+            if k < 0.55:
+                hold_ball(0)
+            else:
+                Hw = held_world()
+                kk = smooth((k - 0.55) / 0.45)
+                B = lerpv(Hw, RAILB, kk) + Vector((0, 0, 0.1 * math.sin(math.pi * kk)))
+                MYBALL.location = B
+                put_hands(grab(B, cam.location))
+        else:                         # 내려놓는 순간 철컥 → 돌아보면 데크가 내려와 세팅
+            MYBALL.location = RAILB
+            tb = tt - t_clunk
+            w = smooth((tb - 0.15) / 0.6)
+            set_view(mix(V_SIDE, vt(SIDE, (ME, L - 0.5, 0.65), 85), w))
+            if tb < 0.25:
+                put_hands(grab(RAILB, cam.location, spread=0.14 + 0.3 * tb, lift=0.4 * tb))
             td = tt - t_clunk
-            dz = keys(td, [(0.0, 0.75), (0.9, 0.41), (1.3, 0.41), (2.1, 0.75)])
-            sz = keys(td, [(0.0, 0.08), (1.4, 0.08), (2.2, 0.6)])
-            if td < 1.1:
+            dz = keys(td, [(0.0, 1.55), (1.2, 0.41), (1.55, 0.41), (2.4, 0.75)])
+            sz = keys(td, [(0.0, 0.08), (1.6, 0.08), (2.5, 0.6)])
+            if td < 1.3:
                 deck(dz, sz, pins_on_deck=True)
             else:
                 deck(dz, sz); pins_standing()
     elif name == "court":
-        # 3. 어프로치에 오르자 옆 레인 볼러도 동시에. '먼저 치세요' 손짓 4번, 점점 빨라짐
-        st = mark("court", "starts", [0.9, 2.0, 3.0, 3.8])
-        en = mark("court", "ends", [1.8, 2.9, 3.6, 4.3])
-        u = smooth(tt / 0.9)
-        y = lerp(-5.35, -4.3, u)
-        loc = Vector((ME - 0.15, y, 1.62 + bob(tt, 1.6, 0.02 * (1 - u))))
-        pose_reset(NBP, (NB + 0.25, lerp(-5.3, -4.25, smooth((tt - 0.05) / 0.9)), 0), math.pi)
-        turn = smooth((tt - 0.75) / 0.35)
-        NBP["root"].rotation_euler.z = math.pi + R(62) * turn           # 나를 봄
-        NBP["head"].rotation_euler.z = R(12) * turn
-        kk = smooth((tt - 0.6) / 0.45)
-        look2(loc, lerpv((ME + 0.3, 6.0, 0.6), (NB + 0.25, -3.95, 1.2), kk), 32, roll=-3 * kk)
-        # 내 손짓 (0,2번째 줄) / 옆 사람 손짓 (1,3번째 줄)
-        mine = 0.0; his = 0.0
-        for j, (a, b) in enumerate(zip(st, en)):
-            sp = 0.3 * (0.75 ** j)
-            g = smooth((tt - a + 0.1) / sp) * (1 - smooth((tt - b) / max(0.12, sp)))
-            if j % 2 == 0:
-                mine = max(mine, g)
+        cm = MK["court"]
+        pre, st, en, faces, t_so = cm["pre"], cm["starts"], cm["ends"], cm["faces"], cm["standoff"]
+        REDBALL.location = (RAIL_X, FRONT_Y + 0.235, RAIL_Z)
+        MYBALL.rotation_euler = (R(20), R(-30), R(10))
+        CL = Vector((ME - 0.15, -4.3, 1.62))
+        V_C = vt(CL, (ME + 0.3, 6.0, 0.6), 32)
+        V_NB = vt(CL, (NB + 0.25, -3.95, 1.2), 32, -3)
+        nby = lerp(-5.3, -4.25, smooth((tt - 0.6) / 1.1))
+        nb_stand((NB + 0.25, nby, 0), smooth((tt - pre - 0.1) / 0.35))
+        if tt < pre:                  # 리턴기의 볼을 다시 집어 어프로치로 (옆 사람도 같이 올라옴)
+            v_end_deck = vt(SIDE, (ME, L - 0.5, 0.65), 85)
+            if tt < 0.35:
+                set_view(mix(v_end_deck, V_SIDE, smooth(tt / 0.35)))
+                MYBALL.location = RAILB
+            elif tt < 0.8:
+                set_view(V_SIDE)
+                carry(RAILB, (tt - 0.35) / 0.45, cam.location)
             else:
-                his = max(his, g)
-        nb_gesture(his, "R")
-        NBP["head"].rotation_euler.x = R(-6) * his
-        cam_shift = 0.0
-        k = mine
-        if k > 0.01:
-            wrist = Vector((lerp(0.2, 0.05, k), lerp(-0.4, -0.1, k), lerp(-0.45, -0.6, k)))
-            arm("R", wrist, Vector((0.55, 0.05, -0.83)).normalized(), Vector((0.05, -1, 0.05)).normalized(),
-                wrist + Vector((0.06, -0.22, 0.32)), grip=0.05, thumb=0.6)
-        hold_left_low()
-        cam.location += Vector((0, 0, cam_shift))
-    elif name == "strike":
-        # 4. 투구 직후 → 들어갔다 → 5·7·10 스플릿 → 남은 핀 클로즈업 → 점수 모니터
-        t_hit = mark("strike", "hit", 2.4)
-        t_close = mark("strike", "close", t_hit + 1.3)
-        t_mon = mark("strike", "monitor", t_close + 1.4)
-        TRAVEL = t_hit
-        u = min(1.0, tt / TRAVEL)
-        prev = ball_path(max(0.0, (tt - 1 / FPS) / TRAVEL))
-        MYBALL.rotation_mode = "QUATERNION"
-        MYBALL.rotation_quaternion = Quaternion((1, 0, 0), 0)
-        if tt < TRAVEL:
-            pos = ball_path(u)
-            MYBALL.location = pos
-            ax = Vector((0, 0, 1)).cross((pos - prev) if (pos - prev).length > 1e-6 else Vector((0, 1, 0))).normalized()
-            MYBALL.rotation_quaternion = Quaternion(ax, -(tt * 9.0)) @ Quaternion((0, 0, 1), R(30))
+                k = smooth((tt - 0.8) / (pre - 0.8))
+                set_view(walkbob(mix(V_SIDE, V_C, k), tt, math.sin(math.pi * k)))
+                hold_ball(0)
+            nb_face("smile")
         else:
-            ta = tt - TRAVEL
-            MYBALL.location = ball_path(1.0) + Vector((-0.08 * ta, 1.6 * ta, -min(0.6, 2.0 * max(0, ta - 0.5))))
-        if tt >= TRAVEL:
-            pins_crash(tt - TRAVEL)
-        c, tc = cut(tt, [TRAVEL * 0.5, t_close, t_mon])
-        if c == 0:                 # 팔로스루, 내 눈높이에서 볼을 지켜봄
-            k = smooth(tc / 0.6)
-            loc = Vector((ME + 0.12, -0.35 - 0.1 * k, lerp(1.2, 1.38, k)))
-            look2(loc, (ME + 0.15, lerp(6, 11, k), 0.15), 26, roll=lerp(-6, -2, k))
-            wrist = Vector((lerp(0.16, 0.1, k), lerp(-0.3, 0.06, k), -0.55))
+            kk = smooth((tt - pre) / 0.45)
+            set_view(mix(V_C, V_NB, kk))
+            hold_ball(0, drop=smooth((tt - pre) / 0.35))
+            cur = max([j for j, a in enumerate(st) if a <= tt] or [-1])
+            nb_face("mad" if tt >= t_so else ("smile" if cur < 0 else ["smile", "awk", "mad"][faces[cur]]))
+            mine = his = 0.0
+            for j, (a, b) in enumerate(zip(st, en)):
+                sp = 0.3 * (0.8 ** j)
+                if j >= len(st) - 2:              # 마지막 두 번은 손을 내민 채로 정적까지
+                    g = smooth((tt - a + 0.1) / sp) * (1 - smooth((tt - t_so - 0.9) / 0.25))
+                else:
+                    g = smooth((tt - a + 0.1) / sp) * (1 - smooth((tt - b) / max(0.12, sp)))
+                if j % 2 == 0:
+                    mine = max(mine, g)
+                else:
+                    his = max(his, g)
+            nb_gesture(his, "R")
+            NBP["head"].rotation_euler.x = R(-6) * his
+            if tt >= t_so:                        # 정적: 서로 노려봄 (고개 살짝 숙이고 몸이 굳음)
+                NBP["head"].rotation_euler.x = R(-10)
+                NBP["chest"].rotation_euler.x = R(-4)
+            stiff = min(1.0, max(0, cur) / 6)
+            if mine > 0.01:
+                k = mine
+                wrist = Vector((lerp(0.2, 0.05, k), lerp(-0.4, -0.1 + 0.03 * stiff, k), lerp(-0.45, -0.6 - 0.05 * stiff, k)))
+                fd = Vector((0.55 - 0.3 * stiff, 0.05, -0.83)).normalized()
+                arm("R", wrist, fd, Vector((0.05, -1, 0.05)).normalized(),
+                    wrist + Vector((0.06, -0.22, 0.32)), grip=0.05, thumb=0.6 - 0.4 * stiff)
+    elif name == "strike":
+        sm = MK["strike"]
+        pre = sm["pre"]
+        CL = Vector((ME - 0.15, -4.3, 1.62))
+        nb_stand((NB + 0.25, -4.25, 0), 1.0)
+        nb_face("mad")
+        if tt < pre:                  # 대치 끝: 내가 먼저 걸어 나가 투구 (어프로치)
+            V_NB = vt(CL, (NB + 0.25, -3.95, 1.2), 32, -3)
+            REL = vt(Vector((ME + 0.12, -0.35, 1.2)), (ME + 0.15, 6.0, 0.15), 26, -6)
+            k1 = smooth(tt / 0.4)
+            v1 = mix(V_NB, vt(CL, (ME + 0.1, L - 0.5, 0.5), 32), k1)
+            k2 = smooth((tt - 0.3) / (pre - 0.3))
+            v = mix(v1, REL, k2)
+            set_view(walkbob(v, tt, math.sin(math.pi * k2) * 1.2))
+            if tt < 0.9:
+                hold_ball(0, drop=1 - smooth(tt / 0.35) + smooth((tt - 0.6) / 0.3))
+            NBP["shR"].rotation_euler = (R(-50) * (1 - smooth(tt / 0.6)), 0, 0)
+        else:
+            strike_after(tt - pre)
+    elif name == "ouch":
+        om = MK["ouch"]
+        pre = om["pre"]
+        y_start = -3.9 + RL / 2 - 0.45
+        OB = Vector((RAIL_X - 0.62, FRONT_Y + 0.0, 1.25))
+        tgt = Vector((RAIL_X, FRONT_Y + 0.05, RAIL_Z))
+        V_O = vt(OB, tgt, 32, -2)
+        if tt < pre:                  # 모니터 보다가 뒤돌아 리턴기 옆으로, 내 볼이 돌아옴
+            V_M = vt((ME + 0.25, -2.9, 1.6), (ME, -0.68, 3.08), 44, -2)
+            if tt < 0.7:
+                v = mix(V_M, view((ME + 0.25, -2.9, 1.6), 180, -15, 32), smooth(tt / 0.7), yaw_b=180)
+            else:
+                k = smooth((tt - 0.6) / 1.2)
+                vw = view(lerpv((ME + 0.25, -2.9, 1.6), (OB.x, OB.y + 0.05, 1.4), k), 180, -15, 32)
+                k3 = smooth((tt - 1.6) / (pre - 1.6))
+                v = mix(vw, V_O, k3, yaw_b=V_O[1] + 360 if V_O[1] < 0 else V_O[1])
+                v = walkbob(v, tt, math.sin(math.pi * k) * (1 - k3))
+            set_view(v)
+            ky = smooth((tt - 0.7) / 1.2)
+            MYBALL.location = (RAIL_X, lerp(y_start, FRONT_Y, ky), RAIL_Z)
+            MYBALL.rotation_euler = (R(20) - (FRONT_Y - y_start) * ky / BR, R(-30), R(10))
+        else:
+            ouch_after(tt - pre, OB, tgt)
+    else:  # spare
+        pm = MK["spare"]
+        pre = pm["pre"]
+        OB = Vector((RAIL_X - 0.62, FRONT_Y + 0.0, 1.25))
+        tgt = Vector((RAIL_X, FRONT_Y + 0.05, RAIL_Z))
+        pins_standing((5, 7, 10))
+        SP = Vector((ME + 0.03, -4.3, 1.62))
+        V_SP = vt(SP, (ME, L - 0.5, 0.3), 32)
+        if tt < pre:                  # 손 털고, 볼 집어서 출발 자리로
+            v_o = vt(OB + Vector((0, 0.08, -0.05)), tgt + Vector((0, 0.12, 0)), 36, 2)
+            REDBALL.location = (RAIL_X, FRONT_Y + 0.235 + 0.03, RAIL_Z)
+            if tt < 0.9:
+                set_view(mix(v_o, vt(OB, RAILB, 32), smooth(tt / 0.9)))
+                if tt < 0.5:
+                    lw = RAILB + Vector((-0.2, 0.0, 0.42 + 0.03 * math.sin(tt * 40)))
+                    arm("L", lw, Vector((0.2, 0.4 * math.sin(tt * 35), -0.9)).normalized(), Vector((-0.2, 0.3, 0.9)).normalized(),
+                        lw + Vector((-0.3, 0.05, 0.12)), grip=0.7, thumb=0.3, world=True)
+                    MYBALL.location = RAILB
+                else:
+                    MYBALL.location = RAILB
+                    put_hands(grab(RAILB, cam.location))
+            elif tt < 1.2:
+                set_view(vt(OB, RAILB, 32))
+                carry(RAILB, (tt - 0.9) / 0.3, cam.location)
+            else:
+                k = smooth((tt - 1.2) / (pre - 1.2))
+                set_view(walkbob(mix(vt(OB, RAILB, 32), V_SP, k, yaw_b=0), tt, math.sin(math.pi * k)))
+                hold_ball(0)
+        else:
+            spare_after(tt - pre)
+
+
+def dryer_hands(t):
+    out = {}
+    for nm, side, dx in (("R", 1, 0.075), ("L", -1, -0.075)):
+        fl = 0.004 * math.sin(t * 23 + dx * 40) + 0.002 * math.sin(t * 37)     # 아주 조금만 떨림
+        w = DRY + Vector((dx, -0.15, 0.23 + fl))
+        el = DRY + Vector((dx * 2.8, -0.62, 0.4))
+        fd = Vector((-dx * 0.4, 0.85, -0.45)).normalized()
+        out[nm] = (w, fd, Vector((0, 0.2, 1.0)), el)
+    return out
+
+
+def strike_after(tt):
+    """투구 직후 → 들어갔다 → 5·7·10 스플릿 → 시선 그대로 남은 핀을 더 당겨 봄 → 뒷걸음질하며 점수 모니터"""
+    t_hit = mark("strike", "hit", 2.5)
+    t_close = mark("strike", "close", t_hit + 1.2)
+    t_mon = mark("strike", "monitor", t_close + 1.3)
+    TRAVEL = t_hit
+    u = min(1.0, tt / TRAVEL)
+    prev = ball_path(max(0.0, (tt - 1 / FPS) / TRAVEL))
+    MYBALL.rotation_mode = "QUATERNION"
+    if tt < TRAVEL:
+        pos = ball_path(u)
+        MYBALL.location = pos
+        ax = Vector((0, 0, 1)).cross((pos - prev) if (pos - prev).length > 1e-6 else Vector((0, 1, 0))).normalized()
+        MYBALL.rotation_quaternion = Quaternion(ax, -(tt * 9.0)) @ Quaternion((0, 0, 1), R(30))
+    else:
+        ta = tt - TRAVEL
+        MYBALL.location = ball_path(1.0) + Vector((-0.08 * ta, 1.6 * ta, -min(0.6, 2.0 * max(0, ta - 0.5))))
+    if tt >= TRAVEL:
+        pins_crash(tt - TRAVEL)
+    F0 = TRAVEL * 0.5
+    REL = vt(Vector((ME + 0.12, -0.35, 1.2)), (ME + 0.15, 6.0, 0.15), 26, -6)
+    FT = vt(Vector((ME + 0.12, -0.45, 1.38)), (ME + 0.15, 11.0, 0.15), 26, -2)
+    ZP = vt(Vector((ME + 0.1, -0.5, 1.4)), (ME + 0.02, L - 0.4, 0.25), 110)
+    CP = vt(Vector((ME + 0.1, -0.52, 1.4)), (ME, L - 0.45, 0.2), 170)
+    MV = vt(Vector((ME + 0.25, -2.9, 1.6)), (ME, -0.68, 3.08), 44, -2)
+    if tt < F0:                       # 팔로스루
+        k = smooth(tt / 0.6)
+        set_view(mix(REL, FT, k))
+        wrist = Vector((lerp(0.16, 0.1, k), lerp(-0.3, 0.06, k), -0.55))
+        arm("R", wrist, Vector((0.05, 0.75, -0.6)).normalized(), Vector((0.3, -0.2, 0.9)).normalized(),
+            wrist + Vector((0.14, -0.3, 0.2)), grip=0.25, thumb=0.2)
+    elif tt < t_close:                # 시선 그대로 핀으로 당겨 봄
+        k = smooth((tt - F0) / 0.9)
+        set_view(mix(FT, ZP, k))
+        if k < 0.4:
+            kk = smooth(1 - k / 0.4)
+            wrist = Vector((0.1, lerp(-0.5, 0.06, kk), -0.55))
             arm("R", wrist, Vector((0.05, 0.75, -0.6)).normalized(), Vector((0.3, -0.2, 0.9)).normalized(),
                 wrist + Vector((0.14, -0.3, 0.2)), grip=0.25, thumb=0.2)
-        elif c == 1:               # 눈이 핀으로 줌인 (망원), 스플릿
-            k = smooth(tc / 0.4)
-            look2((ME + 0.1, -0.5, 1.4), (ME + 0.02, L - 0.4, 0.25), lerp(55, 110, k), roll=(1 - k) * -3)
-            cam.location += shake(tt, TRAVEL, 0.006, 0.3)
-        elif c == 2:               # 남은 핀 5·7·10 클로즈업 (망원, 낮은 눈높이로 천천히 밀기)
-            k = smooth(tc / (t_mon - t_close))
-            look2((ME + 0.05, L - 4.6 + 0.4 * k, 0.55), (ME, L - 0.45, 0.2), lerp(42, 52, k), focus=lerp(4.0, 3.8, k), fstop=4)
-        else:                      # 점수 모니터 올려다보기
-            k = smooth(tc / 1.0)
-            look2((ME + 0.25, -2.9, 1.6), (ME, -0.68, lerp(2.7, 3.08, k)), lerp(34, 44, k), roll=lerp(-5, -2, k))
-    elif name == "ouch":
-        # 5. 돌아온 볼을 수건으로 닦는데 다른 볼이 굴러와 '딱', 손가락이 볼 사이에 끼임
-        t_hit = mark("ouch", "hit", 3.0)
-        t_roll = t_hit - 1.25
-        MYBALL.location = (RAIL_X, FRONT_Y, RAIL_Z); MYBALL.rotation_euler = (R(20), R(-30), R(10))
-        y_stop = FRONT_Y + 0.235 + 0.03
-        y_start = -3.9 + RL / 2 - 0.45
-        if tt < t_roll:
-            ry = y_start
-        elif tt < t_hit:
-            ry = lerp(y_start, y_stop, ease_in((tt - t_roll) / (t_hit - t_roll)) * 0.35 + 0.65 * ((tt - t_roll) / (t_hit - t_roll)))
-        else:
-            ry = y_stop + 0.02 * math.exp(-(tt - t_hit) * 8) * math.sin((tt - t_hit) * 30)
+        cam.location += shake(tt, TRAVEL, 0.004, 0.3)
+    elif tt < t_mon:                  # 남은 5·7·10 을 더 당겨 봄
+        set_view(mix(ZP, CP, smooth((tt - t_close) / 0.9)))
+    else:                             # 뒷걸음질하며 고개를 들어 모니터
+        k = smooth((tt - t_mon) / 1.0)
+        set_view(walkbob(mix(CP, MV, k), tt, math.sin(math.pi * k) * 0.7))
+
+
+def ouch_after(tt, OB, tgt):
+    """리턴기 옆에서 볼을 닦는데 다른 볼이 굴러와 '딱', 손가락이 볼 사이에 끼임 (시선은 +x, 볼은 화면 왼쪽(후드)에서 옴)"""
+    t_hit = mark("ouch", "hit", 2.6)
+    t_roll = t_hit - 1.25
+    MYBALL.location = RAILB; MYBALL.rotation_euler = (R(20) - (FRONT_Y - (-3.9 + RL / 2 - 0.45)) / BR, R(-30), R(10))
+    y_stop = FRONT_Y + 0.235 + 0.03
+    y_start = -3.9 + RL / 2 - 0.45
+    if tt < t_roll - 0.05:
+        ry = None
+    elif tt < t_hit:
+        q = max(0.0, (tt - t_roll) / (t_hit - t_roll))
+        ry = lerp(y_start, y_stop, ease_in(q) * 0.35 + 0.65 * q)
+    else:
+        ry = y_stop + 0.02 * math.exp(-(tt - t_hit) * 8) * math.sin((tt - t_hit) * 30)
+    if ry is not None:
         REDBALL.location = (RAIL_X, ry, RAIL_Z)
-        REDBALL.rotation_mode = "XYZ"; REDBALL.rotation_euler = ((ry - y_start) / BR * -1.0 * (BR / 0.115), 0, R(30))
-        base = Vector((RAIL_X + 0.03, FRONT_Y - 0.78, 1.18))
-        tgt = Vector((RAIL_X, FRONT_Y + 0.12, RAIL_Z))
-        zoom = smooth((tt - t_hit + 0.6) / 0.6) if tt < t_hit else 1.0
+        REDBALL.rotation_mode = "XYZ"; REDBALL.rotation_euler = ((ry - y_start) / 0.115 * -1.0, 0, R(30))
+    if tt < t_hit:
+        zoom = smooth((tt - t_hit + 0.6) / 0.6)
+        set_view(vt(OB, tgt + Vector((0, 0.12 * zoom, 0)), lerp(32, 36, zoom), -2))
+    else:
+        k = ease_out((tt - t_hit) / 0.15)
+        set_view(vt(OB + Vector((0.16 * k, 0.04 * k, -0.08 * k)), tgt + Vector((0, 0.12, 0)), lerp(36, 42, k), -2 + 7 * k))
+        cam.location += shake(tt, t_hit, 0.06, 0.45)
+        cam.rotation_quaternion = Quaternion((1, 0, 0), R(4) * math.exp(-(tt - t_hit) * 3) * math.sin((tt - t_hit) * 40)) @ cam.rotation_quaternion
+    B = RAILB
+    # 오른손(화면 오른쪽 = 볼러 쪽 -y): 수건으로 볼 윗면을 문지름
+    if tt < t_hit + 0.05:
+        ph = tt * 5.5
+        wpos = B + Vector((-0.05 + 0.035 * math.cos(ph), -0.06 + 0.05 * math.sin(ph), 0.2))
+    else:
+        k = ease_out((tt - t_hit) / 0.3)
+        wpos = B + Vector((-0.05 - 0.25 * k, -0.06 - 0.12 * k, 0.2 + 0.12 * k))
+    arm("R", wpos, Vector((0.55, 0.3, -0.75)).normalized(), Vector((-0.4, -0.1, 0.9)).normalized(),
+        wpos + Vector((-0.3, -0.18, 0.12)), grip=0.25, thumb=0.2, world=True)
+    TOWEL.matrix_world = ARM["R"]["H"].matrix_world @ Matrix.Translation((0, -0.03, -0.11))
+    # 왼손(화면 왼쪽 = 후드 쪽 +y): 볼 뒤쪽을 잡고 있다가 끼임 → 확 빼며 움켜쥠
+    if tt < t_hit + 0.08:
+        lw = B + Vector((-0.02, 0.07, 0.17))
+        fdl = Vector((0.35, 0.3, -0.85)).normalized()
+        g = 0.35
+    else:
+        k = ease_out((tt - t_hit - 0.08) / 0.25)
+        lw = B + Vector((-0.02 - 0.3 * k, 0.07 + 0.05 * k, 0.17 + 0.25 * k)) + shake(tt, t_hit, 0.02, 0.3)
+        fdl = Vector((0.35 - 0.3 * k, 0.3, -0.85 + 0.6 * k)).normalized()
+        g = 0.35 + 0.6 * k
+    arm("L", lw, fdl, Vector((-0.3, 0.2, 0.9)).normalized(), lw + Vector((-0.3, 0.14, 0.15)), grip=g, thumb=0.3,
+        world=True)
+
+
+def spare_after(tt):
+    """스페어 다짐 → 어프로치 → 발목 슬로모션(클로즈업) → 넘어짐 → 바닥에서 가터 → 천장"""
+    t_go = mark("spare", "go", 2.0)
+    t_rel = t_go + 1.6
+    t_hit = t_rel + 0.9
+    t_fall = t_hit + 0.55
+    t_floor = t_fall + 0.9
+    t_ceil = mark("spare", "ceil", t_floor + 1.7)
+    if tt < t_go:                     # 남은 핀 바라봄 (당겨 봤다가 풀기)
+        lens = keys(tt, [(0.0, 32), (0.9, 75), (t_go, 40)])
+        look2((ME + 0.03, -4.3, 1.62 + bob(tt, 0.35, 0.008)), (ME, L - 0.5, lerp(0.3, 0.6, smooth(tt / t_go))), lens)
+        hold_ball(lerp(0.0, 0.4, smooth(tt / t_go)))
+    elif tt < t_rel:                  # 어프로치 (흔들리며 전진)
+        k = (tt - t_go) / (t_rel - t_go)
+        y = lerp(-4.3, -0.55, smooth(k))
+        loc = Vector((ME + 0.03, y, 1.6 + bob(tt, 2.2, 0.03)))
+        look2(loc, (ME, L - 0.5, lerp(0.6, -2.0, smooth((k - 0.6) / 0.4))), 30, roll=bob(tt, 1.1, 3))
+        if k < 0.45:
+            hold_ball(0.4)
+    elif tt < t_fall:                 # 바닥 높이 클로즈업 슬로모션: 볼이 왼발 복숭아뼈로 (그대로 유지)
+        LEGS.location = (ME + 0.02, -0.78, -0.16)
+        LEGS.rotation_euler = (0, 0, 0)
+        hipL, knL, shL = LEGJ["L"]; hipR, knR, shR = LEGJ["R"]
+        hipL.rotation_euler = (R(45), 0, 0); knL.rotation_euler = (R(-50), 0, 0); shL.rotation_euler = (R(5), 0, 0)
+        hipR.rotation_euler = (R(-40), 0, R(8)); knR.rotation_euler = (R(-20), 0, 0); shR.rotation_euler = (R(40), 0, 0)
+        bpy.context.view_layer.update()
+        ank = shL.matrix_world.translation + Vector((0.0, 0.0, 0.04))
+        hit_c = ank + Vector((0.06 + BR, 0.0, 0.05))
+        kk = (tt - t_rel) / (t_fall - t_rel)
+        look2(ank + Vector((0.3, 0.85, 0.1)), ank + Vector((0.08, 0.0, 0.1)), lerp(38, 44, kk), focus=0.9, fstop=3.5)
+        if tt > t_hit:
+            cam.location += shake(tt, t_hit, 0.012, 0.3)
         if tt < t_hit:
-            look2(base, tgt + Vector((0, 0.15 * zoom, 0)), lerp(30, 34, zoom), roll=-3)
+            kb = ease_in((tt - t_rel) / (t_hit - t_rel))
+            MYBALL.location = lerpv(hit_c + Vector((0.22, -0.08, 0.55)), hit_c, kb)
         else:
-            k = ease_out((tt - t_hit) / 0.15)
-            look2(base + Vector((0, 0.18 * k, -0.08 * k)), tgt + Vector((0, 0.12, 0)), lerp(34, 40, k), roll=-3 + 7 * k)
-            cam.location += shake(tt, t_hit, 0.06, 0.45)
-            cam.rotation_quaternion = Quaternion((0, 1, 0), R(4) * math.exp(-(tt - t_hit) * 3) * math.sin((tt - t_hit) * 40)) @ cam.rotation_quaternion
-        B = Vector(MYBALL.location)
-        # 오른손: 수건으로 볼 윗면을 문지름
-        if tt < t_hit + 0.05:
-            ph = tt * 5.5
-            wpos = B + Vector((0.05 + 0.05 * math.sin(ph), -0.06 + 0.035 * math.cos(ph), 0.2))
-        else:
-            k = ease_out((tt - t_hit) / 0.3)
-            wpos = B + Vector((0.05 + 0.12 * k, -0.06 - 0.25 * k, 0.2 + 0.12 * k))
-        fd = Vector((-0.35, 0.55, -0.75)).normalized()
-        arm("R", wpos, fd, Vector((0.1, 0.4, 0.9)).normalized(), wpos + Vector((0.18, -0.3, 0.12)), grip=0.25, thumb=0.2,
-            world=True)
-        TOWEL.matrix_world = ARM["R"]["H"].matrix_world @ Matrix.Translation((0, -0.03, -0.11))
-        # 왼손: 볼 뒤쪽(후드 쪽)을 잡고 있다가 끼임 → 확 빼며 움켜쥠
-        if tt < t_hit + 0.08:
-            lw = B + Vector((-0.06, 0.06, 0.17))
-            fdl = Vector((0.05, 0.55, -0.85)).normalized()
-            g = 0.35
-        else:
-            k = ease_out((tt - t_hit - 0.08) / 0.25)
-            lw = B + Vector((-0.06 - 0.12 * k, 0.06 - 0.35 * k, 0.17 + 0.22 * k)) + shake(tt, t_hit, 0.02, 0.3)
-            fdl = Vector((0.05, 0.55 - 0.3 * k, -0.85 + 0.6 * k)).normalized()
-            g = 0.35 + 0.6 * k
-        arm("L", lw, fdl, Vector((-0.1, 0.3, 0.95)).normalized(), lw + Vector((-0.22, -0.3, 0.15)), grip=g, thumb=0.3,
-            world=True)
-    else:  # spare
-        # 6. 스페어 다짐 → 어프로치 → 릴리스 때 볼이 복숭아뼈에 (슬로모션) → 넘어짐 → 바닥에서 가터 → 천장
-        t_go = mark("spare", "go", 2.2)
-        t_rel = t_go + 1.6
-        t_hit = t_rel + 0.9
-        t_fall = t_hit + 0.55
-        t_floor = t_fall + 0.9
-        t_ceil = mark("spare", "ceil", t_floor + 1.8)
-        pins_standing((5, 7, 10))
-        if tt < t_go:              # 남은 핀 바라봄 (망원 → 줌아웃)
-            k = smooth(tt / t_go)
-            look2((ME + 0.03, -4.3, 1.62 + bob(tt, 0.35, 0.008)), (ME, L - 0.5, lerp(0.3, 0.6, k)), lerp(80, 40, k))
-            hold_ball(lerp(0.0, 0.4, k))
-        elif tt < t_rel:           # 어프로치 (흔들리며 전진)
-            k = (tt - t_go) / (t_rel - t_go)
-            y = lerp(-4.3, -0.55, smooth(k))
-            loc = Vector((ME + 0.03, y, 1.6 + bob(tt, 2.2, 0.03)))
-            look2(loc, (ME, L - 0.5, lerp(0.6, -2.0, smooth((k - 0.6) / 0.4))), 30, roll=bob(tt, 1.1, 3))
-            if k < 0.45:
-                hold_ball(0.4)
-        elif tt < t_fall:          # 내려다봄 → 바닥 높이 클로즈업 슬로모션: 볼이 왼발 복숭아뼈로
-            k = (tt - t_rel) / (t_fall - t_rel)
-            LEGS.location = (ME + 0.02, -0.78, -0.16)
-            LEGS.rotation_euler = (0, 0, 0)
-            hipL, knL, shL = LEGJ["L"]; hipR, knR, shR = LEGJ["R"]
-            hipL.rotation_euler = (R(45), 0, 0); knL.rotation_euler = (R(-50), 0, 0); shL.rotation_euler = (R(5), 0, 0)
-            hipR.rotation_euler = (R(-40), 0, R(8)); knR.rotation_euler = (R(-20), 0, 0); shR.rotation_euler = (R(40), 0, 0)
-            bpy.context.view_layer.update()
-            ank = shL.matrix_world.translation + Vector((0.0, 0.0, 0.04))
-            hit_c = ank + Vector((0.06 + BR, 0.0, 0.05))          # 맞는 순간 볼 중심 (발 안쪽 복숭아뼈)
-            t_cu = t_rel + 0.0     # 바로 바닥 클로즈업 (1인칭 내려다보기는 다리가 덩어리로 보여 뺌)
-            if tt < t_cu:          # 1인칭으로 발을 내려다봄, 손에서 볼이 빠져 떨어지기 시작
-                kk = smooth((tt - t_rel) / 0.45)
-                loc = Vector((ME + 0.06, -0.62, 1.3))
-                look2(loc, ank + Vector((0.08, 0.15, 0)), lerp(30, 34, kk), roll=-6)
-                wr = Vector((0.24, lerp(-0.2, -0.3, kk), -0.5))
-                arm("R", wr, Vector((0.05, -0.5, -0.85)).normalized(), Vector((0.1, 0.85, -0.3)).normalized(),
-                    wr + Vector((0.05, 0.2, 0.25)), grip=lerp(0.4, 0.05, kk), thumb=0.2)
-                M = cam_upd()
-                MYBALL.location = M @ Vector((0.2, lerp(-0.42, -0.62, kk * kk), -0.62))
-            else:                  # 바닥 높이 옆에서 본 슬로모션
-                kk = (tt - t_cu) / (t_fall - t_cu)
-                look2(ank + Vector((0.3, 0.85, 0.1)), ank + Vector((0.08, 0.0, 0.1)), lerp(38, 44, kk), focus=0.9, fstop=3.5)
-                if tt > t_hit:
-                    cam.location += shake(tt, t_hit, 0.012, 0.3)
-                if tt < t_hit:
-                    kb = ease_in((tt - t_cu) / (t_hit - t_cu))
-                    MYBALL.location = lerpv(hit_c + Vector((0.22, -0.08, 0.55)), hit_c, kb)
-                else:
-                    kb = tt - t_hit
-                    MYBALL.location = hit_c + Vector((0.12 * kb, 0.35 * kb, 0.05 * math.sin(min(math.pi, kb * 9)) - 0.0))
-                    MYBALL.location.z = max(BR, MYBALL.location.z)
-            MYBALL.rotation_euler = (tt * 2.0, tt * 0.7, 0)
-        elif tt < t_floor:         # 넘어짐: 화면이 기울며 뒤로 쓰러져 천장이 보임
-            k = (tt - t_fall) / (t_floor - t_fall)
-            e = ease_in(min(1, k * 1.2))
-            loc = Vector((ME + 0.05 + 0.15 * e, lerp(-0.62, -1.4, e), lerp(1.28, 0.22, e)))
-            yaw_look(loc, lerp(0, -18, e), lerp(-55, 70, ease_out(k)), 26, roll=lerp(-6, 28, e))
-            if k > 0.85:
-                cam.location += shake(tt, t_fall + (t_floor - t_fall) * 0.85, 0.04, 0.25)
-            MYBALL.location = ball_spare(tt - t_hit)
-        elif tt < t_ceil:          # 바닥에 누운 채 고개만 들어 레인 쪽: 볼이 가터로 빠짐
-            k = smooth((tt - t_floor) / (t_ceil - t_floor))
-            loc = Vector((ME + 0.2, -1.5, 0.3))
-            look2(loc, (ME + 0.4, 7.5, 0.05), lerp(34, 50, k), roll=24 - 8 * k)
-            MYBALL.location = ball_spare(tt - t_hit)
-        else:                      # 천장
-            k = smooth((tt - t_ceil) / 1.2)
-            MYBALL.location = ball_spare(tt - t_hit)
-            loc = Vector((ME + 0.2, -1.5, 0.3))
-            d = Vector((0.15 * (1 - k), lerp(1.0, 0.12, k), lerp(0.05, 1.0, k))).normalized()
-            look2(loc, loc + d, lerp(50, 24, ease_out((tt - t_ceil) / 1.0)), roll=lerp(16, 8, k) + 2 * math.sin(tt * 0.8))
+            kb = tt - t_hit
+            MYBALL.location = hit_c + Vector((0.12 * kb, 0.35 * kb, 0.05 * math.sin(min(math.pi, kb * 9))))
+            MYBALL.location.z = max(BR, MYBALL.location.z)
+        MYBALL.rotation_euler = (tt * 2.0, tt * 0.7, 0)
+    elif tt < t_floor:                # 넘어짐: 화면이 기울며 뒤로 쓰러져 천장이 보임
+        k = (tt - t_fall) / (t_floor - t_fall)
+        e = ease_in(min(1, k * 1.2))
+        loc = Vector((ME + 0.05 + 0.15 * e, lerp(-0.62, -1.4, e), lerp(1.28, 0.22, e)))
+        yaw_look(loc, lerp(0, -18, e), lerp(-55, 70, ease_out(k)), 26, roll=lerp(-6, 28, e))
+        if k > 0.85:
+            cam.location += shake(tt, t_fall + (t_floor - t_fall) * 0.85, 0.04, 0.25)
+        MYBALL.location = ball_spare(tt - t_hit)
+    elif tt < t_ceil:                 # 바닥에 누운 채 고개만 들어 레인 쪽: 볼이 가터로 빠짐
+        k = smooth((tt - t_floor) / (t_ceil - t_floor))
+        loc = Vector((ME + 0.2, -1.5, 0.3))
+        look2(loc, (ME + 0.4, 7.5, 0.05), lerp(34, 50, k), roll=24 - 8 * k)
+        MYBALL.location = ball_spare(tt - t_hit)
+    else:                             # 천장
+        k = smooth((tt - t_ceil) / 1.2)
+        MYBALL.location = ball_spare(tt - t_hit)
+        loc = Vector((ME + 0.2, -1.5, 0.3))
+        d = Vector((0.15 * (1 - k), lerp(1.0, 0.12, k), lerp(0.05, 1.0, k))).normalized()
+        look2(loc, loc + d, lerp(50, 24, ease_out((tt - t_ceil) / 1.0)), roll=lerp(16, 8, k) + 2 * math.sin(tt * 0.8))
 
 
 def ball_spare(ta):
@@ -657,10 +872,11 @@ def ball_spare(ta):
 D_GUTTER = W.LANE_W / 2 + 0.12
 
 
-def hold_ball(lift):
-    """볼을 가슴 앞에 들고 있음 (화면 아래에 걸침). lift 0..1 로 조금 올라옴."""
+def hold_ball(lift, drop=0.0):
+    """볼을 가슴 앞에 들고 있음 (화면 아래에 걸침). lift 0..1 로 조금 올라옴, drop 0..1 로 화면 아래로 내려감."""
+    drop = max(0.0, min(1.0, drop))
     M = cam_upd()
-    c = Vector((0.04, lerp(-0.3, -0.24, lift), -0.5))
+    c = Vector((0.04, lerp(-0.3, -0.24, lift) - 0.45 * drop, -0.5 + 0.1 * drop))
     MYBALL.location = M @ c
     MYBALL.rotation_mode = "QUATERNION"
     MYBALL.rotation_quaternion = M.to_quaternion() @ Quaternion((1, 0, 0), R(-70))

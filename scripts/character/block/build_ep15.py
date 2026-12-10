@@ -49,78 +49,87 @@ def voice(scene_t0, a, key):
 
 
 shots, t = [], 0.0
+# 2026-12-10 준서님: 장면이 볼러 시선으로 이어지게. 각 장면 앞에 'pre'(걸어가기·볼 집기) 구간을 두고,
+# 앞 장면이 끝난 자리·시선에서 그대로 이어 간다. 장면 사이 '휙' 효과음 대신 발소리.
 # 1 dryer
-v0 = 1.0
-ln = max(5.6, v0 + V["dryer"] + 1.6)
-bub(t, v0, max(v0 + V["dryer"] + PAD, ln - 0.5), "바람이 왜 이렇게 *약해*...")
+v0 = 0.8
+ln = max(4.6, v0 + V["dryer"] + 1.4)
+bub(t, v0, max(v0 + V["dryer"] + PAD, ln - 0.3), "바람이 왜 이렇게 *약해*...")
 voice(t, v0, "dryer")
 shots.append(("dryer", t, t + ln)); t += ln
-# 2 deck
-v1 = 1.5
-turn = max(3.4, v1 + V["deck"] + PAD + 0.2)
-clunk = turn + 0.85
+# 2 deck: 볼 집고 출발 자리로(pre) → 데크 멈춤(핀 안 보임, 스위퍼만) → 리턴기로 돌아가 볼 내려놓는 순간 철컥 → 돌아봄
+pre = 2.0
+v1 = pre + 0.9
+turn = max(pre + 2.4, v1 + V["deck"] + PAD + 0.2)
+place = turn + 1.3
+clunk = place + 0.1
 ln = clunk + 2.9
 bub(t, v1, turn + 0.1, "아 왜 안 내려와")
 voice(t, v1, "deck")
-bub(t, clunk + 0.75, ln - 0.25, "......")
-marks["deck"] = {"turn": round(turn, 3), "clunk": round(clunk, 3)}
+bub(t, clunk + 1.0, ln - 0.1, "......")
+marks["deck"] = {"pre": pre, "turn": round(turn, 3), "place": round(place, 3), "clunk": round(clunk, 3)}
 shots.append(("deck", t, t + ln)); t += ln
-# 3 court: 나 → 옆 사람 → 나 → 옆 사람, 점점 빨라짐
-starts, ends = [], []
-s = 1.0
-gaps = [0.3, 0.2, 0.12]
-for j, key in enumerate(("court1", "court2", "court3", "court4")):
-    starts.append(round(s, 3)); ends.append(round(s + V[key], 3))
-    if j < 3:
-        s = s + V[key] + gaps[j]
-ln = ends[-1] + 1.3
+# 3 court: 볼 집고 어프로치로(pre, 옆 사람도 동시에) → '먼저' 8번, 점점 빨라지고 표정이 굳음 → 정적 (목소리 없음)
+pre = 1.7
+COURT = [("me", "먼저 치세요", 1.0), ("nb", "아니에요 먼저 치세요", 1.15), ("me", "아 먼저 치세요", 0.9),
+         ("nb", "아니 먼저...", 0.85), ("me", "먼저", 0.6), ("nb", "먼저", 0.55), ("me", "*먼저!*", 0.5), ("nb", "*먼저!*", 0.5)]
+FACE_AT = [0, 0, 0, 1, 1, 2, 2, 2]   # 옆 사람 표정: 0 웃음, 1 당황, 2 짜증
 NBX, NBY = 640, 520          # 옆 사람 머리 위 (제목·단계 표시 아래)
-for j, key in enumerate(("court1", "court2", "court3", "court4")):
-    me = j % 2 == 0
-    txt = next(x["bubble"] for x in lines if x["scene"] == key)
-    end = min(ln - 0.1, max(starts[j] + V[key] + PAD, starts[j + 1] + 0.5 if j < 3 else ln - 0.1))
-    if me:
-        bub(t, starts[j], end, txt, x=400, y=1180 - 40 * (j // 2), kind="say", tail="left")
+s_ = pre + 0.45
+starts, ends = [], []
+for j, (who, txt, d) in enumerate(COURT):
+    starts.append(round(s_, 3)); ends.append(round(s_ + d, 3))
+    s_ += d + (0.2 if j < 4 else 0.1)
+standoff = round(ends[-1] + 0.35, 3)
+ln = standoff + 1.3
+mi = ni = 0
+for j, (who, txt, d) in enumerate(COURT):
+    end = (starts[j + 1] + 0.35) if j < len(COURT) - 1 else standoff
+    if who == "me":
+        bub(t, starts[j], end, txt, x=400, y=1180 - 30 * (mi % 2), kind="say", tail="left"); mi += 1
     else:
-        bub(t, starts[j], end, txt, x=NBX - 40 * (j // 2), y=NBY - 20 * (j // 2), kind="say", tail="right")
-    voice(t, starts[j], key)
-marks["court"] = {"starts": starts, "ends": [round(e + 0.15, 3) for e in ends]}
+        bub(t, starts[j], end, txt, x=NBX - 30 * (ni % 2), y=NBY - 15 * (ni % 2), kind="say", tail="right"); ni += 1
+bub(t, standoff + 0.05, ln - 0.1, "......", x=NBX + 60, y=NBY, kind="say", tail="right")
+marks["court"] = {"pre": pre, "starts": starts, "ends": ends, "faces": FACE_AT, "standoff": standoff}
 shots.append(("court", t, t + ln)); t += ln
-# 4 strike
-hit = 2.5
-v2 = 0.75
-close = hit + 1.35
-mon = close + 1.5
-sv = 0.75                       # '......하' 말풍선 뒤 '하' 까지
-ln = mon + max(2.4, 0.25 + sv + V["split"] + PAD + 0.4)
-bub(t, v2, max(v2 + V["strike"] + PAD, hit + 0.2), "오 이거 *들어갔다*", y=1340)   # 망원 컷에서 볼 경로를 가리지 않게 아래로
+# 4 strike: 대치 끝나자 내가 먼저 걸어 나가(pre, 어프로치) 투구 → 시선 그대로 핀으로 당겨 보기 → 뒷걸음으로 모니터
+pre = 1.6
+hit = pre + 2.5
+v2 = pre + 0.75
+close = hit + 1.2
+mon = close + 1.3
+sv = 0.75
+ln = mon + max(2.2, 0.9 + sv + V["split"] + PAD + 0.3)
+bub(t, v2, max(v2 + V["strike"] + PAD, hit + 0.2), "오 이거 *들어갔다*", y=1340)   # 볼 경로를 가리지 않게 아래로
 voice(t, v2, "strike")
-bub(t, mon + 0.25, ln - 0.15, "......하")
-voice(t, mon + 0.25 + sv, "split")
-marks["strike"] = {"hit": hit, "close": round(close, 3), "monitor": round(mon, 3)}
+bub(t, mon + 0.9, ln - 0.1, "......하")
+voice(t, mon + 0.9 + sv, "split")
+marks["strike"] = {"pre": pre, "hit": round(hit - pre, 3), "close": round(close - pre, 3), "monitor": round(mon - pre, 3)}
 shots.append(("strike", t, t + ln)); t += ln
-# 5 ouch
-ohit = 3.0
-ln = ohit + max(2.4, V["ouch"] + 1.6)
-bub(t, ohit + 0.05, max(ohit + 0.05 + V["ouch"] + PAD, ohit + 1.7), "*악!!*", x=540, y=1080, kind="say", tail="left")
+# 5 ouch: 뒤돌아 리턴기 옆으로(pre, 내 볼이 돌아옴) → 닦는데 굴러온 볼에 '딱'
+pre = 2.3
+ohit = pre + 2.6
+ln = ohit + max(2.0, V["ouch"] + 1.4)
+bub(t, ohit + 0.05, max(ohit + 0.05 + V["ouch"] + PAD, ohit + 1.6), "*악!!*", x=540, y=1080, kind="say", tail="left")
 voice(t, ohit + 0.05, "ouch")
-marks["ouch"] = {"hit": ohit}
+marks["ouch"] = {"pre": pre, "hit": round(ohit - pre, 3)}
 shots.append(("ouch", t, t + ln)); t += ln
-# 6 spare
-v3 = 0.5
-go = max(2.4, v3 + V["spare"] + PAD + 0.2)
+# 6 spare: 손 털고 볼 집어 출발 자리로(pre) → 스페어 → 발목(클로즈업 그대로) → 넘어짐 → 가터 → 천장
+pre = 1.8
+v3 = pre + 0.3
+go = max(pre + 2.0, v3 + V["spare"] + PAD + 0.1)
 s_rel = go + 1.6
 s_hit = s_rel + 0.9
 s_fall = s_hit + 0.55
 s_floor = s_fall + 0.9
-ceil = s_floor + 1.9
+ceil = s_floor + 1.7
 qv = 0.8
-ln = ceil + 0.35 + qv + V["quit"] + 2.0
+ln = ceil + 0.35 + qv + V["quit"] + 1.6
 bub(t, v3, go - 0.05, "그래 *스페어*라도 하자")
 voice(t, v3, "spare")
 bub(t, ceil + 0.35, ln, "......볼링 그만둘까", y=1120)
 voice(t, ceil + 0.35 + qv, "quit")
-marks["spare"] = {"go": round(go, 3), "ceil": round(ceil, 3)}
+marks["spare"] = {"pre": pre, "go": round(go - pre, 3), "ceil": round(ceil - pre, 3)}
 shots.append(("spare", t, t + ln)); t += ln
 TOTAL = round(t, 2)
 SH = {n: (a, b) for n, a, b in shots}
@@ -139,7 +148,7 @@ ov = {
 c = json.load(open(POST / "content.json", encoding="utf-8")) if (POST / "content.json").exists() else {}
 c.update({
     "format": "reel", "style": "block-character-pov", "ep": 15, "publish_date": "2026-12-11", "kind": "POV",
-    "thumb_offset_ms": int(round((SH["strike"][0] + marks["strike"]["close"] + 0.6) * 1000)), "overlay": ov,
+    "thumb_offset_ms": int(round((SH["strike"][0] + marks["strike"]["pre"] + marks["strike"]["close"] + 0.6) * 1000)), "overlay": ov,
     "source": {"short": "자체 기획 (POV 절망편)", "citation": "자체 기획 (POV 절망편, 준서님 제공 상황)", "url": ""},
     "narration": {"voice": "clone", "dir": NDIR.name, "other": ODIR.name},
 })
@@ -148,25 +157,44 @@ json.dump(c, open(POST / "content.json", "w", encoding="utf-8"), ensure_ascii=Fa
 # ---------------- 효과음 ----------------
 S = lambda n: SH[n][0]  # noqa: E731
 ev = [["crowd", 0.0, TOTAL, 1.0]]
-for n, a, b in shots[1:]:
-    ev.append(["whoosh", round(a - 0.2, 3), 0.7])
 for a, b, *_ in bubbles:
     ev.append(["pop", round(a, 3), 0.45])
-ev.append(["dryer", 0.2, round(SH["dryer"][1] - SH["dryer"][0] - 0.2, 3), 1.0])
-d0 = S("deck")
-ev += [["whoosh", round(d0 + marks["deck"]["turn"], 3), 0.5], ["clunk", round(d0 + marks["deck"]["clunk"], 3), 1.0],
-       ["whoosh", round(d0 + marks["deck"]["clunk"] + 0.2, 3), 0.9], ["thud", round(d0 + marks["deck"]["clunk"] + 0.9, 3), 0.5],
-       ["clunk", round(d0 + marks["deck"]["clunk"] + 1.35, 3), 0.45]]
+
+
+def steps(t0, n, gap=0.42, g=0.28):
+    for j in range(n):
+        ev.append(["thud", round(t0 + j * gap, 3), g])
+
+
+ev.append(["dryer", 0.2, round(SH["dryer"][1] - SH["dryer"][0] - 0.1, 3), 1.0])
+d0, M_ = S("deck"), marks["deck"]
+ev += [["thud", round(d0 + 0.75, 3), 0.25]]                       # 볼 집기
+steps(d0 + 1.0, 3)
+steps(d0 + M_["turn"] + 0.1, 2)
+ev += [["thud", round(d0 + M_["place"], 3), 0.45], ["clunk", round(d0 + M_["clunk"], 3), 1.0],
+       ["thud", round(d0 + M_["clunk"] + 1.2, 3), 0.5], ["clunk", round(d0 + M_["clunk"] + 1.45, 3), 0.45]]
 c0 = S("court")
-ev += [["thud", round(c0 + 0.25, 3), 0.35], ["thud", round(c0 + 0.65, 3), 0.35]]
-s0 = S("strike")
-ev += [["roll", round(s0, 3), marks["strike"]["hit"], 0.9], ["pin_crash", round(s0 + marks["strike"]["hit"], 3), 1.0],
-       ["whoosh", round(s0 + marks["strike"]["close"] - 0.15, 3), 0.6], ["whoosh", round(s0 + marks["strike"]["monitor"] - 0.15, 3), 0.6],
-       ["drip", round(s0 + marks["strike"]["monitor"] + 0.1, 3), 0.9]]
-o0 = S("ouch")
-ev += [["slide", round(o0 + 0.2, 3), 1.2, 0.8], ["slide", round(o0 + 1.5, 3), 1.2, 0.6],
-       ["roll", round(o0 + ohit - 1.25, 3), 1.25, 0.6], ["knock", round(o0 + ohit, 3), 1.0], ["thud", round(o0 + ohit + 0.02, 3), 0.5]]
+ev += [["thud", round(c0 + 0.45, 3), 0.25]]
+steps(c0 + 0.8, 2)
+for j, a in enumerate(marks["court"]["starts"]):
+    if j >= 4:
+        ev.append(["tick", round(c0 + a, 3), 0.6])
+ev.append(["heartbeat", round(c0 + marks["court"]["standoff"] + 0.2, 3), 0.7])
+s0, M_ = S("strike"), marks["strike"]
+steps(s0 + 0.15, 4, 0.36, 0.3)
+ev += [["roll", round(s0 + M_["pre"], 3), M_["hit"], 0.9], ["pin_crash", round(s0 + M_["pre"] + M_["hit"], 3), 1.0],
+       ["drip", round(s0 + M_["pre"] + M_["monitor"] + 0.9, 3), 0.9]]
+steps(s0 + M_["pre"] + M_["monitor"] + 0.05, 3, 0.3, 0.2)
+o0, M_ = S("ouch"), marks["ouch"]
+steps(o0 + 0.5, 4)
+ev += [["roll", round(o0 + 0.7, 3), 1.2, 0.5], ["thud", round(o0 + 1.9, 3), 0.35],
+       ["slide", round(o0 + M_["pre"] + 0.2, 3), 1.2, 0.8], ["slide", round(o0 + M_["pre"] + 1.4, 3), 1.1, 0.6],
+       ["roll", round(o0 + M_["pre"] + M_["hit"] - 1.25, 3), 1.25, 0.6], ["knock", round(o0 + M_["pre"] + M_["hit"], 3), 1.0],
+       ["thud", round(o0 + M_["pre"] + M_["hit"] + 0.02, 3), 0.5]]
 p0 = S("spare")
+pp = marks["spare"]["pre"]
+ev += [["thud", round(p0 + 0.75, 3), 0.25]]
+steps(p0 + 1.0, 2)
 for j in range(4):
     ev.append(["thud", round(p0 + go + 0.15 + j * 0.38, 3), 0.3])
 ev += [["whoosh", round(p0 + s_rel - 0.1, 3), 0.8], ["heartbeat", round(p0 + s_rel + 0.1, 3), 0.8],
