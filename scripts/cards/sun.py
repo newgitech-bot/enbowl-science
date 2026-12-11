@@ -739,8 +739,104 @@ def make_poster(spec, root):
     return img
 
 
+def make_snack(spec, root):
+    """흰 바탕 칼로리 카드 (kind "snack", SUN04): 귀여운 캐릭터 그림 + 큰 숫자 + 누적 막대 + 음식 그림 카드.
+    그림 한 장(art)에서 부분을 잘라 쓴다: "hero": [x0,y0,x1,y1], foods[].crop: [x0,y0,x1,y1].
+    {"kind": "snack", "tag": "...", "lead": "...", "big_pre": "약", "big": "111", "unit": "kcal", "big_note": "...",
+     "art": "assets/gpt/sunNN/cute.png", "hero": [...], "hero_box": [x, y, w],
+     "stack_title": "...", "stack": [["1게임", 111, "111kcal"], ["대회 하루", [668, 891], "668~891kcal"]],
+     "food_title": "...", "foods": [{"crop": [...], "name": "콜라", "amt": "250mL", "kcal": "약 100kcal", "games": "약 1게임"}],
+     "todo": "...", "source": "줄1\\n줄2"}"""
+    from brand import ORANGE, INK as BINK, GRAY as BGRAY, LINE
+    WH = (255, 255, 255)
+    PALE = (255, 222, 196)
+    img = Image.new("RGB", (W, H), WH)
+    import numpy as np
+    a = np.array(Image.open(root / spec["art"]).convert("RGB"))
+    a[(a >= 246).all(axis=2)] = 255          # 그림 바탕의 거의 흰색을 카드 흰색과 맞춤
+    art = Image.fromarray(a)
+    hx, hy, hw = spec["hero_box"]
+    hero = art.crop(tuple(spec["hero"]))
+    hero = hero.resize((hw, int(hero.height * hw / hero.width)), Image.LANCZOS)
+    img.paste(hero, (hx, hy))
+    d = ImageDraw.Draw(img)
+    if spec.get("tag"):
+        d.text((72, 70), spec["tag"], font=font("SemiBold", 26), fill=BGRAY)
+    d.text((72, 128), spec["lead"], font=font("ExtraBold", 56), fill=BINK)
+    fb = font("ExtraBold", spec.get("big_size", 150))
+    fp = font("ExtraBold", 44)
+    x, y = 72, 196
+    if spec.get("big_pre"):
+        d.text((x, y + 92), spec["big_pre"], font=fp, fill=ORANGE)
+        x += d.textlength(spec["big_pre"], font=fp) + 10
+    d.text((x, y), spec["big"], font=fb, fill=ORANGE)
+    x += d.textlength(spec["big"], font=fb) + 8
+    d.text((x, y + 92), spec["unit"], font=fp, fill=ORANGE)
+    ny = y + 180
+    for line in spec.get("big_note", "").split("\n"):
+        d.text((72, ny), line, font=font("SemiBold", 25), fill=BGRAY)
+        ny += 36
+    y = max(ny, hy + hero.height) + 20
+    d.line((72, y, W - 72, y), fill=LINE, width=2)
+    y += 22
+    d.text((72, y), spec["stack_title"], font=font("ExtraBold", 30), fill=BINK)
+    y += 52
+    vmax = max(v[1] if isinstance(v[1], (int, float)) else v[1][1] for v in spec["stack"])
+    bx0, bx1 = 240, W - 300
+    for name, v, label in spec["stack"]:
+        d.text((72, y), name, font=font("Bold", 27), fill=BINK)
+        if isinstance(v, (int, float)):
+            ex = bx0 + (bx1 - bx0) * v / vmax
+            d.rounded_rectangle((bx0, y + 5, ex, y + 33), radius=14, fill=ORANGE)
+        else:
+            lo, hi = v
+            ex = bx0 + (bx1 - bx0) * hi / vmax
+            d.rounded_rectangle((bx0, y + 5, ex, y + 33), radius=14, fill=PALE)
+            d.rounded_rectangle((bx0, y + 5, bx0 + (bx1 - bx0) * lo / vmax, y + 33), radius=14, fill=ORANGE)
+        d.text((ex + 14, y), label, font=font("ExtraBold", 27), fill=ORANGE)
+        y += 48
+    y += 18
+    d.text((72, y), spec["food_title"], font=font("ExtraBold", 30), fill=BINK)
+    y += 52
+    foods = spec["foods"]
+    n = len(foods)
+    gap = 20
+    cw = (W - 144 - gap * (n - 1)) / n
+    ih = spec.get("food_img_h", 120)
+    ch = ih + 186
+    for i, f in enumerate(foods):
+        x0 = 72 + i * (cw + gap)
+        d.rounded_rectangle((x0, y, x0 + cw, y + ch), radius=24, fill=WH, outline=LINE, width=3)
+        fi = art.crop(tuple(f["crop"]))
+        sc = min((cw - 40) / fi.width, ih / fi.height)
+        fi = fi.resize((int(fi.width * sc), int(fi.height * sc)), Image.LANCZOS)
+        img.paste(fi, (int(x0 + (cw - fi.width) / 2), int(y + 16 + (ih - fi.height) / 2)))
+        cx = x0 + cw / 2
+
+        def ctext(t, yy, fnt, col):
+            d.text((cx - d.textlength(t, font=fnt) / 2, yy), t, font=fnt, fill=col)
+        yy = y + 16 + ih + 10
+        ctext(f["name"] + " " + f["amt"], yy, font("Bold", 25), BINK)
+        ctext(f["kcal"], yy + 40, font("SemiBold", 24), BGRAY)
+        ctext(f["games"], yy + 80, font("ExtraBold", 32), ORANGE)
+    y += ch + 22
+    if spec.get("todo"):
+        for line in spec["todo"].split("\n"):
+            d.text((72, y), line, font=font("Medium", 26), fill=(80, 80, 86))
+            y += 37
+    yy = H - 100 - 30 * (len(spec["source"].split("\n")) - 1)
+    assert y < yy - 8, f"글이 출처와 겹쳐요 (y={y})"
+    for line in spec["source"].split("\n"):
+        d.text((72, yy), line, font=font("Medium", 19), fill=BGRAY)
+        yy += 30
+    d.text((72, H - 64), "@enbowl_korea", font=font("SemiBold", 22), fill=BGRAY)
+    return img
+
+
 def make(spec, root):
     pal = spec.get("palette", {})
+    if spec.get("kind") == "snack":
+        return make_snack(spec, root)
     if spec.get("kind") == "poster":
         return make_poster(spec, root)
     if spec.get("kind") == "calorie":
