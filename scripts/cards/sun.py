@@ -22,6 +22,9 @@
   phases[].x 는 그림 너비 대비 그 단계 인물의 가운데 위치(0~1).
 핀 배치 도식 (kind "pins", SUN03): 위에서 본 핀 10개 + 볼이 지나는 길 + 핀끼리 쓰러뜨리는 순서. 그림 없이 코드로 그림.
   형식은 make_pins 설명 참고.
+레인 각도 도식 (kind "angle", SUN04): 위에서 본 레인 + 포켓에서 서는 자리까지 직선(전·후) + 거리별로 옮기는 판자 수.
+  형식은 make_angle 설명 참고.
+큰 숫자 + 비교 막대 (kind "calorie", SUN04): GPT 실루엣 띠 그림 + 큰 숫자 + 계산식 + 가로 막대. 형식은 make_calorie 설명 참고.
 kind 가 없으면 예전 형식(SUN01):
   {"type": "공감 한 컷", "headline": "*10번 핀* 하나\\n남았을 때", "sub": "...", "art": "assets/gpt/sun01/main.png",
    "palette": {"main": [R,G,B], "mark": [R,G,B]}}
@@ -454,8 +457,392 @@ def make_body(spec, root):
     return img
 
 
+def make_angle(spec, root):
+    """레인 각도 도식 (kind "angle", SUN04): 위에서 본 레인 + 포켓에서 서는 자리까지 직선 두 개(전·후)
+    + 거리별로 옮기는 판자 수. 그림 없이 코드로 그림. 판자 번호는 오른손 볼러 기준(오른쪽 끝이 1번).
+    {"kind": "angle", "tag": "...", "title": "...", "pocket": 17,
+     "levels": [{"ft": 45, "name": "겨냥 화살표", "before": 10, "after": 13, "move": "3장", "dist": "핀에서 약 45피트"}, ...],
+     "list_title": "...", "note": "...", "focus_title": "...", "focus_text": "...", "todo": "...", "source": "..."}
+    levels[].ft 는 핀에서 떨어진 거리(피트). 45 = 화살표, 60 = 파울라인 앞 도트, 75 = 서는 자리."""
+    from brand import ORANGE, INK as BINK, GRAY as BGRAY, LINE, LIGHT
+    img = Image.new("RGB", (W, H), LIGHT)
+    d = ImageDraw.Draw(img)
+    if spec.get("tag"):
+        d.text((72, 70), spec["tag"], font=font("SemiBold", 26), fill=BGRAY)
+    y = 120
+    for line in spec["title"].split("\n"):
+        d.text((72, y), line, font=font("ExtraBold", 70), fill=BINK)
+        y += 90
+    top = y + 14
+    # 레인 (판자 39장, 오른쪽 끝이 1번)
+    bw = 9.6
+    lx0 = 92
+    lx1 = lx0 + 39 * bw
+    deck_top = top + 26
+    rs = 30                        # 핀 줄 간격
+    y0 = deck_top + 22 + 3.5 * rs  # 포켓(기준점) 높이: 1번과 3번 핀 사이
+    sy = 5.7                       # 1피트당 픽셀
+    yb = y0 + 75 * sy + 20
+    d.rounded_rectangle((lx0 - 26, deck_top - 26, lx1 + 26, yb + 34), radius=24, fill=(255, 255, 255))
+    d.rectangle((lx0 - 14, deck_top, lx0 - 2, y0 + 60 * sy), fill=(226, 226, 230))
+    d.rectangle((lx1 + 2, deck_top, lx1 + 14, y0 + 60 * sy), fill=(226, 226, 230))
+    d.rectangle((lx0, deck_top, lx1, y0 + 60 * sy), fill=(250, 244, 234))
+
+    def X(board):
+        return lx1 - (board - 0.5) * bw
+
+    def Y(ft):
+        return y0 + ft * sy
+    # 핀 (위에서 본 모습, 1번 핀이 볼러 쪽)
+    pins = {1: (20, 0), 2: (26, 1), 3: (14, 1), 4: (32, 2), 5: (20, 2), 6: (8, 2),
+            7: (38, 3), 8: (26, 3), 9: (14, 3), 10: (2, 3)}
+    hi = set(spec.get("pins_hi", []))
+    for n, (b, row) in pins.items():
+        bx = X(b)
+        py = y0 + (0.5 - row) * rs
+        r = 10
+        on = n in hi
+        d.ellipse((bx - r, py - r, bx + r, py + r), fill=ORANGE if on else (255, 255, 255),
+                  outline=ORANGE if on else (150, 150, 156), width=3)
+    for n, txt in spec.get("pin_labels", {}).items():
+        b, row = pins[int(n)]
+        bx = X(b)
+        py = y0 + (0.5 - row) * rs
+        fl = font("Bold", 20)
+        d.text((bx + 16, py - 12), txt, font=fl, fill=BINK)
+    # 파울라인
+    d.line((lx0 - 14, Y(60), lx1 + 14, Y(60)), fill=(60, 60, 66), width=4)
+    # 화살표 7개 (45피트)
+    for b in (5, 10, 15, 20, 25, 30, 35):
+        ax, ay = X(b), Y(45)
+        d.polygon([(ax, ay - 12), (ax - 6, ay + 6), (ax + 6, ay + 6)], fill=(170, 170, 176))
+    # 도트 (파울라인 바로 앞, 서는 자리)
+    for ft in (60.9, 75):
+        for b in (3, 5, 8, 11, 14, 20, 26, 29, 32, 35, 37):
+            if ft == 60.9 and b in (8, 14, 26, 32):
+                continue
+            cx_, cy_ = X(b), Y(ft)
+            d.ellipse((cx_ - 3, cy_ - 3, cx_ + 3, cy_ + 3), fill=(170, 170, 176))
+    # 직선 두 개: 포켓에서 서는 자리까지
+    P = spec["pocket"]
+    lv = spec["levels"]
+    far = max(lv, key=lambda v: v["ft"])
+
+    def end(key):
+        return (X(far[key]), Y(far["ft"]))
+    d.line((X(P), y0, *end("before")), fill=(160, 160, 166), width=5)
+    d.line((X(P), y0, *end("after")), fill=ORANGE, width=7)
+    d.ellipse((X(P) - 9, y0 - 9, X(P) + 9, y0 + 9), fill=BINK)
+    fl = font("Bold", 20)
+    d.text((X(P) + 14, y0 + 2), "포켓", font=fl, fill=BINK)
+    for v in lv:
+        yy = Y(v["ft"])
+        xb, xa = X(v["before"]), X(v["after"])
+        d.ellipse((xb - 7, yy - 7, xb + 7, yy + 7), fill=(160, 160, 166))
+        d.ellipse((xa - 8, yy - 8, xa + 8, yy + 8), fill=ORANGE)
+        fm = font("ExtraBold", 24)
+        d.text((lx0 + 6, yy - 34), v["move"], font=fm, fill=ORANGE)
+    # 범례
+    ly_ = yb + 4
+    d.line((lx0, ly_ + 12, lx0 + 36, ly_ + 12), fill=(160, 160, 166), width=5)
+    d.text((lx0 + 46, ly_), "옮기기 전 겨냥선", font=font("SemiBold", 20), fill=BGRAY)
+    d.line((lx0 + 206, ly_ + 12, lx0 + 242, ly_ + 12), fill=ORANGE, width=7)
+    d.text((lx0 + 252, ly_), "옮긴 뒤", font=font("SemiBold", 20), fill=ORANGE)
+    # 오른쪽 목록
+    rx = lx1 + 76
+    ry = top + 30
+    for line in spec["list_title"].split("\n"):
+        d.text((rx, ry), line, font=font("ExtraBold", 30), fill=BINK)
+        ry += 44
+    ry += 22
+    for v in sorted(lv, key=lambda v: v["ft"]):
+        d.text((rx, ry), v["move"], font=font("ExtraBold", 46), fill=ORANGE)
+        d.text((rx + 120, ry + 2), v["name"], font=font("Bold", 30), fill=BINK)
+        d.text((rx + 120, ry + 42), v["dist"], font=font("Medium", 22), fill=BGRAY)
+        ry += 104
+    if spec.get("note"):
+        ry += 6
+        for line in spec["note"].split("\n"):
+            d.text((rx, ry), line, font=font("Medium", 23), fill=BGRAY)
+            ry += 34
+    y = max(yb + 34, ry) + 30
+    d.line((72, y, W - 72, y), fill=LINE, width=2)
+    y += 26
+    d.text((72, y), spec["focus_title"], font=font("ExtraBold", 33), fill=ORANGE)
+    y += 50
+    for line in spec["focus_text"].split("\n"):
+        d.text((72, y), line, font=font("SemiBold", 30), fill=BINK)
+        y += 43
+    if spec.get("todo"):
+        y += 10
+        for line in spec["todo"].split("\n"):
+            d.text((72, y), line, font=font("Medium", 27), fill=(80, 80, 86))
+            y += 38
+    assert y < H - 108, f"글이 출처와 겹쳐요 (y={y})"
+    d.text((72, H - 100), spec["source"], font=font("Medium", 20), fill=BGRAY)
+    d.text((72, H - 64), "@enbowl_korea", font=font("SemiBold", 22), fill=BGRAY)
+    return img
+
+
+def make_calorie(spec, root):
+    """큰 숫자 + 비교 막대 (kind "calorie", SUN04): GPT 실루엣 띠 그림 + 큰 숫자 + 계산식 + 가로 막대 비교.
+    {"kind": "calorie", "tag": "...", "title": "...", "art": "assets/gpt/sunNN/x.png", "crop": [y0, y1],
+     "big": "111", "unit": "kcal", "big_pre": "약", "big_note": "줄1\\n줄2", "formula": "...",
+     "bars_title": "...", "bars": [["볼링", 3.0, true], ["걷기", 3.3, false], ...], "bar_max": 8,
+     "todo": "...", "source": "..."}"""
+    from brand import ORANGE, INK as BINK, GRAY as BGRAY, LINE
+    art = Image.open(root / spec["art"]).convert("RGB")
+    bg = art.getpixel((4, 4))
+    img = Image.new("RGB", (W, H), bg)
+    d = ImageDraw.Draw(img)
+    if spec.get("tag"):
+        d.text((72, 70), spec["tag"], font=font("SemiBold", 26), fill=BGRAY)
+    y = 120
+    for line in spec["title"].split("\n"):
+        d.text((72, y), line, font=font("ExtraBold", 66), fill=BINK)
+        y += 84
+    y0, y1 = spec.get("crop", [0, art.height])
+    band = art.crop((0, y0, art.width, y1))
+    band = band.resize((W, int(band.height * W / art.width)), Image.LANCZOS)
+    img.paste(band, (0, y))
+    y += band.height + 8
+    # 큰 숫자
+    fb = font("ExtraBold", 132)
+    fp = font("ExtraBold", 44)
+    x = 72
+    if spec.get("big_pre"):
+        d.text((x, y + 70), spec["big_pre"], font=fp, fill=ORANGE)
+        x += d.textlength(spec["big_pre"], font=fp) + 12
+    d.text((x, y - 6), spec["big"], font=fb, fill=ORANGE)
+    x += d.textlength(spec["big"], font=fb) + 10
+    d.text((x, y + 70), spec["unit"], font=fp, fill=ORANGE)
+    nx = 640
+    ny = y + 22
+    for line in spec.get("big_note", "").split("\n"):
+        d.text((nx, ny), line, font=font("Bold", 28), fill=BINK)
+        ny += 42
+    y += 140
+    if spec.get("formula"):
+        ff = font("SemiBold", 25)
+        d.rounded_rectangle((72, y, W - 72, y + 54), radius=14, fill=(255, 255, 255))
+        d.text((W / 2 - d.textlength(spec["formula"], font=ff) / 2, y + 11), spec["formula"], font=ff, fill=(80, 80, 86))
+        y += 54 + 22
+    d.line((72, y, W - 72, y), fill=LINE, width=2)
+    y += 20
+    d.text((72, y), spec["bars_title"], font=font("ExtraBold", 31), fill=BINK)
+    y += 56
+    bx0, bx1 = 360, W - 160
+    mx = spec.get("bar_max", 8)
+    for name, v, on in spec["bars"]:
+        col = ORANGE if on else (196, 196, 200)
+        d.text((72, y), name, font=font("ExtraBold" if on else "SemiBold", 27), fill=ORANGE if on else BINK)
+        bw_ = (bx1 - bx0) * v / mx
+        d.rounded_rectangle((bx0, y + 6, bx0 + bw_, y + 32), radius=13, fill=col)
+        t = f"{v:.1f}"
+        d.text((bx0 + bw_ + 14, y), t, font=font("Bold", 27), fill=ORANGE if on else BGRAY)
+        y += 47
+    if spec.get("todo"):
+        y += 8
+        for line in spec["todo"].split("\n"):
+            d.text((72, y), line, font=font("Medium", 27), fill=(80, 80, 86))
+            y += 38
+    assert y < H - 108, f"글이 출처와 겹쳐요 (y={y})"
+    d.text((72, H - 100), spec["source"], font=font("Medium", 20), fill=BGRAY)
+    d.text((72, H - 64), "@enbowl_korea", font=font("SemiBold", 22), fill=BGRAY)
+    return img
+
+
+def make_poster(spec, root):
+    """주황 포스터 (kind "poster", SUN04): 주황 바탕 + 흰 큰 숫자 + 흰 실루엣 그림 + 누적 막대 + 비교 카드.
+    {"kind": "poster", "tag": "...", "lead": "볼링 한 게임에", "big": "111", "unit": "kcal", "big_pre": "약",
+     "art": "assets/gpt/sunNN/poster.png", "art_box": [x, y, size], "big_note": "...",
+     "stack_title": "...", "stack": [["1게임", 111, "111kcal"], ["3게임", 334, "334kcal"], ["대회 하루", [668, 891], "668~891kcal"]],
+     "food_title": "...", "foods": [["콜라", "250mL", "약 100kcal", "약 1게임"], ...],
+     "todo": "...", "source": "..."}"""
+    from brand import ORANGE, INK as BINK
+    WH = (255, 255, 255)
+    SOFT = (255, 214, 182)
+    art = Image.open(root / spec["art"]).convert("RGB")
+    bg = art.getpixel((4, 4))
+    img = Image.new("RGB", (W, H), bg)
+    if spec.get("art_crop"):
+        art = art.crop(tuple(spec["art_crop"]))
+    ax, ay, aw = spec["art_box"]
+    art = art.resize((aw, int(art.height * aw / art.width)), Image.LANCZOS)
+    asz = art.height
+    img.paste(art, (ax, ay))
+    d = ImageDraw.Draw(img)
+    if spec.get("tag"):
+        d.text((72, 70), spec["tag"], font=font("SemiBold", 26), fill=SOFT)
+    d.text((72, 130), spec["lead"], font=font("ExtraBold", 58), fill=WH)
+    fb = font("ExtraBold", spec.get("big_size", 170))
+    fp = font("ExtraBold", 48)
+    x, y = 72, 200
+    if spec.get("big_pre"):
+        d.text((x, y + 104), spec["big_pre"], font=fp, fill=WH)
+        x += d.textlength(spec["big_pre"], font=fp) + 10
+    d.text((x, y), spec["big"], font=fb, fill=WH)
+    x += d.textlength(spec["big"], font=fb) + 8
+    d.text((x, y + 104), spec["unit"], font=fp, fill=WH)
+    ny = y + 200
+    for line in spec.get("big_note", "").split("\n"):
+        d.text((72, ny), line, font=font("SemiBold", 26), fill=SOFT)
+        ny += 38
+    # 누적 막대
+    y = max(ny, ay + asz) + 26
+    d.text((72, y), spec["stack_title"], font=font("ExtraBold", 31), fill=WH)
+    y += 56
+    vmax = max(v[1] if isinstance(v[1], (int, float)) else v[1][1] for v in spec["stack"])
+    bx0, bx1 = 250, W - 300
+    for name, v, label in spec["stack"]:
+        d.text((72, y), name, font=font("Bold", 28), fill=WH)
+        if isinstance(v, (int, float)):
+            d.rounded_rectangle((bx0, y + 4, bx0 + (bx1 - bx0) * v / vmax, y + 36), radius=16, fill=WH)
+            ex = bx0 + (bx1 - bx0) * v / vmax
+        else:
+            lo, hi = v
+            d.rounded_rectangle((bx0, y + 4, bx0 + (bx1 - bx0) * hi / vmax, y + 36), radius=16, fill=SOFT)
+            d.rounded_rectangle((bx0, y + 4, bx0 + (bx1 - bx0) * lo / vmax, y + 36), radius=16, fill=WH)
+            ex = bx0 + (bx1 - bx0) * hi / vmax
+        d.text((ex + 16, y), label, font=font("ExtraBold", 28), fill=WH)
+        y += 54
+    # 음식 비교 카드
+    y += 24
+    d.text((72, y), spec["food_title"], font=font("ExtraBold", 31), fill=WH)
+    y += 56
+    n = len(spec["foods"])
+    gap = 20
+    cw = (W - 144 - gap * (n - 1)) / n
+    ch = 196
+    for i, (name, amt, kcal, games) in enumerate(spec["foods"]):
+        x0 = 72 + i * (cw + gap)
+        d.rounded_rectangle((x0, y, x0 + cw, y + ch), radius=24, fill=WH)
+        cx = x0 + cw / 2
+
+        def ctext(t, yy, f, col):
+            d.text((cx - d.textlength(t, font=f) / 2, yy), t, font=f, fill=col)
+        ctext(name, y + 20, font("ExtraBold", 32), BINK)
+        ctext(amt, y + 62, font("SemiBold", 24), (120, 120, 126))
+        ctext(kcal, y + 98, font("Bold", 26), BINK)
+        ctext(games, y + 138, font("ExtraBold", 32), ORANGE)
+    y += ch + 26
+    if spec.get("todo"):
+        for line in spec["todo"].split("\n"):
+            d.text((72, y), line, font=font("SemiBold", 26), fill=WH)
+            y += 38
+    yy = H - 100 - 30 * (len(spec["source"].split("\n")) - 1)
+    assert y < yy - 8, f"글이 출처와 겹쳐요 (y={y})"
+    for line in spec["source"].split("\n"):
+        d.text((72, yy), line, font=font("Medium", 19), fill=SOFT)
+        yy += 30
+    d.text((72, H - 64), "@enbowl_korea", font=font("SemiBold", 22), fill=SOFT)
+    return img
+
+
+def make_snack(spec, root):
+    """흰 바탕 칼로리 카드 (kind "snack", SUN04): 귀여운 캐릭터 그림 + 큰 숫자 + 누적 막대 + 음식 그림 카드.
+    그림 한 장(art)에서 부분을 잘라 쓴다: "hero": [x0,y0,x1,y1], foods[].crop: [x0,y0,x1,y1].
+    {"kind": "snack", "tag": "...", "lead": "...", "big_pre": "약", "big": "111", "unit": "kcal", "big_note": "...",
+     "art": "assets/gpt/sunNN/cute.png", "hero": [...], "hero_box": [x, y, w],
+     "stack_title": "...", "stack": [["1게임", 111, "111kcal"], ["대회 하루", [668, 891], "668~891kcal"]],
+     "food_title": "...", "foods": [{"crop": [...], "name": "콜라", "amt": "250mL", "kcal": "약 100kcal", "games": "약 1게임"}],
+     "todo": "...", "source": "줄1\\n줄2"}"""
+    from brand import ORANGE, INK as BINK, GRAY as BGRAY, LINE
+    WH = (255, 255, 255)
+    PALE = (255, 222, 196)
+    img = Image.new("RGB", (W, H), WH)
+    import numpy as np
+    a = np.array(Image.open(root / spec["art"]).convert("RGB"))
+    a[(a >= 246).all(axis=2)] = 255          # 그림 바탕의 거의 흰색을 카드 흰색과 맞춤
+    art = Image.fromarray(a)
+    hx, hy, hw = spec["hero_box"]
+    hero = art.crop(tuple(spec["hero"]))
+    hero = hero.resize((hw, int(hero.height * hw / hero.width)), Image.LANCZOS)
+    img.paste(hero, (hx, hy))
+    d = ImageDraw.Draw(img)
+    if spec.get("tag"):
+        d.text((72, 70), spec["tag"], font=font("SemiBold", 26), fill=BGRAY)
+    d.text((72, 128), spec["lead"], font=font("ExtraBold", 56), fill=BINK)
+    fb = font("ExtraBold", spec.get("big_size", 150))
+    fp = font("ExtraBold", 44)
+    x, y = 72, 196
+    if spec.get("big_pre"):
+        d.text((x, y + 92), spec["big_pre"], font=fp, fill=ORANGE)
+        x += d.textlength(spec["big_pre"], font=fp) + 10
+    d.text((x, y), spec["big"], font=fb, fill=ORANGE)
+    x += d.textlength(spec["big"], font=fb) + 8
+    d.text((x, y + 92), spec["unit"], font=fp, fill=ORANGE)
+    ny = y + 180
+    for line in spec.get("big_note", "").split("\n"):
+        d.text((72, ny), line, font=font("SemiBold", 25), fill=BGRAY)
+        ny += 36
+    y = max(ny, hy + hero.height) + 20
+    d.line((72, y, W - 72, y), fill=LINE, width=2)
+    y += 22
+    d.text((72, y), spec["stack_title"], font=font("ExtraBold", 30), fill=BINK)
+    y += 52
+    vmax = max(v[1] if isinstance(v[1], (int, float)) else v[1][1] for v in spec["stack"])
+    bx0, bx1 = 240, W - 300
+    for name, v, label in spec["stack"]:
+        d.text((72, y), name, font=font("Bold", 27), fill=BINK)
+        if isinstance(v, (int, float)):
+            ex = bx0 + (bx1 - bx0) * v / vmax
+            d.rounded_rectangle((bx0, y + 5, ex, y + 33), radius=14, fill=ORANGE)
+        else:
+            lo, hi = v
+            ex = bx0 + (bx1 - bx0) * hi / vmax
+            d.rounded_rectangle((bx0, y + 5, ex, y + 33), radius=14, fill=PALE)
+            d.rounded_rectangle((bx0, y + 5, bx0 + (bx1 - bx0) * lo / vmax, y + 33), radius=14, fill=ORANGE)
+        d.text((ex + 14, y), label, font=font("ExtraBold", 27), fill=ORANGE)
+        y += 48
+    y += 18
+    d.text((72, y), spec["food_title"], font=font("ExtraBold", 30), fill=BINK)
+    y += 52
+    foods = spec["foods"]
+    n = len(foods)
+    gap = 20
+    cw = (W - 144 - gap * (n - 1)) / n
+    ih = spec.get("food_img_h", 120)
+    ch = ih + 186
+    for i, f in enumerate(foods):
+        x0 = 72 + i * (cw + gap)
+        d.rounded_rectangle((x0, y, x0 + cw, y + ch), radius=24, fill=WH, outline=LINE, width=3)
+        fi = art.crop(tuple(f["crop"]))
+        sc = min((cw - 40) / fi.width, ih / fi.height)
+        fi = fi.resize((int(fi.width * sc), int(fi.height * sc)), Image.LANCZOS)
+        img.paste(fi, (int(x0 + (cw - fi.width) / 2), int(y + 16 + (ih - fi.height) / 2)))
+        cx = x0 + cw / 2
+
+        def ctext(t, yy, fnt, col):
+            d.text((cx - d.textlength(t, font=fnt) / 2, yy), t, font=fnt, fill=col)
+        yy = y + 16 + ih + 10
+        ctext(f["name"] + " " + f["amt"], yy, font("Bold", 25), BINK)
+        ctext(f["kcal"], yy + 40, font("SemiBold", 24), BGRAY)
+        ctext(f["games"], yy + 80, font("ExtraBold", 32), ORANGE)
+    y += ch + 22
+    if spec.get("todo"):
+        for line in spec["todo"].split("\n"):
+            d.text((72, y), line, font=font("Medium", 26), fill=(80, 80, 86))
+            y += 37
+    yy = H - 100 - 30 * (len(spec["source"].split("\n")) - 1)
+    assert y < yy - 8, f"글이 출처와 겹쳐요 (y={y})"
+    for line in spec["source"].split("\n"):
+        d.text((72, yy), line, font=font("Medium", 19), fill=BGRAY)
+        yy += 30
+    d.text((72, H - 64), "@enbowl_korea", font=font("SemiBold", 22), fill=BGRAY)
+    return img
+
+
 def make(spec, root):
     pal = spec.get("palette", {})
+    if spec.get("kind") == "snack":
+        return make_snack(spec, root)
+    if spec.get("kind") == "poster":
+        return make_poster(spec, root)
+    if spec.get("kind") == "calorie":
+        return make_calorie(spec, root)
+    if spec.get("kind") == "angle":
+        return make_angle(spec, root)
     if spec.get("kind") == "body":
         return make_body(spec, root)
     if spec.get("kind") == "pins":
