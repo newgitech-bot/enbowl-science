@@ -652,8 +652,97 @@ def make_calorie(spec, root):
     return img
 
 
+def make_poster(spec, root):
+    """주황 포스터 (kind "poster", SUN04): 주황 바탕 + 흰 큰 숫자 + 흰 실루엣 그림 + 누적 막대 + 비교 카드.
+    {"kind": "poster", "tag": "...", "lead": "볼링 한 게임에", "big": "111", "unit": "kcal", "big_pre": "약",
+     "art": "assets/gpt/sunNN/poster.png", "art_box": [x, y, size], "big_note": "...",
+     "stack_title": "...", "stack": [["1게임", 111, "111kcal"], ["3게임", 334, "334kcal"], ["대회 하루", [668, 891], "668~891kcal"]],
+     "food_title": "...", "foods": [["콜라", "250mL", "약 100kcal", "약 1게임"], ...],
+     "todo": "...", "source": "..."}"""
+    from brand import ORANGE, INK as BINK
+    WH = (255, 255, 255)
+    SOFT = (255, 214, 182)
+    art = Image.open(root / spec["art"]).convert("RGB")
+    bg = art.getpixel((4, 4))
+    img = Image.new("RGB", (W, H), bg)
+    if spec.get("art_crop"):
+        art = art.crop(tuple(spec["art_crop"]))
+    ax, ay, aw = spec["art_box"]
+    art = art.resize((aw, int(art.height * aw / art.width)), Image.LANCZOS)
+    asz = art.height
+    img.paste(art, (ax, ay))
+    d = ImageDraw.Draw(img)
+    if spec.get("tag"):
+        d.text((72, 70), spec["tag"], font=font("SemiBold", 26), fill=SOFT)
+    d.text((72, 130), spec["lead"], font=font("ExtraBold", 58), fill=WH)
+    fb = font("ExtraBold", spec.get("big_size", 170))
+    fp = font("ExtraBold", 48)
+    x, y = 72, 200
+    if spec.get("big_pre"):
+        d.text((x, y + 104), spec["big_pre"], font=fp, fill=WH)
+        x += d.textlength(spec["big_pre"], font=fp) + 10
+    d.text((x, y), spec["big"], font=fb, fill=WH)
+    x += d.textlength(spec["big"], font=fb) + 8
+    d.text((x, y + 104), spec["unit"], font=fp, fill=WH)
+    ny = y + 200
+    for line in spec.get("big_note", "").split("\n"):
+        d.text((72, ny), line, font=font("SemiBold", 26), fill=SOFT)
+        ny += 38
+    # 누적 막대
+    y = max(ny, ay + asz) + 26
+    d.text((72, y), spec["stack_title"], font=font("ExtraBold", 31), fill=WH)
+    y += 56
+    vmax = max(v[1] if isinstance(v[1], (int, float)) else v[1][1] for v in spec["stack"])
+    bx0, bx1 = 250, W - 300
+    for name, v, label in spec["stack"]:
+        d.text((72, y), name, font=font("Bold", 28), fill=WH)
+        if isinstance(v, (int, float)):
+            d.rounded_rectangle((bx0, y + 4, bx0 + (bx1 - bx0) * v / vmax, y + 36), radius=16, fill=WH)
+            ex = bx0 + (bx1 - bx0) * v / vmax
+        else:
+            lo, hi = v
+            d.rounded_rectangle((bx0, y + 4, bx0 + (bx1 - bx0) * hi / vmax, y + 36), radius=16, fill=SOFT)
+            d.rounded_rectangle((bx0, y + 4, bx0 + (bx1 - bx0) * lo / vmax, y + 36), radius=16, fill=WH)
+            ex = bx0 + (bx1 - bx0) * hi / vmax
+        d.text((ex + 16, y), label, font=font("ExtraBold", 28), fill=WH)
+        y += 54
+    # 음식 비교 카드
+    y += 24
+    d.text((72, y), spec["food_title"], font=font("ExtraBold", 31), fill=WH)
+    y += 56
+    n = len(spec["foods"])
+    gap = 20
+    cw = (W - 144 - gap * (n - 1)) / n
+    ch = 196
+    for i, (name, amt, kcal, games) in enumerate(spec["foods"]):
+        x0 = 72 + i * (cw + gap)
+        d.rounded_rectangle((x0, y, x0 + cw, y + ch), radius=24, fill=WH)
+        cx = x0 + cw / 2
+
+        def ctext(t, yy, f, col):
+            d.text((cx - d.textlength(t, font=f) / 2, yy), t, font=f, fill=col)
+        ctext(name, y + 20, font("ExtraBold", 32), BINK)
+        ctext(amt, y + 62, font("SemiBold", 24), (120, 120, 126))
+        ctext(kcal, y + 98, font("Bold", 26), BINK)
+        ctext(games, y + 138, font("ExtraBold", 32), ORANGE)
+    y += ch + 26
+    if spec.get("todo"):
+        for line in spec["todo"].split("\n"):
+            d.text((72, y), line, font=font("SemiBold", 26), fill=WH)
+            y += 38
+    yy = H - 100 - 30 * (len(spec["source"].split("\n")) - 1)
+    assert y < yy - 8, f"글이 출처와 겹쳐요 (y={y})"
+    for line in spec["source"].split("\n"):
+        d.text((72, yy), line, font=font("Medium", 19), fill=SOFT)
+        yy += 30
+    d.text((72, H - 64), "@enbowl_korea", font=font("SemiBold", 22), fill=SOFT)
+    return img
+
+
 def make(spec, root):
     pal = spec.get("palette", {})
+    if spec.get("kind") == "poster":
+        return make_poster(spec, root)
     if spec.get("kind") == "calorie":
         return make_calorie(spec, root)
     if spec.get("kind") == "angle":
