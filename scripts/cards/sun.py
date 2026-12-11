@@ -24,6 +24,7 @@
   형식은 make_pins 설명 참고.
 레인 각도 도식 (kind "angle", SUN04): 위에서 본 레인 + 포켓에서 서는 자리까지 직선(전·후) + 거리별로 옮기는 판자 수.
   형식은 make_angle 설명 참고.
+큰 숫자 + 비교 막대 (kind "calorie", SUN04): GPT 실루엣 띠 그림 + 큰 숫자 + 계산식 + 가로 막대. 형식은 make_calorie 설명 참고.
 kind 가 없으면 예전 형식(SUN01):
   {"type": "공감 한 컷", "headline": "*10번 핀* 하나\\n남았을 때", "sub": "...", "art": "assets/gpt/sun01/main.png",
    "palette": {"main": [R,G,B], "mark": [R,G,B]}}
@@ -583,8 +584,78 @@ def make_angle(spec, root):
     return img
 
 
+def make_calorie(spec, root):
+    """큰 숫자 + 비교 막대 (kind "calorie", SUN04): GPT 실루엣 띠 그림 + 큰 숫자 + 계산식 + 가로 막대 비교.
+    {"kind": "calorie", "tag": "...", "title": "...", "art": "assets/gpt/sunNN/x.png", "crop": [y0, y1],
+     "big": "111", "unit": "kcal", "big_pre": "약", "big_note": "줄1\\n줄2", "formula": "...",
+     "bars_title": "...", "bars": [["볼링", 3.0, true], ["걷기", 3.3, false], ...], "bar_max": 8,
+     "todo": "...", "source": "..."}"""
+    from brand import ORANGE, INK as BINK, GRAY as BGRAY, LINE
+    art = Image.open(root / spec["art"]).convert("RGB")
+    bg = art.getpixel((4, 4))
+    img = Image.new("RGB", (W, H), bg)
+    d = ImageDraw.Draw(img)
+    if spec.get("tag"):
+        d.text((72, 70), spec["tag"], font=font("SemiBold", 26), fill=BGRAY)
+    y = 120
+    for line in spec["title"].split("\n"):
+        d.text((72, y), line, font=font("ExtraBold", 66), fill=BINK)
+        y += 84
+    y0, y1 = spec.get("crop", [0, art.height])
+    band = art.crop((0, y0, art.width, y1))
+    band = band.resize((W, int(band.height * W / art.width)), Image.LANCZOS)
+    img.paste(band, (0, y))
+    y += band.height + 8
+    # 큰 숫자
+    fb = font("ExtraBold", 132)
+    fp = font("ExtraBold", 44)
+    x = 72
+    if spec.get("big_pre"):
+        d.text((x, y + 70), spec["big_pre"], font=fp, fill=ORANGE)
+        x += d.textlength(spec["big_pre"], font=fp) + 12
+    d.text((x, y - 6), spec["big"], font=fb, fill=ORANGE)
+    x += d.textlength(spec["big"], font=fb) + 10
+    d.text((x, y + 70), spec["unit"], font=fp, fill=ORANGE)
+    nx = 640
+    ny = y + 22
+    for line in spec.get("big_note", "").split("\n"):
+        d.text((nx, ny), line, font=font("Bold", 28), fill=BINK)
+        ny += 42
+    y += 140
+    if spec.get("formula"):
+        ff = font("SemiBold", 25)
+        d.rounded_rectangle((72, y, W - 72, y + 54), radius=14, fill=(255, 255, 255))
+        d.text((W / 2 - d.textlength(spec["formula"], font=ff) / 2, y + 11), spec["formula"], font=ff, fill=(80, 80, 86))
+        y += 54 + 22
+    d.line((72, y, W - 72, y), fill=LINE, width=2)
+    y += 20
+    d.text((72, y), spec["bars_title"], font=font("ExtraBold", 31), fill=BINK)
+    y += 56
+    bx0, bx1 = 360, W - 160
+    mx = spec.get("bar_max", 8)
+    for name, v, on in spec["bars"]:
+        col = ORANGE if on else (196, 196, 200)
+        d.text((72, y), name, font=font("ExtraBold" if on else "SemiBold", 27), fill=ORANGE if on else BINK)
+        bw_ = (bx1 - bx0) * v / mx
+        d.rounded_rectangle((bx0, y + 6, bx0 + bw_, y + 32), radius=13, fill=col)
+        t = f"{v:.1f}"
+        d.text((bx0 + bw_ + 14, y), t, font=font("Bold", 27), fill=ORANGE if on else BGRAY)
+        y += 47
+    if spec.get("todo"):
+        y += 8
+        for line in spec["todo"].split("\n"):
+            d.text((72, y), line, font=font("Medium", 27), fill=(80, 80, 86))
+            y += 38
+    assert y < H - 108, f"글이 출처와 겹쳐요 (y={y})"
+    d.text((72, H - 100), spec["source"], font=font("Medium", 20), fill=BGRAY)
+    d.text((72, H - 64), "@enbowl_korea", font=font("SemiBold", 22), fill=BGRAY)
+    return img
+
+
 def make(spec, root):
     pal = spec.get("palette", {})
+    if spec.get("kind") == "calorie":
+        return make_calorie(spec, root)
     if spec.get("kind") == "angle":
         return make_angle(spec, root)
     if spec.get("kind") == "body":
