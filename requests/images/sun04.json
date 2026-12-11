@@ -6,6 +6,12 @@
       "prompt": "A wide side-view scene of ONE right-handed ten-pin bowler during one game, shown as a multiple-exposure sequence moving to the right along a flat floor line: (1) on the far left, the bowler walking back calmly after a shot, upright relaxed posture, arms down; (2) standing at the start, holding the ball at chest height with both hands; (3) sliding release on the LEFT foot with left knee bent, torso leaning forward, right leg extended far behind with toe on the floor, left arm out for balance, right arm swinging the ball low past the left ankle; (4) on the far right, follow-through with right arm raised above the shoulder. Figures 1, 2 and 4 are translucent light warm gray silhouettes. Figure 3 (release) is solid dark charcoal gray (#2A2A2E). The bowling ball in figure 3 is filled solid orange (#FF7200); every other ball is light gray. Leave generous empty space above the figures. Plain flat off-white background (#F6F6F3) filling the whole image, one thin light gray floor line under the feet, nothing else: no lane, no pins, no shadows, no food, no text.",
       "size": "1536x1024",
       "quality": "high"
+    },
+    {
+      "out": "assets/gpt/sun04/poster.png",
+      "prompt": "ONE right-handed ten-pin bowler seen exactly from the side, facing right, at the moment of release: deep slide on the LEFT foot with the left knee bent, torso leaning forward about 30 degrees, right leg extended straight far behind with its toe touching the floor, left arm extended out to the left side at shoulder height for balance, right arm hanging straight down and swinging forward, the ball leaving the right hand just in front of the left ankle. Natural, athletic, anatomically correct pose. The bowler is a solid pure white (#FFFFFF) silhouette and the bowling ball is a solid dark charcoal (#2A2A2E) circle. Behind the bowler, two faint translucent lighter-orange ghost silhouettes of the earlier steps (walking approach and backswing) to the left, very subtle. Plain flat solid orange background (#FF7200) filling the whole image edge to edge, one thin light floor line under the feet, nothing else: no lane, no pins, no shadows, no text, no letters, no numbers.",
+      "size": "1024x1024",
+      "quality": "high"
     }
   ]
 }
