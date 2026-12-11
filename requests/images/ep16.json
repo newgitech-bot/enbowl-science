@@ -1,0 +1,12 @@
+{
+  "character": "Recurring cast, keep each person exactly as in the reference character sheets (face, hair, colors, outfit, proportions). THE AMATEUR BOWLER: Korean man mid 20s, messy black hair with one strand sticking up, mustard yellow short-sleeve bowling shirt with white collar, light blue jeans with rolled hems, red and white bowling shoes. THE RESEARCHER: Korean woman early 30s, dark brown low ponytail, round thin glasses, white lab coat over a teal t-shirt, dark gray trousers, white flat shoes, a tablet. NEW PIN CHARACTER for this episode: a classic white bowling pin about knee high with a simple friendly face (dot eyes, small line mouth) on its round head, thin simple stick arms and short legs, and the two red stripes of the pin's neck worn like a red headband around its head; it acts as a cheerful history guide. Fictional characters only, no real people, no portraits of real persons.",
+  "items": [
+    {
+      "out": "assets/gpt/ep16/01_cover.png",
+      "refs": ["assets/characters/amateur.png", "assets/characters/researcher.png"],
+      "size": "1024x1536",
+      "prompt": "Cover scene with a simple hand-drawn bowling alley background made of a few flat shapes: pale wood approach floor in flat light beige with a few thin board lines, one lane going back to a row of simple white pins far away, a flat very light wall. The researcher stands on the left holding open a big old photo album (its pages show only simple blank rectangles, no pictures of people, no text) and explaining with a gentle smile. The amateur bowler stands on the right leaning in, looking at the album with a curious, amazed face. In front between them, the pin character stands proudly pointing at the album like a tour guide. All characters are in the upper-middle part of the frame; keep the bottom third of the image calm and plain (flat floor only) so text can be placed there later. Vertical portrait composition.",
+      "quality": "medium"
+    }
+  ]
+}
