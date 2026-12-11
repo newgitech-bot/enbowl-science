@@ -1,0 +1,12 @@
+{
+  "character": "the amateur bowler from the reference sheet: man in his mid-20s, messy black hair with one cowlick, mustard yellow short-sleeve bowling shirt with white collar, light blue jeans with rolled cuffs, red and white bowling shoes, mustard yellow bowling ball",
+  "items": [
+    {
+      "out": "assets/gpt/sun04/cute.png",
+      "refs": ["assets/characters/amateur.png"],
+      "prompt": "Pure white background (#FFFFFF), no floor, no scenery. The image is split into two clearly separated areas with a lot of empty white space between everything. LEFT AREA (left 55% of the image): the amateur bowler character from the reference, full body, seen from the side and facing right, happily throwing a bowling ball in a cute but correct release pose: sliding on the LEFT foot with left knee bent, right leg stretched behind, left arm out to the side for balance, right arm swinging the mustard ball forward low near the left foot. Cheerful face, one small sweat drop near his forehead to show he is exercising. RIGHT AREA (right 35% of the image): three separate food items stacked vertically in one column, evenly spaced with big white gaps, each the same size and not touching anything: TOP a plain red soda can with no logo and no writing; MIDDLE one golden fried chicken drumstick; BOTTOM a small white bowl filled with plain steamed white rice. All items drawn in the same cute hand-inked style. No text, no letters, no numbers, no logos anywhere.",
+      "size": "1536x1024",
+      "quality": "high"
+    }
+  ]
+}
