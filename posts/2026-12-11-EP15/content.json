@@ -1,0 +1,199 @@
+{
+ "format": "reel",
+ "style": "block-character-pov",
+ "ep": 15,
+ "publish_date": "2026-12-11",
+ "kind": "POV",
+ "thumb_offset_ms": 28993,
+ "overlay": {
+  "frames": 1264,
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 53.66,
+    "text": "POV : 볼링 *절망편*"
+   }
+  ],
+  "stage": [
+   {
+    "start": 0.15,
+    "end": 4.55,
+    "text": "1프레임 · 투구 준비"
+   },
+   {
+    "start": 4.75,
+    "end": 13.77,
+    "text": "핀 세팅 대기"
+   },
+   {
+    "start": 13.97,
+    "end": 22.725,
+    "text": "레인 커티시"
+   },
+   {
+    "start": 22.925,
+    "end": 32.036,
+    "text": "첫 투구"
+   },
+   {
+    "start": 32.236,
+    "end": 39.203,
+    "text": "볼 리턴"
+   },
+   {
+    "start": 39.403,
+    "end": 52.615,
+    "text": "스페어 도전"
+   }
+  ],
+  "thoughts": [
+   {
+    "start": 0.8,
+    "end": 4.3,
+    "text": "아 바람이 왜 이렇게 *약해*...",
+    "x": 520,
+    "y": 1150,
+    "kind": "think",
+    "tail": "left"
+   },
+   {
+    "start": 7.5,
+    "end": 9.62,
+    "text": "아 왜 또 안 내려오냐...",
+    "x": 540,
+    "y": 1150,
+    "kind": "think",
+    "tail": "left"
+   },
+   {
+    "start": 12.42,
+    "end": 13.72,
+    "text": "에라이...",
+    "x": 540,
+    "y": 1150,
+    "kind": "think",
+    "tail": "left"
+   },
+   {
+    "start": 15.97,
+    "end": 17.322,
+    "text": "먼저 치세요",
+    "x": 400,
+    "y": 1180,
+    "kind": "say",
+    "tail": "left"
+   },
+   {
+    "start": 16.972,
+    "end": 19.111,
+    "text": "아니에요 먼저 치세요",
+    "x": 640,
+    "y": 520,
+    "kind": "say",
+    "tail": "right"
+   },
+   {
+    "start": 18.761,
+    "end": 20.4,
+    "text": "아 먼저 치세요",
+    "x": 400,
+    "y": 1150,
+    "kind": "say",
+    "tail": "left"
+   },
+   {
+    "start": 20.05,
+    "end": 21.525,
+    "text": "아니 먼저...",
+    "x": 610,
+    "y": 505,
+    "kind": "say",
+    "tail": "right"
+   },
+   {
+    "start": 21.044,
+    "end": 22.168,
+    "text": "먼저",
+    "x": 400,
+    "y": 1180,
+    "kind": "say",
+    "tail": "left"
+   },
+   {
+    "start": 21.688,
+    "end": 22.775,
+    "text": "먼저",
+    "x": 640,
+    "y": 520,
+    "kind": "say",
+    "tail": "right"
+   },
+   {
+    "start": 24.675,
+    "end": 26.191,
+    "text": "야 이거 진짜 *잘 쳤다*",
+    "x": 540,
+    "y": 1340,
+    "kind": "think",
+    "tail": "left"
+   },
+   {
+    "start": 26.191,
+    "end": 27.693,
+    "text": "무조건 *스트라이크*다",
+    "x": 540,
+    "y": 1340,
+    "kind": "think",
+    "tail": "left"
+   },
+   {
+    "start": 30.593,
+    "end": 31.986,
+    "text": "에반데...",
+    "x": 540,
+    "y": 1150,
+    "kind": "think",
+    "tail": "left"
+   },
+   {
+    "start": 37.036,
+    "end": 38.703,
+    "text": "*악!!* 개아프네",
+    "x": 540,
+    "y": 1080,
+    "kind": "say",
+    "tail": "left"
+   },
+   {
+    "start": 41.353,
+    "end": 43.098,
+    "text": "일단 치고 내려오자",
+    "x": 540,
+    "y": 1150,
+    "kind": "think",
+    "tail": "left"
+   },
+   {
+    "start": 49.148,
+    "end": 52.665,
+    "text": "......볼링 그만둘까",
+    "x": 540,
+    "y": 1120,
+    "kind": "think",
+    "tail": "left"
+   }
+  ],
+  "caption_style": "stroke",
+  "subtitles": []
+ },
+ "source": {
+  "short": "자체 기획 (POV 절망편)",
+  "citation": "자체 기획 (POV 절망편, 준서님 제공 상황)",
+  "url": ""
+ },
+ "narration": {
+  "voice": "clone",
+  "dir": "narration_clone",
+  "other": "voice_other"
+ }
+}

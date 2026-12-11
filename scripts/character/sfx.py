@@ -95,6 +95,69 @@ def chime():
         st = int(SR * 0.12 * i); out[st:st + n] += s
     return out
 
+
+# ---- POV 절망편(EP.15)용 효과음 (2026-12-08) ----
+def dryer(dur=3.0):
+    """핸드드라이어 약한 바람: 낮은 바람 소리 + 희미한 모터 웅웅, 힘없이 들쭉날쭉"""
+    n = int(SR * dur); t = np.arange(n) / SR
+    x = bp(rng.normal(size=n), 180, 1400); x = x / np.abs(x).max()
+    flutter = 0.75 + 0.25 * np.sin(2 * np.pi * 0.7 * t) * np.sin(2 * np.pi * 2.3 * t)
+    hum = np.sin(2 * np.pi * 118 * t) * 0.25 + np.sin(2 * np.pi * 236 * t) * 0.08
+    e = np.minimum(1, t / 0.3) * np.minimum(1, (dur - t) / 0.3)
+    return (x * 0.5 * flutter + hum * 0.4) * e * 0.22
+
+def clunk():
+    """핀세터 '철컥': 쇠붙이 두 번 + 둔탁한 받침"""
+    n = int(SR * 0.6); out = np.zeros(n)
+    for st_, fs, a in ((0.0, (1850, 3150, 4700), 0.6), (0.075, (1500, 2600, 4100), 0.8)):
+        m = int(SR * 0.35); tt = np.arange(m) / SR
+        s = sum(np.sin(2 * np.pi * f * tt) * (0.6 ** j) for j, f in enumerate(fs)) * env(m, 0.0004, 0.05)
+        s += bp(rng.normal(size=m), 1500, 7000) * env(m, 0.0002, 0.006) * 1.5
+        st = int(SR * st_); out[st:st + m] += s[:n - st] * a
+    b = thud(75, 0.9); st = int(SR * 0.075); out[st:st + len(b)] += b[:n - st]
+    return out / np.abs(out).max() * 0.8
+
+def knock():
+    """볼끼리 '딱': 단단한 플라스틱 충돌"""
+    n = int(SR * 0.3); t = np.arange(n) / SR
+    s = (np.sin(2 * np.pi * 1350 * t) + 0.5 * np.sin(2 * np.pi * 2900 * t)) * env(n, 0.0002, 0.025)
+    s += bp(rng.normal(size=n), 800, 8000) * env(n, 0.0001, 0.004) * 2.0
+    s += thud(140, 0.7)[:n] if len(thud()) >= n else np.pad(thud(140, 0.7), (0, n - len(thud())))[:n]
+    return s / np.abs(s).max() * 0.95
+
+def fall():
+    """사람이 넘어지는 소리: 크고 둔탁한 쿵 + 옷 스치는 소리"""
+    n = int(SR * 0.9); out = np.zeros(n)
+    r = bp(rng.normal(size=int(SR * 0.25)), 1500, 6000) * env(int(SR * 0.25), 0.02, 0.08) * 0.3
+    out[:len(r)] += r
+    for st_, f0, a in ((0.18, 60, 1.0), (0.3, 85, 0.6)):
+        b = thud(f0, a); st = int(SR * st_); out[st:st + len(b)] += b[:n - st]
+    return out / np.abs(out).max() * 0.85
+
+def gutter(dur=2.5):
+    """가터로 '도르르': 홈통을 굴러가는 덜덜거림이 점점 멀어짐"""
+    n = int(SR * dur); t = np.arange(n) / SR
+    x = lp(rng.normal(size=n), 40); x = x / np.abs(x).max()
+    bump = 0.55 + 0.45 * np.sign(np.sin(2 * np.pi * (11 - 4 * t / dur) * t))
+    ring = np.sin(2 * np.pi * 420 * t) * 0.15 * bump
+    e = np.minimum(1, t / 0.08) * np.exp(-t / (dur * 0.6))
+    return (x * 0.7 * bump + ring + np.sin(2 * np.pi * 60 * t) * 0.2) * e * 0.4
+
+def crowd(dur=10.0):
+    """볼링장 웅성거림: 말소리 대역 소음이 천천히 출렁 + 먼 레인 핀 소리"""
+    n = int(SR * dur); t = np.arange(n) / SR
+    x = bp(rng.normal(size=n), 250, 2200); x = x / np.abs(x).max()
+    m = 0.7 + 0.15 * np.sin(2 * np.pi * 0.31 * t) + 0.15 * np.sin(2 * np.pi * 0.83 * t + 1)
+    out = x * m * 0.07
+    for k in range(int(dur / 3.5)):
+        st = int(SR * (1.2 + k * 3.5 + rng.uniform(-0.8, 0.8)))
+        pc = pin_crash() * 0.12
+        out[st:st + len(pc)] += pc[:max(0, n - st)]
+    e = np.minimum(1, t / 0.5) * np.minimum(1, (dur - t) / 0.5)
+    return out * e
+
+DUR_KINDS = ("slide", "dryer", "gutter", "crowd")
+
 def load_voice(path):
     raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"],
                          capture_output=True, check=True).stdout
@@ -111,7 +174,7 @@ def build(spec, out_path):
         g = ev[2] if len(ev) > 2 and not isinstance(ev[2], str) else 1.0
         if kind == "voice": put(load_voice(ev[2]), t, 1.0)
         elif kind == "roll": put(roll(ev[2]), t, ev[3] if len(ev) > 3 else 1.0)
-        elif kind == "slide": put(slide(ev[2]), t)
+        elif kind in DUR_KINDS: put(globals()[kind](ev[2]), t, ev[3] if len(ev) > 3 else 1.0)
         else: put(globals()[kind](), t, g)
     mix = mix[:int(SR * total)]
     peak = np.abs(mix).max(); mix = mix / peak * 0.95 if peak > 0.95 else mix

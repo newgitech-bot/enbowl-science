@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   compose:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # ubuntu-latest 가 26.04 로 바뀌며 libegl1 패키지가 없어 실패 (2026-12-10)
     steps:
       - uses: actions/checkout@v5
         with:
