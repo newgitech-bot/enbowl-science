@@ -22,6 +22,8 @@
   phases[].x 는 그림 너비 대비 그 단계 인물의 가운데 위치(0~1).
 핀 배치 도식 (kind "pins", SUN03): 위에서 본 핀 10개 + 볼이 지나는 길 + 핀끼리 쓰러뜨리는 순서. 그림 없이 코드로 그림.
   형식은 make_pins 설명 참고.
+레인 각도 도식 (kind "angle", SUN04): 위에서 본 레인 + 포켓에서 서는 자리까지 직선(전·후) + 거리별로 옮기는 판자 수.
+  형식은 make_angle 설명 참고.
 kind 가 없으면 예전 형식(SUN01):
   {"type": "공감 한 컷", "headline": "*10번 핀* 하나\\n남았을 때", "sub": "...", "art": "assets/gpt/sun01/main.png",
    "palette": {"main": [R,G,B], "mark": [R,G,B]}}
@@ -454,8 +456,137 @@ def make_body(spec, root):
     return img
 
 
+def make_angle(spec, root):
+    """레인 각도 도식 (kind "angle", SUN04): 위에서 본 레인 + 포켓에서 서는 자리까지 직선 두 개(전·후)
+    + 거리별로 옮기는 판자 수. 그림 없이 코드로 그림. 판자 번호는 오른손 볼러 기준(오른쪽 끝이 1번).
+    {"kind": "angle", "tag": "...", "title": "...", "pocket": 17,
+     "levels": [{"ft": 45, "name": "겨냥 화살표", "before": 10, "after": 13, "move": "3장", "dist": "핀에서 약 45피트"}, ...],
+     "list_title": "...", "note": "...", "focus_title": "...", "focus_text": "...", "todo": "...", "source": "..."}
+    levels[].ft 는 핀에서 떨어진 거리(피트). 45 = 화살표, 60 = 파울라인 앞 도트, 75 = 서는 자리."""
+    from brand import ORANGE, INK as BINK, GRAY as BGRAY, LINE, LIGHT
+    img = Image.new("RGB", (W, H), LIGHT)
+    d = ImageDraw.Draw(img)
+    if spec.get("tag"):
+        d.text((72, 70), spec["tag"], font=font("SemiBold", 26), fill=BGRAY)
+    y = 120
+    for line in spec["title"].split("\n"):
+        d.text((72, y), line, font=font("ExtraBold", 70), fill=BINK)
+        y += 90
+    top = y + 14
+    # 레인 (판자 39장, 오른쪽 끝이 1번)
+    bw = 9.6
+    lx0 = 92
+    lx1 = lx0 + 39 * bw
+    deck_top = top + 26
+    rs = 30                        # 핀 줄 간격
+    y0 = deck_top + 22 + 3.5 * rs  # 포켓(기준점) 높이: 1번과 3번 핀 사이
+    sy = 5.7                       # 1피트당 픽셀
+    yb = y0 + 75 * sy + 20
+    d.rounded_rectangle((lx0 - 26, deck_top - 26, lx1 + 26, yb + 34), radius=24, fill=(255, 255, 255))
+    d.rectangle((lx0 - 14, deck_top, lx0 - 2, y0 + 60 * sy), fill=(226, 226, 230))
+    d.rectangle((lx1 + 2, deck_top, lx1 + 14, y0 + 60 * sy), fill=(226, 226, 230))
+    d.rectangle((lx0, deck_top, lx1, y0 + 60 * sy), fill=(250, 244, 234))
+
+    def X(board):
+        return lx1 - (board - 0.5) * bw
+
+    def Y(ft):
+        return y0 + ft * sy
+    # 핀 (위에서 본 모습, 1번 핀이 볼러 쪽)
+    pins = {1: (20, 0), 2: (26, 1), 3: (14, 1), 4: (32, 2), 5: (20, 2), 6: (8, 2),
+            7: (38, 3), 8: (26, 3), 9: (14, 3), 10: (2, 3)}
+    hi = set(spec.get("pins_hi", []))
+    for n, (b, row) in pins.items():
+        bx = X(b)
+        py = y0 + (0.5 - row) * rs
+        r = 10
+        on = n in hi
+        d.ellipse((bx - r, py - r, bx + r, py + r), fill=ORANGE if on else (255, 255, 255),
+                  outline=ORANGE if on else (150, 150, 156), width=3)
+    for n, txt in spec.get("pin_labels", {}).items():
+        b, row = pins[int(n)]
+        bx = X(b)
+        py = y0 + (0.5 - row) * rs
+        fl = font("Bold", 20)
+        d.text((bx + 16, py - 12), txt, font=fl, fill=BINK)
+    # 파울라인
+    d.line((lx0 - 14, Y(60), lx1 + 14, Y(60)), fill=(60, 60, 66), width=4)
+    # 화살표 7개 (45피트)
+    for b in (5, 10, 15, 20, 25, 30, 35):
+        ax, ay = X(b), Y(45)
+        d.polygon([(ax, ay - 12), (ax - 6, ay + 6), (ax + 6, ay + 6)], fill=(170, 170, 176))
+    # 도트 (파울라인 바로 앞, 서는 자리)
+    for ft in (60.9, 75):
+        for b in (3, 5, 8, 11, 14, 20, 26, 29, 32, 35, 37):
+            if ft == 60.9 and b in (8, 14, 26, 32):
+                continue
+            cx_, cy_ = X(b), Y(ft)
+            d.ellipse((cx_ - 3, cy_ - 3, cx_ + 3, cy_ + 3), fill=(170, 170, 176))
+    # 직선 두 개: 포켓에서 서는 자리까지
+    P = spec["pocket"]
+    lv = spec["levels"]
+    far = max(lv, key=lambda v: v["ft"])
+
+    def end(key):
+        return (X(far[key]), Y(far["ft"]))
+    d.line((X(P), y0, *end("before")), fill=(160, 160, 166), width=5)
+    d.line((X(P), y0, *end("after")), fill=ORANGE, width=7)
+    d.ellipse((X(P) - 9, y0 - 9, X(P) + 9, y0 + 9), fill=BINK)
+    fl = font("Bold", 20)
+    d.text((X(P) + 14, y0 + 2), "포켓", font=fl, fill=BINK)
+    for v in lv:
+        yy = Y(v["ft"])
+        xb, xa = X(v["before"]), X(v["after"])
+        d.ellipse((xb - 7, yy - 7, xb + 7, yy + 7), fill=(160, 160, 166))
+        d.ellipse((xa - 8, yy - 8, xa + 8, yy + 8), fill=ORANGE)
+        fm = font("ExtraBold", 24)
+        d.text((lx0 + 6, yy - 34), v["move"], font=fm, fill=ORANGE)
+    # 범례
+    ly_ = yb + 4
+    d.line((lx0, ly_ + 12, lx0 + 36, ly_ + 12), fill=(160, 160, 166), width=5)
+    d.text((lx0 + 46, ly_), "옮기기 전 겨냥선", font=font("SemiBold", 20), fill=BGRAY)
+    d.line((lx0 + 206, ly_ + 12, lx0 + 242, ly_ + 12), fill=ORANGE, width=7)
+    d.text((lx0 + 252, ly_), "옮긴 뒤", font=font("SemiBold", 20), fill=ORANGE)
+    # 오른쪽 목록
+    rx = lx1 + 76
+    ry = top + 30
+    for line in spec["list_title"].split("\n"):
+        d.text((rx, ry), line, font=font("ExtraBold", 30), fill=BINK)
+        ry += 44
+    ry += 22
+    for v in sorted(lv, key=lambda v: v["ft"]):
+        d.text((rx, ry), v["move"], font=font("ExtraBold", 46), fill=ORANGE)
+        d.text((rx + 120, ry + 2), v["name"], font=font("Bold", 30), fill=BINK)
+        d.text((rx + 120, ry + 42), v["dist"], font=font("Medium", 22), fill=BGRAY)
+        ry += 104
+    if spec.get("note"):
+        ry += 6
+        for line in spec["note"].split("\n"):
+            d.text((rx, ry), line, font=font("Medium", 23), fill=BGRAY)
+            ry += 34
+    y = max(yb + 34, ry) + 30
+    d.line((72, y, W - 72, y), fill=LINE, width=2)
+    y += 26
+    d.text((72, y), spec["focus_title"], font=font("ExtraBold", 33), fill=ORANGE)
+    y += 50
+    for line in spec["focus_text"].split("\n"):
+        d.text((72, y), line, font=font("SemiBold", 30), fill=BINK)
+        y += 43
+    if spec.get("todo"):
+        y += 10
+        for line in spec["todo"].split("\n"):
+            d.text((72, y), line, font=font("Medium", 27), fill=(80, 80, 86))
+            y += 38
+    assert y < H - 108, f"글이 출처와 겹쳐요 (y={y})"
+    d.text((72, H - 100), spec["source"], font=font("Medium", 20), fill=BGRAY)
+    d.text((72, H - 64), "@enbowl_korea", font=font("SemiBold", 22), fill=BGRAY)
+    return img
+
+
 def make(spec, root):
     pal = spec.get("palette", {})
+    if spec.get("kind") == "angle":
+        return make_angle(spec, root)
     if spec.get("kind") == "body":
         return make_body(spec, root)
     if spec.get("kind") == "pins":
