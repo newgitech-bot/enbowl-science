@@ -48,12 +48,12 @@ E = lambda n: shots[n][1]  # noqa: E731
 
 captions = [
     (S("hook"), E("hook"), "앤볼과 같이\n*정비표* 분석하기"),
-    (S("distance"), E("dry"), "Oil Pattern Distance\n*40피트*까지 오일"),
+    (S("distance"), S("dry"), "Oil Pattern Distance\n*40피트*까지 오일"),
     (S("volume"), E("volume"), "앞 *18.3* + 뒤 *9.8*\n= 총량 *28.1mL*"),
     (S("brush"), E("brush"), "보드당 *50µL*\n브러시는 *36피트*부터"),
     (S("row1"), E("row1"), "*2L → 2R* 두 번\n74보드 × 50 = *3,700µL*"),
     (S("stop"), E("stop"), "앞으로: *33.5피트*에서\n오일 멈춤"),
-    (S("reverse"), E("reverse"), "돌아오며:\n*28 → 3.3피트*"),
+    (frac("reverse", 0.55), E("reverse"), "돌아오며:\n*28 → 3.3피트*"),
     (S("map"), E("map"), "레인을 위에서 본 그림\n*남색* = 앞뒤 모두"),
     (S("ratio"), E("ratio"), "바깥과 가운데 비율\n오른쪽 *4.29* · 왼쪽 *4.8*"),
     (S("bars"), E("bars"), "보드별 오일 총량\n가운데 *1,200* · 바깥 *100*"),
@@ -67,9 +67,9 @@ summary = {
     "start": S("summary"),
     "result": "2026 KBA 40\n케겔 정비표 한눈에",
     "tips_label": "정비표에서 먼저 볼 세 칸",
-    "tips": ["*길이* 40피트 · 뒤 20피트는 마른 구간", "*총량* 28.1mL · 앞 18.3 + 뒤 9.8", "*바깥과 가운데 비율* 4.29:1 · 왼손 4.8:1"],
-    "note": "비율은 오른손 기준 오른쪽(18L~18R : 3R~7R), 왼손은 왼쪽 숫자",
-    "source": "대한볼링협회 2026 KBA 40 정비표 (Kegel FLEX) · Kegel FLEX 매뉴얼",
+    "tips": ["*길이* 40피트 · 뒤 20피트는 마른 구간", "*총량* 28.1mL · 앞 18.3 + 뒤 9.8", "*바깥과 가운데 비율* 4.29 · 왼손 4.8"],
+    "note": "비율: 가운데 18L~18R 대 바깥 3R~7R (왼손은 3L~7L)",
+    "source": "대한볼링협회 2026 KBA 40 정비표 (Kegel FLEX)",
 }
 ov = {
     "frames": int(round(TOTAL * 24)),
