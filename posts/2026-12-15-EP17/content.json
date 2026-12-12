@@ -4,96 +4,100 @@
  "ep": 17,
  "publish_date": "2026-12-15",
  "kind": "볼·레인·장비",
- "thumb_offset_ms": 2500,
+ "thumb_offset_ms": 3000,
  "overlay": {
-  "frames": 1466,
+  "frames": 1627,
   "captions": [
    {
     "start": 0.0,
-    "end": 4.908,
-    "text": "오일 패턴표,\n*어디부터* 볼까요?"
+    "end": 5.077,
+    "text": "앤볼과 같이\n*정비표* 분석하기"
    },
    {
-    "start": 4.908,
-    "end": 7.508,
-    "text": "예시: 케겔\n*이지 스트리트 V2*"
+    "start": 5.077,
+    "end": 13.12,
+    "text": "Oil Pattern Distance\n*40피트*까지 오일"
    },
    {
-    "start": 7.508,
-    "end": 11.238,
-    "text": "① *패턴 길이*\n39피트"
+    "start": 13.12,
+    "end": 19.087,
+    "text": "앞 *18.3* + 뒤 *9.8*\n= 총량 *28.1mL*"
    },
    {
-    "start": 15.638,
-    "end": 19.789,
-    "text": "② *총 오일량*\n22.4mL"
+    "start": 19.087,
+    "end": 24.648,
+    "text": "보드당 *50µL*\n브러시는 *36피트*부터"
    },
    {
-    "start": 19.789,
-    "end": 25.175,
-    "text": "③ *보드별 그래프*\n가운데 높고 바깥 낮게"
+    "start": 24.648,
+    "end": 32.356,
+    "text": "*2L → 2R* 두 번\n74보드 × 50 = *3,700µL*"
    },
    {
-    "start": 28.755,
-    "end": 32.041,
-    "text": "④ *비율*\n하우스 12:1 · 스포츠 최대 3:1"
+    "start": 32.356,
+    "end": 38.174,
+    "text": "앞으로: *33.5피트*에서\n오일 멈춤"
    },
    {
-    "start": 34.704,
-    "end": 40.704,
-    "text": "⑤ *앞으로 · 돌아오며*\n바르는 구간"
+    "start": 38.174,
+    "end": 42.774,
+    "text": "돌아오며:\n*28 → 3.3피트*"
    },
    {
-    "start": 40.704,
-    "end": 53.459,
-    "text": "실전: *31 법칙*\n길이 − 31 = 보드"
+    "start": 42.774,
+    "end": 47.871,
+    "text": "레인을 위에서 본 그림\n*남색* = 앞뒤 모두"
+   },
+   {
+    "start": 47.871,
+    "end": 54.592,
+    "text": "바깥과 가운데 비율\n오른쪽 *4.29* · 왼쪽 *4.8*"
+   },
+   {
+    "start": 54.592,
+    "end": 60.414,
+    "text": "보드별 오일 총량\n가운데 *1,200* · 바깥 *100*"
    }
   ],
   "chips": [
    {
-    "start": 5.308,
-    "end": 7.508,
-    "text": "Kegel Pattern Library",
+    "start": 0.5,
+    "end": 5.077,
+    "text": "대한볼링협회 2026 KBA 40 · 케겔 정비표",
     "y": 1150
    },
    {
-    "start": 20.989,
-    "end": 25.175,
-    "text": "패턴 시트의 로드 표로 계산해 다시 그림",
+    "start": 19.487,
+    "end": 24.648,
+    "text": "Reverse Brush Drop: 돌아올 때 브러시가 켜지는 거리",
     "y": 1150
    },
    {
-    "start": 32.041,
-    "end": 34.704,
-    "text": "3:1 막대는 모양 예시",
-    "y": 1150
-   },
-   {
-    "start": 41.304,
-    "end": 47.597,
-    "text": "USBC 'Reading the Lane' 의 경험칙",
+    "start": 48.271,
+    "end": 54.592,
+    "text": "오른쪽: 가운데 18L~18R 대 바깥 3R~7R",
     "y": 1150
    }
   ],
   "summary": {
-   "start": 53.459,
-   "result": "패턴표는 *길이*와 *비율*부터\n읽어요",
-   "tips_label": "다음 패턴표에서",
+   "start": 60.414,
+   "result": "2026 KBA 40\n케겔 정비표 한눈에",
+   "tips_label": "정비표에서 먼저 볼 세 칸",
    "tips": [
-    "*길이*: 오일이 끝나는 곳",
-    "*비율*: 높을수록 쉬운 패턴",
-    "*길이 − 31*: 첫 투구 보드"
+    "*길이* 40피트 · 뒤 20피트는 마른 구간",
+    "*총량* 28.1mL · 앞 18.3 + 뒤 9.8",
+    "*바깥과 가운데 비율* 4.29:1 · 왼손 4.8:1"
    ],
-   "note": "예시 Easy Street V2: 39 ft · 22.4 mL · 12.00:1 · 앞 12.8 mL · 뒤 9.6 mL",
-   "source": "Kegel Pattern Library · Kegel 'KOSI Composite Graphs' · USBC 'Reading the Lane'"
+   "note": "비율은 오른손 기준 오른쪽(18L~18R : 3R~7R), 왼손은 왼쪽 숫자",
+   "source": "대한볼링협회 2026 KBA 40 정비표 (Kegel FLEX) · Kegel FLEX 매뉴얼"
   },
   "caption_style": "stroke",
   "subtitles": "auto"
  },
  "source": {
-  "short": "Kegel Easy Street V2 패턴 시트",
-  "citation": "Kegel. Easy Street V2 oil pattern sheet (Kegel Pattern Library). / Kegel. Oil Pattern Graphs: KOSI Composite Graphs. / USBC. Reading the Lane (bowl.com).",
-  "url": "https://www.kegel.net/articles/oil-pattern-kosi-graphs"
+  "short": "대한볼링협회 2026 KBA 40 정비표 (Kegel FLEX)",
+  "citation": "대한볼링협회. 2026 KBA 40 오일 정비표 (Kegel FLEX). / Kegel. FLEX 17-5801 Operator's Manual.",
+  "url": "https://bowling.or.kr"
  },
  "narration": {
   "voice": "clone",
