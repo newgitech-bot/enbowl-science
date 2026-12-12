@@ -17,7 +17,7 @@ BOWLING SCIENCE EP.17 | 레인 오일
 
 정비기는 앞으로 가며 28피트까지 12.8mL, 돌아오며 33피트부터 6피트까지 9.6mL를 발라요.
 
-어디를 노릴지는 USBC가 소개하는 '31 법칙'으로 감을 잡을 수 있어요. 패턴 길이에서 31을 빼면 볼이 오일을 빠져나갈 보드가 대략 나와요. 39피트면 8번 보드쯤이에요.
+노릴 곳은 USBC가 소개하는 '31 법칙'으로 잡아요. 패턴 길이에서 31을 빼면 볼이 오일을 빠져나갈 보드가 대략 나와요. 39피트면 8번 보드쯤이에요.
 
 그러니 다음 패턴표에서는 길이와 비율부터 확인하고, 첫 몇 프레임은 그 보드 근처로 볼을 내보내 보세요. 볼 반응을 보고 서는 자리를 옮기면 돼요.
 
@@ -25,4 +25,4 @@ BOWLING SCIENCE EP.17 | 레인 오일
 
 출처: Kegel. Easy Street V2 (Kegel Pattern Library). / Kegel. Oil Pattern Graphs: KOSI Composite Graphs. / USBC. Reading the Lane. / USBC (2014). Sport Bowling Manual.
 
-#볼링 #볼링사이언스 #오일패턴 #레인오일 #볼링레슨 #볼링공부 #볼링동호인 #앤볼 #Enbowl
+#볼링 #볼링사이언스 #오일패턴 #레인오일 #볼링레슨 #볼링동호인 #앤볼 #Enbowl
