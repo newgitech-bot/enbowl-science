@@ -605,20 +605,21 @@ def frame(f):
         sign("r3", (X0 - 0.2, 1.5, 1.85), ease_out((t - 1.0) / 0.3))
         look2((X0 - 1.2, -2.6, 1.6), (X0, 1.2, 0.7), 30, roll=8 + whip(t, -12))
     elif name == "passes":
-        # 앞으로: 0.3~2.6s 에 0 → 39 ft (오일은 28 ft 까지), 돌아옴: 3.0~5.6s 34 → 0 ft (오일 33 → 6 ft)
-        fwd = smooth((t - 0.3) / 2.3) * 39
-        back = 34 - smooth((t - 3.0) / 2.6) * 34
-        if t < 3.0:
+        # 앞으로: 0.05~0.45 dur 에 0 → 39 ft (오일은 28 ft 까지), 돌아옴: 0.5~0.95 dur 에 34 → 0 ft (오일 33 → 6 ft)
+        tb = dur * 0.5
+        fwd = smooth((t - dur * 0.05) / (dur * 0.4)) * 39
+        back = 34 - smooth((t - tb) / (dur * 0.45)) * 34
+        if t < tb:
             my = fwd
             oil("oil_fwd", min(fwd, 28.0))
         else:
             my = back
             oil("oil_fwd", 28.0)
             oil("oil_rev", 33.0, max(back, 6.0) if back < 33 else 33.0)
-        MACH.location = (X0, my * FT + 0.38 * (1 if t < 3.0 else -1), 0)
-        MACH.rotation_euler = (0, 0, 0 if t < 3.0 else R(180))
-        if t > 1.6 and t < 3.4:
-            sign("ft28", (X0 - 1.25, 28 * FT, 0.55), ease_out((t - 1.6) / 0.3), R(-90) + R(40))
+        MACH.location = (X0, my * FT + 0.38 * (1 if t < tb else -1), 0)
+        MACH.rotation_euler = (0, 0, 0 if t < tb else R(180))
+        if dur * 0.28 < t < dur * 0.55:
+            sign("ft28", (X0 - 1.25, 28 * FT, 0.55), ease_out((t - dur * 0.28) / 0.3), R(-90) + R(40))
         c, tc = cut(t, [dur * 0.5])
         if c == 0:   # 정비기 옆 추적
             my_ = MACH.location.y
@@ -684,6 +685,8 @@ def thumb():
     ceiling(True)
     for J in CH.values():
         J["root"].location = HIDE
+    for o in (BALL, BALL_E, SCREEN, EASEL, MACH, CYL, LIQ, DRY, LINE39, MARK8, ARROW):
+        o.location = HIDE
     oil("oil_all", 39)
     bars(9.0, "ratio")
     look2((X0, -3.0, 1.0), (X0, 1.2, 0.95), 34)

@@ -1,0 +1,65 @@
+{
+ "shots": [
+  {
+   "name": "hook",
+   "start": 0.0,
+   "end": 4.908
+  },
+  {
+   "name": "sheet",
+   "start": 4.908,
+   "end": 7.508
+  },
+  {
+   "name": "length",
+   "start": 7.508,
+   "end": 11.238
+  },
+  {
+   "name": "dry",
+   "start": 11.238,
+   "end": 15.638
+  },
+  {
+   "name": "volume",
+   "start": 15.638,
+   "end": 19.789
+  },
+  {
+   "name": "graph",
+   "start": 19.789,
+   "end": 25.175
+  },
+  {
+   "name": "ratio",
+   "start": 25.175,
+   "end": 31.141
+  },
+  {
+   "name": "sport",
+   "start": 31.141,
+   "end": 34.704
+  },
+  {
+   "name": "passes",
+   "start": 34.704,
+   "end": 40.704
+  },
+  {
+   "name": "rule",
+   "start": 40.704,
+   "end": 47.597
+  },
+  {
+   "name": "apply",
+   "start": 47.597,
+   "end": 53.459
+  },
+  {
+   "name": "summary",
+   "start": 53.459,
+   "end": 61.088
+  }
+ ],
+ "total": 61.09
+}

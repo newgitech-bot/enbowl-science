@@ -1,0 +1,102 @@
+{
+ "format": "reel",
+ "style": "block-character",
+ "ep": 17,
+ "publish_date": "2026-12-15",
+ "kind": "볼·레인·장비",
+ "thumb_offset_ms": 2500,
+ "overlay": {
+  "frames": 1466,
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 4.908,
+    "text": "오일 패턴표,\n*어디부터* 볼까요?"
+   },
+   {
+    "start": 4.908,
+    "end": 7.508,
+    "text": "예시: 케겔\n*이지 스트리트 V2*"
+   },
+   {
+    "start": 7.508,
+    "end": 15.638,
+    "text": "① *패턴 길이*\n39피트"
+   },
+   {
+    "start": 15.638,
+    "end": 19.789,
+    "text": "② *총 오일량*\n22.4mL"
+   },
+   {
+    "start": 19.789,
+    "end": 25.175,
+    "text": "③ *보드별 그래프*\n가운데 높고 바깥 낮게"
+   },
+   {
+    "start": 25.175,
+    "end": 34.704,
+    "text": "④ *비율*\n하우스 12:1 · 스포츠 최대 3:1"
+   },
+   {
+    "start": 34.704,
+    "end": 40.704,
+    "text": "⑤ *앞으로 · 돌아오며*\n바르는 구간"
+   },
+   {
+    "start": 40.704,
+    "end": 53.459,
+    "text": "실전: *31 법칙*\n길이 − 31 = 보드"
+   }
+  ],
+  "chips": [
+   {
+    "start": 5.308,
+    "end": 7.508,
+    "text": "Kegel Pattern Library",
+    "y": 1150
+   },
+   {
+    "start": 20.989,
+    "end": 25.175,
+    "text": "패턴 시트의 로드 표로 계산해 다시 그림",
+    "y": 1150
+   },
+   {
+    "start": 32.041,
+    "end": 34.704,
+    "text": "3:1 막대는 모양 예시",
+    "y": 1150
+   },
+   {
+    "start": 41.304,
+    "end": 47.597,
+    "text": "USBC 'Reading the Lane' 의 경험칙",
+    "y": 1150
+   }
+  ],
+  "summary": {
+   "start": 53.459,
+   "result": "패턴표는 *길이*와 *비율*부터\n읽어요",
+   "tips_label": "다음 패턴표에서",
+   "tips": [
+    "*길이*: 오일이 끝나는 곳",
+    "*비율*: 높을수록 쉬운 패턴",
+    "*길이 − 31*: 첫 투구 보드"
+   ],
+   "note": "예시 Easy Street V2: 39 ft · 22.4 mL · 12.00:1 · 앞 12.8 mL · 뒤 9.6 mL",
+   "source": "Kegel Pattern Library · Kegel 'KOSI Composite Graphs' · USBC 'Reading the Lane'"
+  },
+  "caption_style": "stroke",
+  "subtitles": "auto"
+ },
+ "source": {
+  "short": "Kegel Easy Street V2 패턴 시트",
+  "citation": "Kegel. Easy Street V2 oil pattern sheet (Kegel Pattern Library). / Kegel. Oil Pattern Graphs: KOSI Composite Graphs. / USBC. Reading the Lane (bowl.com).",
+  "url": "https://www.kegel.net/articles/oil-pattern-kosi-graphs"
+ },
+ "narration": {
+  "voice": "clone",
+  "dir": "narration_clone"
+ }
+}

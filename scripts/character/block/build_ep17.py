@@ -10,8 +10,8 @@ from pathlib import Path
 POST = Path("posts/2026-12-15-EP17")
 NDIR = Path(sys.argv[1]) if len(sys.argv) > 1 else POST / "narration_clone"
 # 장면별 최소 길이(초)
-BASE = [("hook", 5.0), ("sheet", 3.4), ("length", 5.0), ("dry", 5.6), ("volume", 4.0), ("graph", 5.4), ("ratio", 6.0),
-        ("sport", 4.0), ("passes", 7.0), ("rule", 8.0), ("apply", 6.4), ("summary", 8)]
+BASE = [("hook", 3.6), ("sheet", 2.6), ("length", 3.6), ("dry", 4.4), ("volume", 3.2), ("graph", 3.8), ("ratio", 4.6),
+        ("sport", 3.2), ("passes", 6.0), ("rule", 6.0), ("apply", 5.6), ("summary", 7.5)]
 LEAD = 0.12
 nd = json.load(open(NDIR / "durations.json"))
 info = {d["scene"]: d for d in nd}
@@ -121,8 +121,8 @@ ev += [["pop", at("ratio", 0.45), 1.0], ["whoosh", round(frac("ratio", 0.6) - 0.
 # sport: 막대가 낮아짐
 ev += [["drip", at("sport", 0.3), 0.7], ["pop", at("sport", 1.0), 0.9]]
 # passes: 정비기 왕복
-ev += [["roll", at("passes", 0.3), 0.5], ["pop", at("passes", 1.65), 0.8], ["thud", at("passes", 2.7), 0.6],
-       ["roll", at("passes", 3.0), 0.5], ["whoosh", round(frac("passes", 0.5) - 0.1, 3), 0.7]]
+ev += [["roll", at("passes", 0.3), 0.5], ["pop", round(frac("passes", 0.3), 3), 0.8], ["thud", round(frac("passes", 0.45), 3), 0.6],
+       ["roll", round(frac("passes", 0.5), 3), 0.5], ["whoosh", round(frac("passes", 0.5) - 0.1, 3), 0.7]]
 # rule: 손 들기 → 루키 → 화면 접사(답)
 ev += [["pop", at("rule", 0.35), 0.8], ["whoosh", round(frac("rule", 0.38) - 0.1, 3), 0.6],
        ["whoosh", round(frac("rule", 0.55) - 0.1, 3), 0.7], ["chime", round(frac("rule", 0.55) + 0.1, 3), 0.8]]
