@@ -3,88 +3,88 @@
   {
    "name": "hook",
    "start": 0.0,
-   "end": 4.512
+   "end": 4.989
   },
   {
    "name": "distance",
-   "start": 4.512,
-   "end": 9.857
+   "start": 4.989,
+   "end": 9.99
   },
   {
    "name": "dry",
-   "start": 9.857,
-   "end": 16.152
+   "start": 9.99,
+   "end": 16.111
   },
   {
    "name": "machine",
-   "start": 16.152,
-   "end": 21.232
+   "start": 16.111,
+   "end": 21.111
   },
   {
    "name": "volume",
-   "start": 21.232,
-   "end": 28.534
+   "start": 21.111,
+   "end": 27.678
   },
   {
    "name": "board",
-   "start": 28.534,
-   "end": 36.267
+   "start": 27.678,
+   "end": 35.247
   },
   {
    "name": "brush",
-   "start": 36.267,
-   "end": 39.962
+   "start": 35.247,
+   "end": 39.052
   },
   {
    "name": "tables",
-   "start": 39.962,
-   "end": 45.733
+   "start": 39.052,
+   "end": 44.43
   },
   {
    "name": "row1",
-   "start": 45.733,
-   "end": 51.765
+   "start": 44.43,
+   "end": 50.612
   },
   {
    "name": "calc",
-   "start": 51.765,
-   "end": 56.64
+   "start": 50.612,
+   "end": 55.632
   },
   {
    "name": "narrow",
-   "start": 56.64,
-   "end": 64.06
+   "start": 55.632,
+   "end": 63.653
   },
   {
    "name": "reverse",
-   "start": 64.06,
-   "end": 68.103
+   "start": 63.653,
+   "end": 67.253
   },
   {
    "name": "map",
-   "start": 68.103,
-   "end": 76.097
+   "start": 67.253,
+   "end": 75.628
   },
   {
    "name": "ratio",
-   "start": 76.097,
-   "end": 82.268
+   "start": 75.628,
+   "end": 81.682
   },
   {
    "name": "hard",
-   "start": 82.268,
-   "end": 86.63
+   "start": 81.682,
+   "end": 85.517
   },
   {
    "name": "bars",
-   "start": 86.63,
-   "end": 95.967
+   "start": 85.517,
+   "end": 95.31
   },
   {
    "name": "summary",
-   "start": 95.967,
-   "end": 103.265
+   "start": 95.31,
+   "end": 102.608
   }
  ],
- "total": 103.27
+ "total": 102.61
 }

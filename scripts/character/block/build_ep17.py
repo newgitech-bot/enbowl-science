@@ -1,4 +1,4 @@
-"""EP.17 (케겔 정비표 읽기, 대한볼링협회 2026 KBA 40) 타임라인·오버레이·오디오를 나레이션 길이에 맞춰 만든다.
+"""EP.17 (케겔 정비표 읽기, 2026 JINSEUNG A TYPE) 타임라인·오버레이·오디오를 나레이션 길이에 맞춰 만든다.
 사용법: python scripts/character/block/build_ep17.py [NARRATION_DIR]
 결과: posts/2026-12-15-EP17/timeline.json, content.json(overlay), audio.json
 같은 문단(durations.json 의 para) 안의 다음 줄은 0.3초 뒤에 이어지고, 문단 사이는 0.65초 쉰다.
@@ -54,7 +54,7 @@ captions = [
 ]
 CY = 1150
 chips = [
-    (at("hook", 0.5), E("hook"), "대한볼링협회 2026 KBA 40 · 케겔 정비표", CY),
+    (at("hook", 0.5), E("hook"), "2026 JINSEUNG A TYPE · 케겔 정비표", CY),
     (S("distance"), E("dry"), "① Oil Pattern Distance = 오일 길이", CY),
     (S("machine"), E("machine"), "정비기는 갈 때 한 번 · 올 때 한 번", CY),
     (S("volume"), E("volume"), "② Forward + Reverse = Volume(총량)", CY),
@@ -64,18 +64,18 @@ chips = [
     (S("row1"), E("row1"), "START~STOP = 바르는 범위 · LOADS = 횟수", CY),
     (S("calc"), E("calc"), "CROSSED · T.OIL = 지나간 보드 · 오일량", CY),
     (S("narrow"), E("narrow"), "LOADS 0 = 오일 없이 지나가요", CY),
-    (S("reverse"), E("reverse"), "올 때: 28 → 3.3피트", CY),
+    (S("reverse"), E("reverse"), "올 때: 38 → 5피트", CY),
     (S("map"), E("map"), "⑥ 레인 그림: 세로 거리 · 가로 보드", CY),
     (S("ratio"), E("hard"), "⑦ Track Zone Ratio = 바깥과 가운데 비율", CY),
     (S("bars"), E("bars"), "⑧ 보드별 오일 총량 = 쓸어 모은 모양", CY),
 ]
 summary = {
     "start": S("summary"),
-    "result": "2026 KBA 40\n케겔 정비표 한눈에",
+    "result": "2026 JINSEUNG A TYPE\n케겔 정비표 한눈에",
     "tips_label": "정비표에서 먼저 볼 세 칸",
-    "tips": ["*길이* 40피트 · 뒤 20피트는 마른 구간", "*총량* 28.1mL · 갈 때 18.3 + 올 때 9.8", "*바깥과 가운데 비율* 4.29 · 왼손 4.8"],
+    "tips": ["*길이* 45피트 · 뒤 15피트는 마른 구간", "*총량* 29.5mL · 갈 때 19.05 + 올 때 10.45", "*바깥과 가운데 비율* 7.5 · 왼손 9"],
     "note": "비율: 가운데 18L~18R 대 바깥 3R~7R (왼손은 3L~7L)",
-    "source": "대한볼링협회 2026 KBA 40 정비표 (Kegel FLEX)",
+    "source": "2026 JINSEUNG A TYPE 정비표 (Kegel FLEX)",
 }
 ov = {
     "frames": int(round(TOTAL * 24)),
@@ -91,9 +91,9 @@ c.update({
     "format": "reel", "style": "block-character", "ep": 17, "publish_date": "2026-12-15", "kind": "볼·레인·장비",
     "thumb_offset_ms": 6000, "overlay": ov,
     "source": {
-        "short": "대한볼링협회 2026 KBA 40 정비표 (Kegel FLEX)",
-        "citation": "대한볼링협회. 2026 KBA 40 오일 정비표 (Kegel FLEX). / Kegel. FLEX 17-5801 Operator's Manual.",
-        "url": "https://bowling.or.kr",
+        "short": "2026 JINSEUNG A TYPE 정비표 (Kegel FLEX)",
+        "citation": "2026 JINSEUNG A TYPE 오일 정비표 (Kegel FLEX). / Kegel. FLEX 17-5801 Operator's Manual.",
+        "url": "https://www.kegel.net/articles/oil-pattern-kosi-graphs",
     },
     "narration": {"voice": "clone", "dir": NDIR.name},
 })

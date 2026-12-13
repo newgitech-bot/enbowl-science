@@ -1,9 +1,9 @@
-"""EP.17 케겔 정비표 분석하기 (대한볼링협회 2026 KBA 40) 릴스 애니메이션. 샷 타이밍은 timeline.json(초 단위)을 따른다.
+"""EP.17 케겔 정비표 분석하기 (2026 JINSEUNG A TYPE, 2026-12-13 준서님이 KBA 40 대신 이 패턴으로 바꿈) 릴스 애니메이션. 샷 타이밍은 timeline.json(초 단위)을 따른다.
 사용법: python anim_ep17.py TIMELINE.json OUT_DIR FRAMES   (FRAMES 예: 0,5,10 또는 0-100 또는 thumb)
 환경변수: RW, RH (해상도), SPP (샘플 수)
 
 형식(2026-12-13 준서님 결정):
-- 화면은 항상 정비표로 꽉 찬다(배경 없음). 원본 정비표(assets/kba40/kegel_kba40_hi.png, Kegel FLEX 시트, 450dpi)를
+- 화면은 항상 정비표로 꽉 찬다(배경 없음). 원본 정비표(assets/oilsheets/jinseung_a_type.png, Kegel FLEX 시트, 450dpi)를
   세워 둔 평면에 그림자·조명 없이 원본 색 그대로(Emission) 붙이고, 정면 직교(ORTHO) 카메라로 본다.
   카메라 틀은 종이 밖으로 나가지 않게 막는다.
 - 학사모를 쓴 작은 앤볼이 중력 없이 떠서 숫자 사이를 날아다니며 노란 손가락 지시봉으로 짚는다. 짚는 칸에 주황 테두리.
@@ -38,7 +38,8 @@ PW, PH = 6.37, 8.25            # 시트 크기(m). 축소 이미지 637x825 px �
 ASPECT = 9 / 16
 
 # ---------------- 정비표 (원본 색 그대로) ----------------
-IMG = os.path.join(W.ROOT, "assets/kba40/kegel_kba40_hi.png")
+IMG = os.path.join(W.ROOT, "assets/oilsheets/jinseung_a_type.png")
+DIST, STOP, RDROP, RLO = 45.0, 42.5, 38.0, 5.0    # 패턴 길이, 앞으로 오일 멈춤, 리버스 브러시 드롭(=돌아오며 오일 시작), 돌아오며 오일 끝
 
 
 def flat_mat(path, name):
@@ -70,18 +71,18 @@ def P(x, y, depth=0.0):
 F = {   # 짚는 묶음 = 영어 이름 + 숫자 (2026-12-13 준서님: 숫자 옆 영어까지 카메라에 담기)
     "dist": (130, 71, 1.88, 0.18), "brushd": (316, 71, 1.66, 0.18), "opb": (522, 71, 1.99, 0.18),
     "fwd": (128, 86, 1.84, 0.18), "rev": (316, 86, 1.66, 0.18), "vol": (522, 86, 1.99, 0.18),
-    "dry": (505, 237, 1.62, 1.8), "boards": (505, 140, 1.62, 0.22), "map": (505, 413, 1.62, 5.4),
+    "dry": (505, 215, 1.62, 1.35), "boards": (505, 140, 1.62, 0.22), "map": (505, 413, 1.62, 5.4),
     "ftab": (204, 172, 3.3, 0.98), "rtab": (204, 346, 3.3, 0.7),
     "r1lr": (89, 133, 1.05, 0.27), "r1ld": (125, 133, 0.34, 0.27),
     "r1cr": (205, 133, 0.42, 0.27), "r1to": (307, 133, 0.4, 0.27),
-    "r2_8": (204, 180, 3.1, 0.8), "r6end": (260, 191, 0.34, 0.12),
+    "r2_8": (204, 175, 3.1, 0.65), "r6end": (260, 191, 0.34, 0.12),
     "ratioR": (393, 650, 0.52, 0.5), "ratioL": (124, 650, 0.58, 0.5), "ratiorow": (250, 650, 3.45, 0.5),
     "legend": (373, 510, 0.5, 0.5), "bars": (345, 742, 5.4, 1.15), "barsC": (330, 718, 2.7, 0.5),
-    "barsO": (125, 770, 0.75, 0.3),
+    "barsO": (112, 785, 0.62, 0.22),
 }
 # 지시봉 끝이 닿을 곳(숫자 아래쪽, 축소 이미지 px). 없으면 묶음 아래 가운데.
 TIP = {"dist": (214, 79), "brushd": (389, 79), "opb": (605, 79), "fwd": (198, 94), "rev": (378, 94), "vol": (602, 94),
-       "r1lr": (80, 144), "r1ld": (125, 144), "r1cr": (215, 144), "r1to": (307, 144), "r2_8": (330, 216),
+       "r1lr": (80, 144), "r1ld": (125, 144), "r1cr": (215, 144), "r1to": (307, 144), "r2_8": (330, 206),
        "r6end": (260, 197), "ratioR": (393, 673), "ratioL": (124, 673), "ratiorow": (420, 673),
        "ftab": (330, 214), "rtab": (330, 376)}
 # 두 번째 테두리(표 머리줄 등)
@@ -164,7 +165,7 @@ for k in (-1, 1):
     W.box((0.62 * k, -0.04, -0.06), (0.08, 0.02, 0.06), (60, 230, 120), 0.0, emit=3.0, P=MACH)
 BRUSH = W.box(HIDE, (MW, 0.02, 0.05), (60, 230, 120), 0.0, emit=2.5)
 
-# 흐린 막 (0~40 ft 를 덮었다가 정비기가 지나가면 걷힌다)
+# 흐린 막 (0~DIST ft 를 덮었다가 정비기가 지나가면 걷힌다)
 mm = bpy.data.materials.new("mask")
 mm.use_nodes = True
 nt = mm.node_tree
@@ -421,33 +422,33 @@ def frame(f):
         t_up0, t_up1 = 0.6, dur * 0.48
         t_dn0, t_dn1 = dur * 0.55, dur - 0.25
         if tt < t_dn0:
-            ft = smooth((tt - t_up0) / (t_up1 - t_up0)) * 40
+            ft = smooth((tt - t_up0) / (t_up1 - t_up0)) * DIST
             mach_at(ft)
-            mask(ft, 40.0)
+            mask(ft, DIST)
         else:
-            ft = 40 - smooth((tt - t_dn0) / (t_dn1 - t_dn0)) * 40
-            mach_at(ft, back=True, brush=ft <= 36)
+            ft = DIST - smooth((tt - t_dn0) / (t_dn1 - t_dn0)) * DIST
+            mach_at(ft, back=True, brush=ft <= RDROP)
         HL[0].hide()
     elif name == "narrow" and cur[3] == "map":
         t0 = cur[0] - a
-        ft = smooth((tt - t0 - 0.4) / max(0.5, dur - t0 - 0.6)) * 40
+        ft = smooth((tt - t0 - 0.4) / max(0.5, dur - t0 - 0.6)) * DIST
         mach_at(ft)
-        if ft > 33.5:
-            LINE335.location = (P((MAPX0 + MAPX1) / 2, 0).x, -0.06, P(0, map_y(33.5)).z)
+        if ft > STOP:
+            LINE335.location = (P((MAPX0 + MAPX1) / 2, 0).x, -0.06, P(0, map_y(STOP)).z)
         HL[0].hide()
     elif name == "reverse":
-        ft = 40 - smooth((tt - 0.2) / max(0.5, dur - 0.4)) * 40
-        mach_at(ft, back=True, brush=ft <= 36)
+        ft = DIST - smooth((tt - 0.2) / max(0.5, dur - 0.4)) * DIST
+        mach_at(ft, back=True, brush=ft <= RDROP)
         LINE335.location = HIDE
-        if ft < 28:     # 돌아오며 바르는 28 → 3.3 ft 띠
-            lo = max(ft, 3.3)
-            z0, z1 = P(0, map_y(lo)).z, P(0, map_y(28)).z
+        if ft < RDROP:     # 돌아오며 바르는 RDROP → RLO ft 띠
+            lo = max(ft, RLO)
+            z0, z1 = P(0, map_y(lo)).z, P(0, map_y(RDROP)).z
             HL[0].set(P((MAPX0 + MAPX1) / 2, 0).x, (z0 + z1) / 2, MW + 0.1, z1 - z0)
         else:
             HL[0].hide()
     elif name == "map" and cur[3] == "legend":
         cx, cz, w_, h_ = fpos("map")
-        HL[1].set(P(505, 0).x, P(0, map_y(16)).z, 0.95, 2.7)   # 남색 부분
+        HL[1].set(P(505, 0).x, P(0, map_y(19)).z, 0.95, 3.4)   # 남색 부분
     set_cam(*cc)
 
 

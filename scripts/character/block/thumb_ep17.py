@@ -43,7 +43,7 @@ def stroke_text(xy, parts, size, anchor_center=True):
 
 
 stroke_text((0, 290), [("대회 오일 정비표", WHITE)], 96)
-stroke_text((0, 410), [("40", YEL), (" · ", WHITE), ("28.1", YEL), (" · ", WHITE), ("4.29", YEL)], 136)
+stroke_text((0, 410), [("45", YEL), (" · ", WHITE), ("29.5", YEL), (" · ", WHITE), ("7.5", YEL)], 136)
 stroke_text((0, 580), [("무슨 뜻일까요?", WHITE)], 104)
 
 # 칩: 1레인 · 2레인 · 원페어
@@ -56,7 +56,7 @@ for t, c in chips:
     d.rounded_rectangle((x, y, x + w, y + 92), radius=46, fill=c, outline=WHITE, width=5)
     d.text((x + 32, y + 18), t, font=f, fill=WHITE)
     x += w + 18
-d.text((72, 1405), "KBA 40 케겔 정비표 분석", font=font("Bold", 46), fill=WHITE, stroke_width=5, stroke_fill=NAVY)
+d.text((72, 1405), "케겔 정비표 분석하기", font=font("Bold", 46), fill=WHITE, stroke_width=5, stroke_fill=NAVY)
 
 # 앤볼은 bg.png 안에 있다 (정비표 위 학사모 앤볼)
 im.convert("RGB").save(out, quality=92)
