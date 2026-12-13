@@ -67,18 +67,27 @@ def P(x, y, depth=0.0):
 
 
 # 짚는 곳: (중심 x, 중심 y, 테두리 폭 m, 높이 m)  ※ 축소 이미지 637x825 기준 좌표
-F = {
-    "dist": (213, 71, 0.36, 0.17), "brushd": (389, 71, 0.32, 0.17), "opb": (604, 71, 0.52, 0.17),
-    "fwd": (200, 86, 0.62, 0.17), "rev": (378, 86, 0.56, 0.17), "vol": (602, 86, 0.64, 0.17),
+F = {   # 짚는 묶음 = 영어 이름 + 숫자 (2026-12-13 준서님: 숫자 옆 영어까지 카메라에 담기)
+    "dist": (130, 71, 1.88, 0.18), "brushd": (316, 71, 1.66, 0.18), "opb": (522, 71, 1.99, 0.18),
+    "fwd": (128, 86, 1.84, 0.18), "rev": (316, 86, 1.66, 0.18), "vol": (522, 86, 1.99, 0.18),
     "dry": (505, 237, 1.62, 1.8), "boards": (505, 140, 1.62, 0.22), "map": (505, 413, 1.62, 5.4),
     "ftab": (204, 172, 3.3, 0.98), "rtab": (204, 346, 3.3, 0.7),
-    "r1": (204, 138.5, 3.1, 0.13), "r1lr": (74, 138.5, 0.62, 0.13), "r1ld": (125, 138.5, 0.26, 0.13),
-    "r1cr": (215, 138.5, 0.3, 0.13), "r1to": (307, 138.5, 0.42, 0.13),
-    "r2_8": (204, 180, 3.1, 0.8), "r6end": (260, 191, 0.32, 0.12), "r78ld": (125, 207, 0.26, 0.24),
-    "ratioR": (393, 666, 0.52, 0.16), "ratioL": (123.5, 666, 0.52, 0.16), "ratiorow": (250, 650, 3.45, 0.5),
+    "r1lr": (89, 133, 1.05, 0.27), "r1ld": (125, 133, 0.34, 0.27),
+    "r1cr": (205, 133, 0.42, 0.27), "r1to": (307, 133, 0.4, 0.27),
+    "r2_8": (204, 180, 3.1, 0.8), "r6end": (260, 191, 0.34, 0.12),
+    "ratioR": (393, 650, 0.52, 0.5), "ratioL": (124, 650, 0.58, 0.5), "ratiorow": (250, 650, 3.45, 0.5),
     "legend": (373, 510, 0.5, 0.5), "bars": (345, 742, 5.4, 1.15), "barsC": (330, 718, 2.7, 0.5),
     "barsO": (125, 770, 0.75, 0.3),
 }
+# 지시봉 끝이 닿을 곳(숫자 아래쪽, 축소 이미지 px). 없으면 묶음 아래 가운데.
+TIP = {"dist": (214, 79), "brushd": (389, 79), "opb": (605, 79), "fwd": (198, 94), "rev": (378, 94), "vol": (602, 94),
+       "r1lr": (80, 144), "r1ld": (125, 144), "r1cr": (215, 144), "r1to": (307, 144), "r2_8": (330, 216),
+       "r6end": (260, 197), "ratioR": (393, 673), "ratioL": (124, 673), "ratiorow": (420, 673),
+       "ftab": (330, 214), "rtab": (330, 376)}
+# 두 번째 테두리(표 머리줄 등)
+HDR = {"r6end": (260, 128, 0.34, 0.12)}
+# 옆에서 짚는 곳(레인 그림·막대그래프·범례). 나머지는 묶음 아래에 떠서 지시봉을 위로 든다.
+SIDE_KEYS = ("dry", "map", "boards", "legend", "bars", "barsC", "barsO")
 MAPX0, MAPX1 = 427, 582
 
 
@@ -225,30 +234,30 @@ def fpos(key):
 # ---- 비트: (장면, 시작(장면 안 비율), 짚을 곳, 지시봉 쪽 'R'=앤볼이 오른쪽에서 왼쪽을 짚음 / 'L', 카메라 높이, 카메라 중심 키(없으면 짚을 곳)) ----
 BEATS = [
     ("hook", 0.0, None, "R", PH, "full"),
-    ("hook", 0.55, "dist", "R", 3.2, None),
-    ("distance", 0.0, "dist", "R", 2.0, None),
+    ("hook", 0.55, "dist", "R", 3.4, None),
+    ("distance", 0.0, "dist", "R", 2.6, None),
     ("dry", 0.0, "dry", "L", 3.6, None),
     ("machine", 0.0, "map", "L", 5.4, "mapwork"),
-    ("volume", 0.0, "fwd", "R", 2.4, None),
-    ("volume", 0.36, "rev", "R", 2.4, None),
-    ("volume", 0.66, "vol", "L", 2.4, None),
+    ("volume", 0.0, "fwd", "R", 2.6, None),
+    ("volume", 0.36, "rev", "R", 2.6, None),
+    ("volume", 0.66, "vol", "L", 2.6, None),
     ("board", 0.0, "boards", "L", 3.0, None),
-    ("board", 0.45, "opb", "L", 2.2, None),
-    ("brush", 0.0, "brushd", "R", 2.0, None),
+    ("board", 0.45, "opb", "L", 2.6, None),
+    ("brush", 0.0, "brushd", "R", 2.6, None),
     ("tables", 0.0, "ftab", "R", 4.6, "tables"),
     ("tables", 0.55, "rtab", "R", 4.6, "tables"),
-    ("row1", 0.0, "r1lr", "R", 2.2, "r1left"),
-    ("row1", 0.55, "r1ld", "R", 2.2, "r1left"),
+    ("row1", 0.0, "r1lr", "R", 2.6, None),
+    ("row1", 0.55, "r1ld", "R", 2.6, None),
     ("calc", 0.0, "r1cr", "R", 2.4, None),
     ("calc", 0.5, "r1to", "R", 2.4, None),
     ("narrow", 0.0, "r2_8", "R", 3.0, None),
-    ("narrow", 0.3, "r6end", "R", 2.6, "r2_8"),
+    ("narrow", 0.3, "r6end", "R", 2.6, None),
     ("narrow", 0.55, "map", "L", 5.4, "mapwork"),
     ("reverse", 0.0, "map", "L", 5.4, "mapwork"),
     ("map", 0.0, "map", "L", 6.8, "mapwide"),
     ("map", 0.62, "legend", "R", 6.8, "mapwide"),
-    ("ratio", 0.0, "ratioR", "R", 2.4, None),
-    ("ratio", 0.55, "ratioL", "R", 2.4, None),
+    ("ratio", 0.0, "ratioR", "R", 2.6, None),
+    ("ratio", 0.55, "ratioL", "R", 2.6, None),
     ("hard", 0.0, "ratiorow", "R", 3.4, None),
     ("bars", 0.0, "bars", "R", 4.2, None),
     ("bars", 0.45, "barsC", "R", 4.2, "bars"),
@@ -269,33 +278,48 @@ def beat_time(b):
 BT = [(beat_time(b),) + b for b in BEATS]
 
 
+UP_DX, UP_DZ = 0.507, 0.709    # 팔을 위로 든 자세(140도)에서 몸 기준점 → 지시봉 끝
+
+
 def char_target(b):
-    """비트에서 앤볼이 떠 있을 자리 (x, z), 지시봉 쪽"""
+    """비트에서 앤볼이 떠 있을 자리 (x, z), 지시봉 쪽, 자세('up' 위로 / 'side' 옆으로)"""
     _, _, _, key, side, _, _ = b
     if key is None:
         q = P(400, 300) if b[1] == "hook" else P(560, 760)
-        return Vector((q.x, 0, q.z)), side
+        return Vector((q.x, 0, q.z)), side, "side"
     cx, cz, w_, h_ = fpos(key)
-    if key in ("dry", "map"):        # 레인 그림은 왼쪽에서 오른쪽으로 짚는다
+    if key in ("dry", "map", "boards"):        # 레인 그림은 왼쪽에서 오른쪽으로 짚는다
         tz = cz + (h_ * 0.25 if key == "map" else 0.0)
-        return Vector((P(MAPX0, 0).x - REACH + 0.02, 0, tz - LIFT)), "L"
-    if key in CHAR_AT:
-        q = P(*CHAR_AT[key])
-        return Vector((q.x, 0, q.z - LIFT)), side
-    edge = cx + w_ / 2 if side == "R" else cx - w_ / 2
-    x = edge + REACH - 0.02 if side == "R" else edge - REACH + 0.02
-    return Vector((x, 0, cz - LIFT)), side
+        return Vector((P(MAPX0, 0).x - REACH + 0.02, 0, tz - LIFT)), "L", "side"
+    if key in SIDE_KEYS:
+        if key in CHAR_AT:
+            q = P(*CHAR_AT[key])
+            return Vector((q.x, 0, q.z - LIFT)), side, "side"
+        edge = cx + w_ / 2 if side == "R" else cx - w_ / 2
+        x = edge + REACH - 0.02 if side == "R" else edge - REACH + 0.02
+        return Vector((x, 0, cz - LIFT)), side, "side"
+    tx, ty = TIP.get(key, (F[key][0], F[key][1] + F[key][3] * 50))
+    tp = P(tx, ty)
+    if w_ > 0.9 and key not in ("r2_8", "ftab", "rtab", "ratiorow"):
+        # 숫자가 묶음 오른쪽 끝에 있으면 앤볼은 숫자 왼쪽 아래에서 오른손 반대(왼손)로 짚어 묶음 폭 안에 머문다
+        side = "L" if tx > F[key][0] else "R"
+    x = tp.x + UP_DX if side == "R" else tp.x - UP_DX
+    return Vector((x, 0, tp.z - UP_DZ)), side, "up"
 
 
 def cam_target(b):
     _, _, _, key, side, h, ck = b
     if ck:
         cx, cz = CAMC[ck]
-    else:
-        cx, cz, _, _ = fpos(key)
-        tgt, _ = char_target(b)
-        cx = (cx + tgt.x) / 2
-    return cx, cz, h
+        return cx, cz, h
+    bx_, bz, w_, h_ = fpos(key)
+    p, _, _ = char_target(b)
+    x0 = min(bx_ - w_ / 2, p.x - 0.32)
+    x1 = max(bx_ + w_ / 2, p.x + 0.32)
+    need_w = (x1 - x0) + 0.2
+    hh = max(h, need_w / ASPECT, (bz - p.z + 0.08) / 0.5)
+    # 묶음이 화면 위에서 38% 자리(아래쪽 칩·자막과 겹치지 않게)에 오게
+    return (x0 + x1) / 2, bz - 0.12 * hh, hh
 
 
 def state(t):
@@ -306,8 +330,8 @@ def state(t):
     dt = t - cur[0]
     k_e = smooth(dt / 0.7)
     k_c = smooth(dt / 0.9)
-    p0, s0 = char_target(prv)
-    p1, s1 = char_target(cur)
+    p0, s0, m0 = char_target(prv)
+    p1, s1, m1 = char_target(cur)
     if cur[1] == "hook" and cur[2] == 0.0:      # 첫 등장: 화면 오른쪽 밖에서 날아 들어옴
         p0 = Vector((PW / 2 + 1.0, 0, p1.z + 1.5))
         k_e = smooth((dt - 0.3) / 1.2)
@@ -317,10 +341,11 @@ def state(t):
     moving = 0.0 < k_e < 1.0
     vel = (p1 - p0).x if moving else 0.0
     side = s1 if k_e > 0.5 else s0
-    return cur, dt, pos, cc, moving, vel, side, k_e
+    mode = m1 if k_e > 0.5 else m0
+    return cur, dt, pos, cc, moving, vel, side, k_e, mode
 
 
-def pose(pos, t, moving, vel, side, aim):
+def pose(pos, t, moving, vel, side, aim, mode="side"):
     J = E
     bob = 0.04 * math.sin(t * 3.2)
     J["root"].location = (pos.x, DEPTH_E, pos.z + bob)
@@ -332,12 +357,13 @@ def pose(pos, t, moving, vel, side, aim):
     J["legR"].rotation_euler.x = R(8) - R(6) * math.sin(t * 4)
     TASSEL.rotation_euler = (R(18) * math.sin(t * 5), 0, 0)
     tap = 0.07 * math.sin(t * 10) * aim
+    ang = 140 if mode == "up" else 100
     if side == "R":
-        J["shR"].rotation_euler = (R(-8) * aim, R(100) * aim + tap, 0)
+        J["shR"].rotation_euler = (R(-8) * aim, R(ang) * aim + tap, 0)
         J["shL"].rotation_euler = (R(-15), 0, 0)
         J["head"].rotation_euler.z = R(-22) * aim
     else:
-        J["shL"].rotation_euler = (R(-8) * aim, R(-100) * aim - tap, 0)
+        J["shL"].rotation_euler = (R(-8) * aim, R(-ang) * aim - tap, 0)
         J["shR"].rotation_euler = (R(-15), 0, 0)
         J["head"].rotation_euler.z = R(22) * aim
     for s, e_ in PTR.items():
@@ -372,19 +398,24 @@ def frame(f):
     BRUSH.location = HIDE
     MASK.location = HIDE
     LINE335.location = HIDE
-    cur, dt, pos, cc, moving, vel, side, k_e = state(t)
+    cur, dt, pos, cc, moving, vel, side, k_e, mode = state(t)
     key = cur[3]
     aim = smooth((dt - 0.6) / 0.25) if key and key not in ("map",) else (0.6 if key == "map" else 0.0)
     if moving:
         aim = 0.0
     face("happy" if name in ("hook", "summary") else ("wow" if name in ("hard",) else "smile"))
-    pose(pos, t, moving, vel, side, aim)
+    pose(pos, t, moving, vel, side, aim, mode)
     if name == "hook" and not moving and dt > 0.2 and cur[2] == 0.0:
         E["shL"].rotation_euler = (0, R(-150) + R(20) * math.sin(t * 9), 0)   # 손 흔들기
     # 짚는 칸 테두리
     if key and not moving and dt > 0.55:
         cx, cz, w_, h_ = fpos(key)
-        HL[0].set(cx, cz, w_ * ease_out((dt - 0.55) / 0.25), h_ * ease_out((dt - 0.55) / 0.25))
+        kk = ease_out((dt - 0.55) / 0.25)
+        HL[0].set(cx, cz, w_ * kk, h_ * kk)
+        if key in HDR:
+            hx, hy, hw, hh_ = HDR[key]
+            q = P(hx, hy)
+            HL[1].set(q.x, q.z, hw * kk, hh_ * kk)
     # 장면별 덧붙임
     if name == "machine":
         t_up0, t_up1 = 0.6, dur * 0.48
@@ -431,8 +462,8 @@ def parse(spec):
 def thumb():
     """썸네일 재료: bg.png(Track Zone Ratio '4.29' 를 짚는 학사모 앤볼, 화면 가운데쯤)"""
     b = next(x for x in BT if x[1] == "ratio")
-    p, s_ = char_target(b)
-    pose(p, 0.0, False, 0.0, s_, 1.0)
+    p, s_, m_ = char_target(b)
+    pose(p, 0.0, False, 0.0, s_, 1.0, m_)
     face("wow")
     cx, cz, w_, h_ = fpos("ratioR")
     HL[0].set(cx, cz, w_, h_)

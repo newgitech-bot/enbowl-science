@@ -47,12 +47,27 @@ def frac(name, k):
 S = lambda n: shots[n][0]  # noqa: E731
 E = lambda n: shots[n][1]  # noqa: E731
 
-# 2026-12-13: 정비표 글자가 가려지지 않게 제목 자막·칩은 첫 장면만 둔다(나레이션 자막은 그대로)
+# 장면 제목: 정비표 맨 위 칸이 화면 위쪽에 오므로, 첫 장면 말고는 위 상자 대신
+# 자막 바로 위(y 1150) 한 줄 칩으로 'Oil Pattern Distance = 오일 길이' 처럼 영어 칸 이름과 뜻을 붙인다.
 captions = [
     (S("hook"), E("hook"), "앤볼과 같이\n*정비표* 분석하기"),
 ]
+CY = 1150
 chips = [
-    (at("hook", 0.5), E("hook"), "대한볼링협회 2026 KBA 40 · 케겔 정비표", 1150),
+    (at("hook", 0.5), E("hook"), "대한볼링협회 2026 KBA 40 · 케겔 정비표", CY),
+    (S("distance"), E("dry"), "① Oil Pattern Distance = 오일 길이", CY),
+    (S("machine"), E("machine"), "정비기는 갈 때 한 번 · 올 때 한 번", CY),
+    (S("volume"), E("volume"), "② Forward + Reverse = Volume(총량)", CY),
+    (S("board"), E("board"), "③ Oil Per Board = 보드 하나에 50µL", CY),
+    (S("brush"), E("brush"), "④ Reverse Brush Drop = 브러시 켜는 곳", CY),
+    (S("tables"), E("tables"), "⑤ 순서표: 위는 갈 때 · 아래는 올 때", CY),
+    (S("row1"), E("row1"), "START~STOP = 바르는 범위 · LOADS = 횟수", CY),
+    (S("calc"), E("calc"), "CROSSED · T.OIL = 지나간 보드 · 오일량", CY),
+    (S("narrow"), E("narrow"), "LOADS 0 = 오일 없이 지나가요", CY),
+    (S("reverse"), E("reverse"), "올 때: 28 → 3.3피트", CY),
+    (S("map"), E("map"), "⑥ 레인 그림: 세로 거리 · 가로 보드", CY),
+    (S("ratio"), E("hard"), "⑦ Track Zone Ratio = 바깥과 가운데 비율", CY),
+    (S("bars"), E("bars"), "⑧ 보드별 오일 총량 = 쓸어 모은 모양", CY),
 ]
 summary = {
     "start": S("summary"),
@@ -67,7 +82,7 @@ ov = {
     "captions": [{"start": a, "end": b, "text": x} for a, b, x in captions],
     "chips": [{"start": a, "end": b, "text": x, "y": y} for a, b, x, y in chips],
     "summary": summary,
-    "caption_style": "stroke",
+    "caption_style": "box",
     "subtitles": "auto",
 }
 
@@ -116,3 +131,11 @@ print("총 길이", TOTAL, "초 /", ov["frames"], "프레임")
 for n in names:
     a, b = shots[n]
     print(f"{n:8s} {a:6.2f} ~ {b:6.2f}  ({b - a:.2f}s, 나레이션 {dur[n]:.2f}s, 문단 {para[n]})")
+
+# 나레이션 자막을 content.json 에 미리 넣는다 (합성만 다시 하는 compose-block.yml 에는 자막 만들기 단계가 없어서)
+sys.path.insert(0, "scripts/character")
+import subtitles  # noqa: E402
+c = json.load(open(POST / "content.json", encoding="utf-8"))
+c["overlay"]["subtitles"] = subtitles.build(str(POST))
+json.dump(c, open(POST / "content.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print("자막", len(c["overlay"]["subtitles"]), "개")
