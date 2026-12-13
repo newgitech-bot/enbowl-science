@@ -47,26 +47,12 @@ def frac(name, k):
 S = lambda n: shots[n][0]  # noqa: E731
 E = lambda n: shots[n][1]  # noqa: E731
 
+# 2026-12-13: 정비표 글자가 가려지지 않게 제목 자막·칩은 첫 장면만 둔다(나레이션 자막은 그대로)
 captions = [
     (S("hook"), E("hook"), "앤볼과 같이\n*정비표* 분석하기"),
-    (S("distance"), E("dry"), "① 오일 길이\n*40피트*"),
-    (S("machine"), E("machine"), "정비기: *갈 때* 한 번\n*올 때* 한 번"),
-    (S("volume"), E("volume"), "② 총량 *28.1mL*\n갈 때 18.3 + 올 때 9.8"),
-    (S("board"), E("board"), "③ 보드 하나에\n*50µL*씩"),
-    (S("brush"), E("brush"), "④ 브러시는\n*36피트*부터"),
-    (S("tables"), E("tables"), "⑤ 순서표\n위 *갈 때* · 아래 *올 때*"),
-    (S("row1"), E("calc"), "*2L → 2R* · 로드 2\n74보드 × 50 = *3,700µL*"),
-    (S("narrow"), E("narrow"), "갈수록 가운데만\n*33.5피트*에서 멈춤"),
-    (S("reverse"), E("reverse"), "올 때\n*28 → 3.3피트*"),
-    (S("map"), E("map"), "⑥ 레인 그림\n*남색* = 갈 때 + 올 때"),
-    (S("ratio"), E("hard"), "⑦ 바깥과 가운데 비율\n오른쪽 *4.29* · 왼쪽 *4.8*"),
-    (S("bars"), E("bars"), "⑧ 보드별 오일 총량\n가운데 *1,200* · 바깥 *100*"),
 ]
 chips = [
     (at("hook", 0.5), E("hook"), "대한볼링협회 2026 KBA 40 · 케겔 정비표", 1150),
-    (at("brush", 0.4), E("brush"), "Reverse Brush Drop: 돌아올 때 브러시가 켜지는 거리", 1150),
-    (at("ratio", 0.4), E("ratio"), "오른쪽: 가운데 18L~18R 대 바깥 3R~7R", 1150),
-    (at("bars", 0.4), E("bars"), "케겔: 바른 오일을 모두 파울라인 쪽으로 쓸어 모은 모양", 1150),
 ]
 summary = {
     "start": S("summary"),
