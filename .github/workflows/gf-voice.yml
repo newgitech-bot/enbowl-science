@@ -1,0 +1,45 @@
+name: Mukstagram voice test (CosyVoice 2)
+
+# 먹스타 릴스 테스트용: gf/script.json 을 여자친구 목소리(gf/ref.flac.gpg)로 읽어
+# 결과를 Actions 아티팩트(1일 보관)로 올린다. 저장소에는 커밋하지 않는다.
+on:
+  push:
+    branches: [mukstagram-voice]
+    paths: ["gf/**", ".github/workflows/gf-voice.yml"]
+  workflow_dispatch:
+
+jobs:
+  clone:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - uses: actions/cache@v4
+        with:
+          path: CosyVoice/pretrained_models
+          key: cosyvoice2-0.5b-v1
+      - name: Install CosyVoice
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq sox libsox-dev ffmpeg
+          [ -d CosyVoice/.git ] || { mkdir -p tmpcv && git clone --recursive --depth 1 https://github.com/FunAudioLLM/CosyVoice.git tmpcv && mkdir -p CosyVoice && cp -rn tmpcv/. CosyVoice/ && rm -rf tmpcv; }
+          cd CosyVoice
+          pip install -q "setuptools<70" wheel
+          W=$(grep -i "^openai-whisper" requirements.txt || echo openai-whisper==20231117)
+          pip install -q --no-build-isolation "$W"
+          grep -viE "tensorrt|deepspeed|onnxruntime-gpu|^--extra-index|^openai-whisper" requirements.txt > req.txt
+          pip install -q -r req.txt onnxruntime
+          [ -f pretrained_models/CosyVoice2-0.5B/llm.pt ] || python -c "from huggingface_hub import snapshot_download; snapshot_download('FunAudioLLM/CosyVoice2-0.5B', local_dir='pretrained_models/CosyVoice2-0.5B')"
+      - name: Generate
+        env:
+          VOICE_KEY: ${{ secrets.VOICE_KEY }}
+        run: |
+          cd CosyVoice
+          python ../gf/gf_clone.py ../gf ../gf_out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gf-voice
+          path: gf_out/
+          retention-days: 1

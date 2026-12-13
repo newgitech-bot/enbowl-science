@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""먹스타 릴스 테스트: 여자친구 목소리를 CosyVoice 2 로 복제해 gf/script.json 을 읽는다.
+참고 음성 gf/ref.flac.gpg 는 저장소 공개키(voice/pub.asc)로 암호화돼 있고,
+Secrets 의 VOICE_KEY 로 비밀키(voice/key.asc.gpg)를 풀어 복호화한다. (scripts/tts_clone.py 와 같은 방식)
+사용법 (CosyVoice 폴더 안에서): python ../gf/gf_clone.py ../gf ../gf_out
+"""
+import json, os, subprocess, sys
+from pathlib import Path
+sys.path.insert(0, os.getcwd()); sys.path.append(os.path.join(os.getcwd(), "third_party/Matcha-TTS"))
+import numpy as np, soundfile as sf, torch
+from cosyvoice.cli.cosyvoice import CosyVoice2
+
+src = Path(sys.argv[1]); out = Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
+repo = Path(__file__).resolve().parent.parent
+G = ["gpg", "--batch", "--yes", "--pinentry-mode", "loopback", "--passphrase", os.environ["VOICE_KEY"]]
+subprocess.run(G + ["-o", "/tmp/voice_key.asc", "-d", str(repo / "voice" / "key.asc.gpg")], check=True)
+subprocess.run(["gpg", "--batch", "--import", "/tmp/voice_key.asc"], check=True)
+os.remove("/tmp/voice_key.asc")
+subprocess.run(["gpg", "--batch", "--yes", "-o", "/tmp/gf_ref.flac", "-d", str(src / "ref.flac.gpg")], check=True)
+subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", "/tmp/gf_ref.flac", "-ac", "1", "-ar", "24000", "/tmp/gf_ref.wav"], check=True)
+
+spec = json.loads((src / "script.json").read_text(encoding="utf-8"))
+cv = CosyVoice2("pretrained_models/CosyVoice2-0.5B", load_jit=False, load_trt=False, fp16=False)
+sr = cv.sample_rate
+gap = np.zeros(int(sr * 0.35), dtype=np.float32)
+parts, info, t = [], [], 0.0
+for i, line in enumerate(spec["lines"], 1):
+    gen = cv.inference_zero_shot(line, spec["ref_text"], "/tmp/gf_ref.wav", stream=False,
+                                 speed=float(spec.get("speed", 1.0)))
+    y = torch.cat([r["tts_speech"] for r in gen], dim=1).squeeze(0).cpu().numpy().astype(np.float32)
+    sf.write(out / f"line{i:02d}.wav", y, sr)
+    info.append({"text": line, "start": round(t, 2), "end": round(t + len(y) / sr, 2)})
+    t += len(y) / sr + len(gap) / sr
+    parts += [y, gap]
+    print(f"[{i}] {len(y)/sr:.2f}s  {line}", flush=True)
+full = np.concatenate(parts[:-1])
+sf.write(out / "voice_full.wav", full, sr)
+(out / "timing.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")
+os.remove("/tmp/gf_ref.flac"); os.remove("/tmp/gf_ref.wav")
