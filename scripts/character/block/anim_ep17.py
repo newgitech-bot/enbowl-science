@@ -35,10 +35,17 @@ TOTAL = tl["total"]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 HIDE = (0, 30, -30)
 PW, PH = 6.37, 8.25            # 시트 크기(m). 축소 이미지 637x825 px 기준 1px = 1cm
+# 정비표 둘레 흰 여백(m): 오른쪽·아래 숫자도 릴스 안전 영역 안으로 옮길 수 있게 (왼쪽, 오른쪽, 위, 아래)
+PAD_L, PAD_R, PAD_T, PAD_B = 1.0, 1.5, 1.0, 4.0
+PWP, PHP = PW + PAD_L + PAD_R, PH + PAD_T + PAD_B
+BX0, BX1, BZ0, BZ1 = -PW / 2 - PAD_L, PW / 2 + PAD_R, -PH / 2 - PAD_B, PH / 2 + PAD_T
+# 릴스 안전 영역(화면 비율, 1080x1920 기준): 오른쪽 좋아요·댓글 버튼(x≈930~), 아래 프로필·문구(y≈1500~),
+# 그리고 자막 위 칩·나레이션 자막 띠(y 1150~1380)를 피해, 앤볼·짚는 칸은 x 50~920, y 230~1110 안에 둔다.
+SAFE_X0, SAFE_X1, SAFE_Y0, SAFE_Y1 = 50 / 1080, 920 / 1080, 230 / 1920, 1110 / 1920
 ASPECT = 9 / 16
 
 # ---------------- 정비표 (원본 색 그대로) ----------------
-IMG = os.path.join(W.ROOT, "assets/oilsheets/jinseung_a_type.png")
+IMG = os.path.join(W.ROOT, "assets/oilsheets/jinseung_a_type_pad.png")   # 원본 + 흰 여백(PAD_*)
 DIST, STOP, RDROP, RLO = 45.0, 42.5, 38.0, 5.0    # 패턴 길이, 앞으로 오일 멈춤, 리버스 브러시 드롭(=돌아오며 오일 시작), 돌아오며 오일 끝
 
 
@@ -59,7 +66,7 @@ def flat_mat(path, name):
     return m
 
 
-SHEET = W.plane((0, 0, 0), (PW, PH), flat_mat(IMG, "sheet"), rot=(R(90), 0, 0))   # XZ 평면, 앞면 -y
+SHEET = W.plane(((BX0 + BX1) / 2, 0, (BZ0 + BZ1) / 2), (PWP, PHP), flat_mat(IMG, "sheet"), rot=(R(90), 0, 0))   # XZ 평면, 앞면 -y
 
 
 def P(x, y, depth=0.0):
@@ -76,19 +83,19 @@ F = {   # 짚는 묶음 = 영어 이름 + 숫자 (2026-12-13 준서님: 숫자 �
     "r1lr": (89, 133, 1.05, 0.27), "r1ld": (125, 133, 0.34, 0.27),
     "r1cr": (205, 133, 0.42, 0.27), "r1to": (307, 133, 0.4, 0.27),
     "r2_8": (204, 175, 3.1, 0.65), "r6end": (260, 191, 0.34, 0.12),
-    "ratioR": (393, 650, 0.52, 0.5), "ratioL": (124, 650, 0.58, 0.5), "ratiorow": (250, 650, 3.45, 0.5),
-    "legend": (373, 510, 0.5, 0.5), "bars": (345, 742, 5.4, 1.15), "barsC": (330, 718, 2.7, 0.5),
+    "ratioR": (393, 650, 0.52, 0.5), "ratioL": (124, 650, 0.58, 0.5), "ratiorow": (282, 650, 2.75, 0.5),
+    "legend": (373, 510, 0.5, 0.5), "bars": (212, 745, 2.85, 1.15), "barsC": (330, 718, 2.7, 0.5),
     "barsO": (112, 785, 0.62, 0.22),
 }
 # 지시봉 끝이 닿을 곳(숫자 아래쪽, 축소 이미지 px). 없으면 묶음 아래 가운데.
 TIP = {"dist": (214, 79), "brushd": (389, 79), "opb": (605, 79), "fwd": (198, 94), "rev": (378, 94), "vol": (602, 94),
        "r1lr": (80, 144), "r1ld": (125, 144), "r1cr": (215, 144), "r1to": (307, 144), "r2_8": (330, 206),
        "r6end": (260, 197), "ratioR": (393, 673), "ratioL": (124, 673), "ratiorow": (420, 673),
-       "ftab": (330, 214), "rtab": (330, 376)}
+       "ftab": (330, 214), "rtab": (330, 376), "bars": (300, 798), "barsC": (330, 798), "barsO": (112, 798)}
 # 두 번째 테두리(표 머리줄 등)
 HDR = {"r6end": (260, 128, 0.34, 0.12)}
 # 옆에서 짚는 곳(레인 그림·막대그래프·범례). 나머지는 묶음 아래에 떠서 지시봉을 위로 든다.
-SIDE_KEYS = ("dry", "map", "boards", "legend", "bars", "barsC", "barsO")
+SIDE_KEYS = ("dry", "map", "boards", "legend")
 MAPX0, MAPX1 = 427, 582
 
 
@@ -151,7 +158,7 @@ FACE = {"E": "smile"}
 REACH = 0.69          # 몸 중심에서 지시봉 끝까지(가로). 팔을 살짝 위로 들어 짚는다
 LIFT = 0.34           # 몸 기준점(발)에서 지시봉 끝까지(세로)
 # 넓은 칸은 테두리 밖 대신 이 자리(축소 이미지 px)에 떠서 짚는다
-CHAR_AT = {"bars": (575, 700), "ftab": (395, 160), "rtab": (395, 336), "r2_8": (395, 180), "ratiorow": (470, 640),
+CHAR_AT = {"ftab": (395, 160), "rtab": (395, 336), "r2_8": (395, 180), "ratiorow": (470, 640),
            "r1": (395, 138.5)}
 DEPTH_E = -0.6
 
@@ -218,12 +225,24 @@ def face(kind):
 
 
 def set_cam(cx, cz, h):
-    h = max(1.4, min(PH, h))
+    h = max(1.4, min(PHP, h))
     wv = h * ASPECT
-    cx = max(-PW / 2 + wv / 2, min(PW / 2 - wv / 2, cx))
-    cz = max(-PH / 2 + h / 2, min(PH / 2 - h / 2, cz))
+    cx = max(BX0 + wv / 2, min(BX1 - wv / 2, cx))
+    cz = max(BZ0 + h / 2, min(BZ1 - h / 2, cz))
     cam.location = (cx, -10.0, cz)
     cam.data.ortho_scale = h
+
+
+def fit_safe(x0, x1, z0, z1, hmin):
+    """(x0..x1, z0..z1) 영역이 화면 안전 영역 안에 들어오게 하는 카메라 (중심 x, 중심 z, 높이)"""
+    sw, sh = SAFE_X1 - SAFE_X0, SAFE_Y1 - SAFE_Y0
+    h = max(hmin, (x1 - x0) / (sw * ASPECT), (z1 - z0) / sh)
+    w = h * ASPECT
+    fx = (SAFE_X0 + SAFE_X1) / 2          # 안전 영역 가운데(화면 왼쪽부터 비율)
+    fy = (SAFE_Y0 + SAFE_Y1) / 2          # (화면 위부터 비율)
+    cx = (x0 + x1) / 2 + (0.5 - fx) * w
+    cz = (z0 + z1) / 2 - (0.5 - fy) * h
+    return cx, cz, h
 
 
 def fpos(key):
@@ -260,9 +279,9 @@ BEATS = [
     ("ratio", 0.0, "ratioR", "R", 2.6, None),
     ("ratio", 0.55, "ratioL", "R", 2.6, None),
     ("hard", 0.0, "ratiorow", "R", 3.4, None),
-    ("bars", 0.0, "bars", "R", 4.2, None),
-    ("bars", 0.45, "barsC", "R", 4.2, "bars"),
-    ("bars", 0.75, "barsO", "R", 4.2, "bars"),
+    ("bars", 0.0, "bars", "R", 4.2, "bars"),
+    ("bars", 0.45, "barsC", "R", 4.2, None),
+    ("bars", 0.75, "barsO", "R", 4.2, None),
     ("summary", 0.0, None, "R", PH, "full"),
 ]
 CAMC = {"full": (0.0, 0.0), "tables": (P(260, 250).x, P(260, 250).z), "r1left": (P(150, 150).x, P(150, 150).z),
@@ -308,19 +327,39 @@ def char_target(b):
     return Vector((x, 0, tp.z - UP_DZ)), side, "up"
 
 
+def px_box(x0, y0, x1, y1):
+    a, c = P(x0, y0), P(x1, y1)
+    return min(a.x, c.x), max(a.x, c.x), min(a.z, c.z), max(a.z, c.z)
+
+
+# 고정 카메라 영역(축소 이미지 px: x0, y0, x1, y1)
+CAMBOX = {"tables": (40, 122, 368, 382), "mapwork": (427, 270, 582, 684), "mapwide": (345, 140, 582, 684),
+          "bars": (72, 688, 352, 802)}
+
+
+def char_bbox(p, side, mode):
+    dx, dz = (UP_DX, UP_DZ) if mode == "up" else (0.718, 0.345)
+    tip = p.x - dx if side == "R" else p.x + dx
+    return min(p.x - 0.3, tip - 0.05), max(p.x + 0.3, tip + 0.05), p.z - 0.1, p.z + 0.85
+
+
 def cam_target(b):
     _, _, _, key, side, h, ck = b
+    if ck == "full":
+        return 0.0, 0.0, PH
+    p, s_, m_ = char_target(b)
+    cx0, cx1, cz0, cz1 = char_bbox(p, s_, m_)
     if ck:
-        cx, cz = CAMC[ck]
-        return cx, cz, h
-    bx_, bz, w_, h_ = fpos(key)
-    p, _, _ = char_target(b)
-    x0 = min(bx_ - w_ / 2, p.x - 0.32)
-    x1 = max(bx_ + w_ / 2, p.x + 0.32)
-    need_w = (x1 - x0) + 0.2
-    hh = max(h, need_w / ASPECT, (bz - p.z + 0.08) / 0.5)
-    # 묶음이 화면 위에서 38% 자리(아래쪽 칩·자막과 겹치지 않게)에 오게
-    return (x0 + x1) / 2, bz - 0.12 * hh, hh
+        x0, x1, z0, z1 = px_box(*CAMBOX[ck])
+    else:
+        bx_, bz, w_, h_ = fpos(key)
+        x0, x1, z0, z1 = bx_ - w_ / 2, bx_ + w_ / 2, bz - h_ / 2, bz + h_ / 2
+        if key in HDR:     # 머리줄 테두리도 화면에
+            hx, hy, hw, hh_ = HDR[key]
+            q = P(hx, hy)
+            x0, x1, z0, z1 = min(x0, q.x - hw / 2), max(x1, q.x + hw / 2), min(z0, q.z - hh_ / 2), max(z1, q.z + hh_ / 2)
+    # 짚는 칸과 앤볼(지시봉 끝까지)이 모두 안전 영역 안에 들어오게
+    return fit_safe(min(x0, cx0) - 0.05, max(x1, cx1) + 0.05, min(z0, cz0) - 0.05, max(z1, cz1) + 0.05, min(h, 2.6))
 
 
 def state(t):
@@ -330,11 +369,11 @@ def state(t):
     prv = BT[i - 1] if i > 0 else cur
     dt = t - cur[0]
     k_e = smooth(dt / 0.7)
-    k_c = smooth(dt / 0.9)
+    k_c = smooth(dt / 0.7)
     p0, s0, m0 = char_target(prv)
     p1, s1, m1 = char_target(cur)
     if cur[1] == "hook" and cur[2] == 0.0:      # 첫 등장: 화면 오른쪽 밖에서 날아 들어옴
-        p0 = Vector((PW / 2 + 1.0, 0, p1.z + 1.5))
+        p0 = Vector((-PW / 2 - 1.5, 0, p1.z + 1.5))      # 왼쪽 밖에서 날아 들어옴(오른쪽 버튼 영역을 피해)
         k_e = smooth((dt - 0.3) / 1.2)
     pos = p0.lerp(p1, k_e)
     c0, c1 = cam_target(prv), cam_target(cur)
@@ -359,12 +398,13 @@ def pose(pos, t, moving, vel, side, aim, mode="side"):
     TASSEL.rotation_euler = (R(18) * math.sin(t * 5), 0, 0)
     tap = 0.07 * math.sin(t * 10) * aim
     ang = 140 if mode == "up" else 100
+    ang = 165 + (ang - 165) * aim          # 짚지 않을 때는 지시봉을 위로 들고 있다(아래로 늘어지지 않게)
     if side == "R":
-        J["shR"].rotation_euler = (R(-8) * aim, R(ang) * aim + tap, 0)
+        J["shR"].rotation_euler = (R(-8) * aim, R(ang) + tap, 0)
         J["shL"].rotation_euler = (R(-15), 0, 0)
         J["head"].rotation_euler.z = R(-22) * aim
     else:
-        J["shL"].rotation_euler = (R(-8) * aim, R(-ang) * aim - tap, 0)
+        J["shL"].rotation_euler = (R(-8) * aim, R(-ang) - tap, 0)
         J["shR"].rotation_euler = (R(-15), 0, 0)
         J["head"].rotation_euler.z = R(22) * aim
     for s, e_ in PTR.items():
@@ -473,7 +513,48 @@ def thumb():
     bpy.ops.render.render(write_still=True)
 
 
-if __name__ == "__main__" and sys.argv[3] == "thumb":
+def check():
+    """모든 프레임에서 앤볼(지시봉 포함)·주황 테두리가 화면 안·안전 영역 안에 있는지 확인 (렌더 없음)"""
+    from bpy_extras.object_utils import world_to_camera_view
+    scn = bpy.context.scene
+    bad = []
+    n = int(round(TOTAL * FPS))
+    s0 = int(SH["summary"][0] * FPS)
+    for f in range(0, n, 2):
+        if f >= s0:
+            break
+        frame(f)
+        bpy.context.view_layer.update()
+        xs, ys = [], []
+        for o in [o_ for o_ in E["root"].children_recursive if o_.type == "MESH"]:
+            if any(abs(v) < 1e-6 for v in o.matrix_world.to_scale()):
+                continue
+            for c in o.bound_box:
+                co = world_to_camera_view(scn, cam, o.matrix_world @ Vector(c))
+                xs.append(co.x); ys.append(1 - co.y)
+        for h in HL:
+            for o in h.e:
+                if o.location.z < -20:
+                    continue
+                for c in o.bound_box:
+                    co = world_to_camera_view(scn, cam, o.matrix_world @ Vector(c))
+                    xs.append(co.x); ys.append(1 - co.y)
+        if not xs:
+            continue
+        x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+        name = next((n_ for n_, a_, b_ in SHOTS if a_ <= f / FPS < b_), "")
+        if x0 < 0 or x1 > 1 or y0 < 0 or y1 > 1:
+            bad.append((f, name, "화면 밖", round(x0 * 1080), round(x1 * 1080), round(y0 * 1920), round(y1 * 1920)))
+        elif x1 > SAFE_X1 + 0.02 or y1 > SAFE_Y1 + 0.03:
+            bad.append((f, name, "안전영역", round(x0 * 1080), round(x1 * 1080), round(y0 * 1920), round(y1 * 1920)))
+    for b_ in bad:
+        print("BAD", *b_)
+    print("checked", n, "bad", len(bad))
+
+
+if __name__ == "__main__" and sys.argv[3] == "check":
+    check()
+elif __name__ == "__main__" and sys.argv[3] == "thumb":
     thumb()
 elif __name__ == "__main__":
     for f in parse(sys.argv[3]):
