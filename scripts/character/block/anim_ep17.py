@@ -155,6 +155,69 @@ def make_ptr(hand):
 
 PTR = {"R": make_ptr("R"), "L": make_ptr("L")}
 FACE = {"E": "smile"}
+
+# ---- 하얀 정비표 위에서 잘 보이게: 진한 남색 외곽선(뒤집은 껍질) + 뒤쪽 옅은 그림자 (2026-12-13 준서님) ----
+def add_outline(root, px=5.0):
+    """Freestyle 선으로 앤볼(지시봉·학사모 포함) 윤곽에 진한 남색 외곽선. 앤볼만 담은 컬렉션으로 선 대상을 제한."""
+    col = bpy.data.collections.new("enbowl_line")
+    bpy.context.scene.collection.children.link(col)
+    for o in [root] + list(root.children_recursive):
+        if o.type == "MESH":
+            col.objects.link(o)
+    scn = bpy.context.scene
+    scn.render.use_freestyle = True
+    scn.render.line_thickness_mode = "ABSOLUTE"
+    scn.render.line_thickness = 1.0
+    fs = bpy.context.view_layer.freestyle_settings
+    fs.crease_angle = R(150)
+    for ls in list(fs.linesets):
+        fs.linesets.remove(ls)
+    ls = fs.linesets.new("enbowl")
+    ls.select_by_collection = True
+    ls.collection = col
+    ls.select_by_visibility = True
+    ls.select_silhouette = True
+    ls.select_border = True
+    ls.select_crease = False
+    ls.select_external_contour = True
+    st = ls.linestyle
+    st.color = (0.03, 0.035, 0.12)
+    st.thickness = px * int(os.environ.get("RW", 1080)) / 1080
+    st.thickness_position = "OUTSIDE"
+
+
+add_outline(E["root"])
+
+
+def shadow_tex():
+    from PIL import Image, ImageDraw, ImageFilter
+    im = Image.new("L", (256, 360), 0)
+    ImageDraw.Draw(im).rounded_rectangle((48, 40, 208, 320), radius=60, fill=255)
+    im = im.filter(ImageFilter.GaussianBlur(26))
+    rgba = Image.new("RGBA", im.size, (20, 24, 60, 0))
+    rgba.putalpha(im.point(lambda v: int(v * 0.38)))
+    path = os.path.join(W.TEX, "ep17_shadow.png")
+    rgba.save(path)
+    return path
+
+
+sm = bpy.data.materials.new("shadow")
+sm.use_nodes = True
+nt = sm.node_tree
+for n in list(nt.nodes):
+    nt.nodes.remove(n)
+o_ = nt.nodes.new("ShaderNodeOutputMaterial")
+mx = nt.nodes.new("ShaderNodeMixShader")
+tx = nt.nodes.new("ShaderNodeTexImage")
+tx.image = bpy.data.images.load(shadow_tex())
+em = nt.nodes.new("ShaderNodeEmission")
+em.inputs["Color"].default_value = (0.02, 0.025, 0.08, 1)
+tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+nt.links.new(tx.outputs["Alpha"], mx.inputs["Fac"])
+nt.links.new(tr.outputs[0], mx.inputs[1])
+nt.links.new(em.outputs[0], mx.inputs[2])
+nt.links.new(mx.outputs[0], o_.inputs["Surface"])
+SHADOW = W.plane(HIDE, (0.62, 0.9), sm, rot=(R(90), 0, 0))
 REACH = 0.69          # 몸 중심에서 지시봉 끝까지(가로). 팔을 살짝 위로 들어 짚는다
 LIFT = 0.34           # 몸 기준점(발)에서 지시봉 끝까지(세로)
 # 넓은 칸은 테두리 밖 대신 이 자리(축소 이미지 px)에 떠서 짚는다
@@ -389,6 +452,7 @@ def pose(pos, t, moving, vel, side, aim, mode="side"):
     J = E
     bob = 0.04 * math.sin(t * 3.2)
     J["root"].location = (pos.x, DEPTH_E, pos.z + bob)
+    SHADOW.location = (pos.x + 0.07, -0.02, pos.z + bob + 0.3)     # 종이 위, 몸 뒤에서 오른쪽 아래로 살짝
     roll = max(-18, min(18, -vel * 9)) if moving else 0.0
     J["root"].rotation_euler = (0, R(roll), 0)
     for k in ("hips", "head", "legL", "legR", "shL", "shR"):
