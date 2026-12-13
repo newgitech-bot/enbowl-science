@@ -18,7 +18,7 @@
    {
     "start": 0.5,
     "end": 4.989,
-    "text": "2026 JINSEUNG A TYPE · 케겔 정비표",
+    "text": "진승A 패턴 · 케겔 정비표",
     "y": 1150
    },
    {
@@ -102,7 +102,7 @@
   ],
   "summary": {
    "start": 95.31,
-   "result": "2026 JINSEUNG A TYPE\n케겔 정비표 한눈에",
+   "result": "진승A 패턴\n케겔 정비표 한눈에",
    "tips_label": "정비표에서 먼저 볼 세 칸",
    "tips": [
     "*길이* 45피트 · 뒤 15피트는 마른 구간",
@@ -110,7 +110,7 @@
     "*바깥과 가운데 비율* 7.5 · 왼손 9"
    ],
    "note": "비율: 가운데 18L~18R 대 바깥 3R~7R (왼손은 3L~7L)",
-   "source": "2026 JINSEUNG A TYPE 정비표 (Kegel FLEX)"
+   "source": "진승A 패턴 정비표 (2026 JINSEUNG A TYPE, Kegel FLEX)"
   },
   "caption_style": "box",
   "subtitles": [
@@ -437,8 +437,8 @@
   ]
  },
  "source": {
-  "short": "2026 JINSEUNG A TYPE 정비표 (Kegel FLEX)",
-  "citation": "2026 JINSEUNG A TYPE 오일 정비표 (Kegel FLEX). / Kegel. FLEX 17-5801 Operator's Manual.",
+  "short": "진승A 패턴 정비표 (Kegel FLEX)",
+  "citation": "진승A 패턴 오일 정비표 (2026 JINSEUNG A TYPE, Kegel FLEX). / Kegel. FLEX 17-5801 Operator's Manual.",
   "url": "https://www.kegel.net/articles/oil-pattern-kosi-graphs"
  },
  "narration": {
