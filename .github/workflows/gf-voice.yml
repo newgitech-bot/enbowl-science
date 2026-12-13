@@ -1,12 +1,15 @@
 name: Mukstagram voice test (CosyVoice 2)
 
 # 먹스타 릴스 테스트용: gf/script.json 을 여자친구 목소리(gf/ref.flac.gpg)로 읽어
-# 결과를 Actions 아티팩트(1일 보관)로 올린다. 저장소에는 커밋하지 않는다.
+# 결과는 gf/out_pub.asc(작업용 공개키)로 암호화해서 gf/out/*.gpg 로 커밋한다 (공개 저장소에서도 내용 비공개).
 on:
   push:
     branches: [mukstagram-voice]
-    paths: ["gf/**", ".github/workflows/gf-voice.yml"]
+    paths: ["gf/script.json", "gf/ref.flac.gpg", "gf/gf_clone.py", "gf/out_pub.asc", ".github/workflows/gf-voice.yml"]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   clone:
@@ -38,8 +41,13 @@ jobs:
         run: |
           cd CosyVoice
           python ../gf/gf_clone.py ../gf ../gf_out
-      - uses: actions/upload-artifact@v4
-        with:
-          name: gf-voice
-          path: gf_out/
-          retention-days: 1
+      - name: Encrypt & commit
+        run: |
+          gpg --batch --import gf/out_pub.asc
+          R=$(gpg --batch --with-colons --import-options show-only --import gf/out_pub.asc | awk -F: '/^fpr/{print $10; exit}')
+          mkdir -p gf/out && rm -f gf/out/*.gpg
+          tar -C gf_out -cf - . | gpg --batch --yes --trust-model always -r "$R" -o gf/out/result.tar.gpg -e
+          git config user.name "enbowl-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add gf/out/
+          git diff --cached --quiet || (git commit -m "먹스타 목소리 테스트 결과(암호화) [skip ci]" && git pull --rebase -q && git push)
