@@ -10,8 +10,9 @@ from pathlib import Path
 POST = Path("posts/2026-12-15-EP17")
 NDIR = Path(sys.argv[1]) if len(sys.argv) > 1 else POST / "narration_clone"
 # 장면별 최소 길이(초)
-BASE = [("hook", 4.0), ("distance", 3.0), ("dry", 4.0), ("volume", 5.0), ("brush", 5.0), ("row1", 6.0), ("stop", 5.6),
-        ("reverse", 4.6), ("map", 5.0), ("ratio", 5.6), ("bars", 5.0), ("summary", 7.0)]
+BASE = [("hook", 4.0), ("distance", 3.0), ("dry", 3.5), ("machine", 5.0), ("volume", 4.5), ("board", 4.5), ("brush", 3.0),
+        ("tables", 4.0), ("row1", 3.5), ("calc", 3.0), ("narrow", 5.5), ("reverse", 3.6), ("map", 5.0), ("ratio", 4.0),
+        ("hard", 3.0), ("bars", 5.0), ("summary", 7.0)]
 LEAD = 0.12
 nd = json.load(open(NDIR / "durations.json"))
 info = {d["scene"]: d for d in nd}
@@ -48,26 +49,30 @@ E = lambda n: shots[n][1]  # noqa: E731
 
 captions = [
     (S("hook"), E("hook"), "앤볼과 같이\n*정비표* 분석하기"),
-    (S("distance"), S("dry"), "Oil Pattern Distance\n*40피트*까지 오일"),
-    (S("volume"), E("volume"), "앞 *18.3* + 뒤 *9.8*\n= 총량 *28.1mL*"),
-    (S("brush"), E("brush"), "보드당 *50µL*\n브러시는 *36피트*부터"),
-    (S("row1"), E("row1"), "*2L → 2R* 두 번\n74보드 × 50 = *3,700µL*"),
-    (S("stop"), E("stop"), "앞으로: *33.5피트*에서\n오일 멈춤"),
-    (frac("reverse", 0.55), E("reverse"), "돌아오며:\n*28 → 3.3피트*"),
-    (S("map"), E("map"), "레인을 위에서 본 그림\n*남색* = 앞뒤 모두"),
-    (S("ratio"), E("ratio"), "바깥과 가운데 비율\n오른쪽 *4.29* · 왼쪽 *4.8*"),
-    (S("bars"), E("bars"), "보드별 오일 총량\n가운데 *1,200* · 바깥 *100*"),
+    (S("distance"), E("dry"), "① 오일 길이\n*40피트*"),
+    (S("machine"), E("machine"), "정비기: *갈 때* 한 번\n*올 때* 한 번"),
+    (S("volume"), E("volume"), "② 총량 *28.1mL*\n갈 때 18.3 + 올 때 9.8"),
+    (S("board"), E("board"), "③ 보드 하나에\n*50µL*씩"),
+    (S("brush"), E("brush"), "④ 브러시는\n*36피트*부터"),
+    (S("tables"), E("tables"), "⑤ 순서표\n위 *갈 때* · 아래 *올 때*"),
+    (S("row1"), E("calc"), "*2L → 2R* · 로드 2\n74보드 × 50 = *3,700µL*"),
+    (S("narrow"), E("narrow"), "갈수록 가운데만\n*33.5피트*에서 멈춤"),
+    (S("reverse"), E("reverse"), "올 때\n*28 → 3.3피트*"),
+    (S("map"), E("map"), "⑥ 레인 그림\n*남색* = 갈 때 + 올 때"),
+    (S("ratio"), E("hard"), "⑦ 바깥과 가운데 비율\n오른쪽 *4.29* · 왼쪽 *4.8*"),
+    (S("bars"), E("bars"), "⑧ 보드별 오일 총량\n가운데 *1,200* · 바깥 *100*"),
 ]
 chips = [
     (at("hook", 0.5), E("hook"), "대한볼링협회 2026 KBA 40 · 케겔 정비표", 1150),
     (at("brush", 0.4), E("brush"), "Reverse Brush Drop: 돌아올 때 브러시가 켜지는 거리", 1150),
     (at("ratio", 0.4), E("ratio"), "오른쪽: 가운데 18L~18R 대 바깥 3R~7R", 1150),
+    (at("bars", 0.4), E("bars"), "케겔: 바른 오일을 모두 파울라인 쪽으로 쓸어 모은 모양", 1150),
 ]
 summary = {
     "start": S("summary"),
     "result": "2026 KBA 40\n케겔 정비표 한눈에",
     "tips_label": "정비표에서 먼저 볼 세 칸",
-    "tips": ["*길이* 40피트 · 뒤 20피트는 마른 구간", "*총량* 28.1mL · 앞 18.3 + 뒤 9.8", "*바깥과 가운데 비율* 4.29 · 왼손 4.8"],
+    "tips": ["*길이* 40피트 · 뒤 20피트는 마른 구간", "*총량* 28.1mL · 갈 때 18.3 + 올 때 9.8", "*바깥과 가운데 비율* 4.29 · 왼손 4.8"],
     "note": "비율: 가운데 18L~18R 대 바깥 3R~7R (왼손은 3L~7L)",
     "source": "대한볼링협회 2026 KBA 40 정비표 (Kegel FLEX)",
 }
@@ -83,7 +88,7 @@ ov = {
 c = json.load(open(POST / "content.json", encoding="utf-8")) if (POST / "content.json").exists() else {}
 c.update({
     "format": "reel", "style": "block-character", "ep": 17, "publish_date": "2026-12-15", "kind": "볼·레인·장비",
-    "thumb_offset_ms": 3000, "overlay": ov,
+    "thumb_offset_ms": 6000, "overlay": ov,
     "source": {
         "short": "대한볼링협회 2026 KBA 40 정비표 (Kegel FLEX)",
         "citation": "대한볼링협회. 2026 KBA 40 오일 정비표 (Kegel FLEX). / Kegel. FLEX 17-5801 Operator's Manual.",
@@ -96,34 +101,24 @@ json.dump(c, open(POST / "content.json", "w", encoding="utf-8"), ensure_ascii=Fa
 # ---------------- 효과음 (anim_ep17.py 컷 시점과 맞춤) ----------------
 TA, REL, TRAVEL = 1.9, 0.86, 2.2
 ev = []
-for n in names[1:]:
-    ev.append(["whoosh", round(S(n) - 0.25, 3), 0.9])
 for a, *_ in captions + chips:
     ev.append(["pop", round(a + 0.05, 3), 0.8])
-# hook: 앤볼 착지
-ev += [["whoosh", at("hook", 1.1), 0.8], ["thud", at("hook", 1.3), 0.7], ["pop", at("hook", 1.5), 0.6]]
-# 지시봉으로 짚을 때마다 톡(pop) + 걸음 tick
-taps = {"distance": [0.7], "volume": [0.4, 0.33, 0.62], "brush": [0.4, 0.45], "row1": [0.3, 0.6],
-        "ratio": [0.55, 0.55], "bars": [0.45, 0.7]}
-for n, ts in taps.items():
-    a0, b0 = shots[n]
-    d0 = b0 - a0
-    for i, x in enumerate(ts):
-        tt = x if i == 0 else d0 * x + (0.55 if n in ("volume", "brush", "ratio") else 0)
-        ev.append(["pop", round(a0 + tt, 3), 0.9])
-for n in ("distance", "volume", "brush", "row1", "map", "ratio", "bars"):
-    for i in range(4):
-        ev.append(["tick", at(n, 0.05 + 0.12 * i), 0.35])
-# dry: 볼 굴러감 → 핀
-ev += [["roll", at("dry", 0.4), 0.7], ["whoosh", round(frac("dry", 0.5) - 0.1, 3), 0.7]]
-dd = E("dry") - S("dry")
-ev.append(["pin_crash", round(S("dry") + 0.4 + max(1.0, dd - 1.0), 3), 0.8])
-# stop: 표 → 레인 정비기
-ev += [["pop", at("stop", 0.6), 0.9], ["whoosh", round(frac("stop", 0.5) - 0.1, 3), 0.8], ["roll", round(frac("stop", 0.5), 3), 0.5]]
-# reverse: 정비기 돌아옴 → 표
-ev += [["roll", at("reverse", 0.1), 0.5], ["rise", round(frac("reverse", 0.25), 3), 0.5],
-       ["whoosh", round(frac("reverse", 0.55) - 0.1, 3), 0.8], ["pop", round(frac("reverse", 0.55) + 0.5, 3), 0.9]]
-ev += [["pop", round(frac("map", 0.5), 3), 0.8], ["whoosh", at("map", 0.0), 0.5]]
+# 앤볼이 날아갈 때 '슝'(whoosh), 도착해 짚을 때 '톡'(pop): anim_ep17.py 의 BEATS 와 같은 목록
+BEATS = [("hook", 0.0), ("hook", 0.55), ("distance", 0.0), ("dry", 0.0), ("machine", 0.0), ("volume", 0.0), ("volume", 0.36),
+         ("volume", 0.66), ("board", 0.0), ("board", 0.45), ("brush", 0.0), ("tables", 0.0), ("tables", 0.55), ("row1", 0.0),
+         ("row1", 0.55), ("calc", 0.0), ("calc", 0.5), ("narrow", 0.0), ("narrow", 0.3), ("narrow", 0.55), ("reverse", 0.0),
+         ("map", 0.0), ("map", 0.62), ("ratio", 0.0), ("ratio", 0.55), ("hard", 0.0), ("bars", 0.0), ("bars", 0.45),
+         ("bars", 0.75), ("summary", 0.0)]
+for n, k in BEATS[1:]:
+    t0 = frac(n, k)
+    ev.append(["whoosh", round(t0, 3), 0.45])
+    if n not in ("summary", "machine", "reverse"):
+        ev.append(["pop", round(t0 + 0.6, 3), 0.7])
+# 정비기 오르내림
+ev += [["roll", at("machine", 0.6), 0.45], ["rise", at("machine", 0.6), 0.4], ["thud", round(frac("machine", 0.5), 3), 0.5],
+       ["roll", round(frac("machine", 0.55), 3), 0.45]]
+ev += [["roll", round(frac("narrow", 0.6), 3), 0.45], ["tick", round(frac("narrow", 0.9), 3), 0.8]]
+ev += [["roll", at("reverse", 0.2), 0.45]]
 ev.append(["chime", S("summary"), 1.0])
 for name in names:   # 대본 줄 순서대로 (subtitles.py 가 이 순서로 맞춘다)
     ev.append(["voice", round(S(name) + LEAD, 3), str(NDIR / info[name]["file"])])

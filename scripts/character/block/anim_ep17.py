@@ -1,18 +1,15 @@
-"""EP.17 케겔 정비표 읽기 (대한볼링협회 2026 KBA 40) 릴스 애니메이션. 샷 타이밍은 timeline.json(초 단위)을 따른다.
+"""EP.17 케겔 정비표 분석하기 (대한볼링협회 2026 KBA 40) 릴스 애니메이션. 샷 타이밍은 timeline.json(초 단위)을 따른다.
 사용법: python anim_ep17.py TIMELINE.json OUT_DIR FRAMES   (FRAMES 예: 0,5,10 또는 0-100 또는 thumb)
 환경변수: RW, RH (해상도), SPP (샘플 수)
 
-형식(2026-12-13 준서님 기획): 원본 정비표(assets/kba40/kegel_kba40.png, Kegel FLEX 시트)를 거대한 종이처럼
-바닥에 깔고, 학사모를 쓴 작은 앤볼이 노란 손가락 지시봉을 들고 위에서부터 숫자를 짚는다.
-카메라는 앤볼을 따라가며 걸을 땐 줌아웃, 짚을 땐 줌인. 중간에 실제 레인 컷 2번.
-장소: 정비표 스튜디오(X=200) + 볼링장 world.alley() 기본값(하얀 톤·천장 7.5m·레인 30개, 주 무대 x=0 레인)
-레인 위 오일 지도는 시트의 로드 표(시작·끝 보드, 로드 수, 50µL, 시작·끝 ft)로 계산해 그린다.
-샷: hook(종이 전체 부감 → 앤볼이 뛰어내려 맨 위로)
-    distance(Oil Pattern Distance 40)  dry(레인 컷 ①: 오일 40 ft, 마른 20 ft, 볼이 휨)
-    volume(Forward 18.3 · Reverse 9.8 · Volume 28.1)  brush(Oil Per Board 50 · Reverse Brush Drop 36)
-    row1(앞으로 표 1번 줄)  stop(앞으로 표 6~8번 줄 → 레인 컷 ②: 정비기가 33.5 ft 에서 오일을 멈추고 40 ft 까지)
-    reverse(레인: 돌아오며 36 ft 부터 브러시, 28~3.3 ft 오일 → 돌아오며 표)  map(오른쪽 레인 그림)
-    ratio(Track Zone Ratio 4.29 / 4.8)  bars(맨 아래 막대그래프)  summary(정리 카드 옆 앤볼)
+형식(2026-12-13 준서님 결정):
+- 화면은 항상 정비표로 꽉 찬다(배경 없음). 원본 정비표(assets/kba40/kegel_kba40_hi.png, Kegel FLEX 시트, 450dpi)를
+  세워 둔 평면에 그림자·조명 없이 원본 색 그대로(Emission) 붙이고, 정면 직교(ORTHO) 카메라로 본다.
+  카메라 틀은 종이 밖으로 나가지 않게 막는다.
+- 학사모를 쓴 작은 앤볼이 중력 없이 떠서 숫자 사이를 날아다니며 노란 손가락 지시봉으로 짚는다. 짚는 칸에 주황 테두리.
+- 컷 없이 한 번에 이어지는 카메라: 비트(짚는 곳)마다 카메라 중심·확대가 0.9초에 걸쳐 부드럽게 바뀐다.
+- 오른쪽 레인 그림 위로 작은 정비기가 오르내리며 '갈 때 한 번, 올 때 한 번'을 보여 준다(흐린 막이 걷히며 오일 색이 드러남).
+- 레인 컷 없음.
 """
 import json
 import math
@@ -20,7 +17,7 @@ import os
 import sys
 
 import bpy
-from mathutils import Quaternion, Vector
+from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import world as W  # noqa: E402
@@ -31,185 +28,169 @@ FPS = 24
 tl = json.load(open(sys.argv[1]))
 OUT = sys.argv[2]
 os.makedirs(OUT, exist_ok=True)
-SHOTS = [(s["name"], round(s["start"] * FPS), round(s["end"] * FPS)) for s in tl["shots"]]
+SHOTS = [(s["name"], s["start"], s["end"]) for s in tl["shots"]]
+SH = {n: (a, b) for n, a, b in SHOTS}
+TOTAL = tl["total"]
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-L = W.L
-BR = 0.17
-HIDE = (0, 0, -6)
-FT = 0.3048
-X0 = 0.0
-xs = W.alley()
-CEIL = [o for o in bpy.data.objects if o.type in ("MESH", "FONT") and o.location.z > 2.4 and abs(o.location.x) < 40]
-PINS = W.pin_set(X0, "m")
-P0 = {p.name: p.location.copy() for p in PINS}
-
-# ---------------- 정비표 스튜디오 ----------------
-SX, SY = 200.0, 0.0
-IMG = os.path.join(W.ROOT, "assets/kba40/kegel_kba40.png")
+HIDE = (0, 30, -30)
 PW, PH = 6.37, 8.25            # 시트 크기(m). 축소 이미지 637x825 px 기준 1px = 1cm
-W.box((SX, SY, -0.06), (60, 60, 0.1), (150, 160, 182), 0.0, 0.8)          # 바닥(책상)
-SHEET = W.plane((SX, SY, 0.002), (PW, PH), W.img_mat(IMG, 0.12, 0.8))
-W.box((SX + 0.06, SY - 0.06, -0.004), (PW + 0.02, PH + 0.02, 0.008), (190, 194, 204), 0.0)   # 종이 그림자
-for i, (dx, dy) in enumerate(((-3, -3), (3, -3), (-3, 4), (3, 4))):
-    ld = bpy.data.lights.new("st", "AREA"); ld.size = 5; ld.energy = 160
-    o = bpy.data.objects.new("st", ld); o.location = (SX + dx, SY + dy, 6.0); W.coll().objects.link(o)
+ASPECT = 9 / 16
+
+# ---------------- 정비표 (원본 색 그대로) ----------------
+IMG = os.path.join(W.ROOT, "assets/kba40/kegel_kba40_hi.png")
 
 
-def P(x, y):
-    """시트 축소 이미지 픽셀 (x, y) → 바닥 좌표"""
-    return Vector((SX - PW / 2 + x / 100.0, SY + PH / 2 - y / 100.0, 0.0))
+def flat_mat(path, name):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    em = nt.nodes.new("ShaderNodeEmission")
+    tx = nt.nodes.new("ShaderNodeTexImage")
+    tx.image = bpy.data.images.load(path)
+    tx.interpolation = "Cubic"
+    nt.links.new(tx.outputs["Color"], em.inputs["Color"])
+    em.inputs["Strength"].default_value = 1.0
+    nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
+    return m
 
 
-F = {"title": (330, 33), "dist": (213, 70), "brushd": (387, 70), "opb": (605, 70),
-     "fwd": (200, 86), "rev": (380, 86), "vol": (605, 86),
-     "row1": (165, 139), "loads0": (120, 201), "end": (262, 201),
-     "revtab": (235, 332), "map": (505, 400), "mapb": (505, 640),
-     "ratioR": (395, 665), "ratioL": (85, 665), "barsL": (110, 760), "barsC": (330, 735), "barsR": (560, 760)}
-# 주황 테두리 (숫자 강조): 4변을 매 프레임 크기에 맞춰 놓는다
-M_HL = W.mat((255, 100, 0), 0.3, emit=1.6)
+SHEET = W.plane((0, 0, 0), (PW, PH), flat_mat(IMG, "sheet"), rot=(R(90), 0, 0))   # XZ 평면, 앞면 -y
+
+
+def P(x, y, depth=0.0):
+    """축소 이미지 픽셀 (x, y) → 종이 앞 좌표 (X, depth, Z)"""
+    return Vector((-PW / 2 + x / 100.0, depth, PH / 2 - y / 100.0))
+
+
+# 짚는 곳: (중심 x, 중심 y, 테두리 폭 m, 높이 m)  ※ 축소 이미지 637x825 기준 좌표
+F = {
+    "dist": (213, 71, 0.36, 0.17), "brushd": (389, 71, 0.32, 0.17), "opb": (604, 71, 0.52, 0.17),
+    "fwd": (200, 86, 0.62, 0.17), "rev": (378, 86, 0.56, 0.17), "vol": (602, 86, 0.64, 0.17),
+    "dry": (505, 237, 1.62, 1.8), "boards": (505, 140, 1.62, 0.22), "map": (505, 413, 1.62, 5.4),
+    "ftab": (204, 172, 3.3, 0.98), "rtab": (204, 346, 3.3, 0.7),
+    "r1": (204, 138.5, 3.1, 0.13), "r1lr": (74, 138.5, 0.62, 0.13), "r1ld": (125, 138.5, 0.26, 0.13),
+    "r1cr": (215, 138.5, 0.3, 0.13), "r1to": (307, 138.5, 0.42, 0.13),
+    "r2_8": (204, 180, 3.1, 0.8), "r6end": (260, 191, 0.32, 0.12), "r78ld": (125, 207, 0.26, 0.24),
+    "ratioR": (393, 666, 0.52, 0.16), "ratioL": (123.5, 666, 0.52, 0.16), "ratiorow": (250, 650, 3.45, 0.5),
+    "legend": (373, 510, 0.5, 0.5), "bars": (345, 742, 5.4, 1.15), "barsC": (330, 718, 2.7, 0.5),
+    "barsO": (125, 770, 0.75, 0.3),
+}
+MAPX0, MAPX1 = 427, 582
+
+
+def map_y(ft):
+    return 682.0 - 8.9 * ft
+
+
+# ---------------- 주황 테두리 ----------------
+M_HL = W.mat((255, 100, 0), 0.3, emit=2.5)
 
 
 class Frame:
     def __init__(self):
-        self.e = [W.box(HIDE, (1.0, 1.0, 0.012), None, 0.0, m=M_HL) for _ in range(4)]
-        self.location = HIDE
-        self.scale = (1, 1, 1)
+        self.e = [W.box(HIDE, (1.0, 1.0, 1.0), None, 0.0, m=M_HL) for _ in range(4)]
 
-    def set(self, cx, cy, w, h, th=0.022):
-        if w <= 0.001 or h <= 0.001:
-            return
+    def set(self, cx, cz, w, h, th=0.028):
+        if w <= 0.002 or h <= 0.002:
+            return self.hide()
+        y = -0.03
         for i, o in enumerate(self.e):
             if i < 2:
-                o.location = (cx, cy + (h / 2 if i == 0 else -h / 2), 0.009)
-                o.scale = (w + th, th, 1)
+                o.location = (cx, y, cz + (h / 2 if i == 0 else -h / 2))
+                o.scale = (w + th, 0.01, th)
             else:
-                o.location = (cx + (w / 2 if i == 2 else -w / 2), cy, 0.009)
-                o.scale = (th, h + th, 1)
+                o.location = (cx + (w / 2 if i == 2 else -w / 2), y, cz)
+                o.scale = (th, 0.01, h + th)
 
     def hide(self):
         for o in self.e:
             o.location = HIDE
 
 
-HL, HL2 = Frame(), Frame()
+HL = [Frame(), Frame()]
 
 # ---------------- 앤볼 (작게, 학사모 + 노란 손가락 지시봉) ----------------
 SC = 0.36
 E = S.person("enbowl", HIDE, 0, "smile", scale=SC)
 hz = E["hz"]
 CAP = W.empty("cap", (0, 0.0, hz + 0.33), E["head"])
-W.box((0, 0, 0.0), (0.5, 0.5, 0.14), (24, 24, 28), 0.01, P=CAP)                  # 모자 몸통
-W.box((0, 0, 0.09), (0.7, 0.7, 0.035), (24, 24, 28), 0.006, P=CAP, rot=(0, 0, R(8)))  # 사각 판
-W.box((0, 0, 0.115), (0.07, 0.07, 0.03), W.ORANGE, 0.005, P=CAP)                  # 단추
-W.box((0.16, -0.16, 0.105), (0.34, 0.025, 0.012), W.ORANGE, 0.0, P=CAP, rot=(0, 0, R(-37)))  # 술 끈
-W.box((0.29, -0.29, -0.02), (0.05, 0.05, 0.24), W.ORANGE, 0.01, P=CAP)            # 술
+W.box((0, 0, 0.0), (0.5, 0.5, 0.14), (24, 24, 28), 0.01, P=CAP)
+W.box((0, 0, 0.09), (0.7, 0.7, 0.035), (24, 24, 28), 0.006, P=CAP, rot=(0, 0, R(8)))
+W.box((0, 0, 0.115), (0.07, 0.07, 0.03), W.ORANGE, 0.005, P=CAP)
+W.box((0.16, -0.16, 0.105), (0.34, 0.025, 0.012), W.ORANGE, 0.0, P=CAP, rot=(0, 0, R(-37)))
+TASSEL = W.empty("tassel", (0.29, -0.29, 0.1), CAP)
+W.box((0, 0, -0.12), (0.05, 0.05, 0.24), W.ORANGE, 0.01, P=TASSEL)
 YEL = (255, 214, 40)
-PTR = W.empty("ptr", (0, 0, 0), E["handR"])
-W.box((0, 0, -0.55), (0.06, 0.06, 1.0), YEL, 0.01, P=PTR)                         # 막대
-W.box((0, 0, -1.12), (0.2, 0.14, 0.2), YEL, 0.03, P=PTR)                           # 주먹
-W.box((0, 0, -1.3), (0.06, 0.06, 0.2), YEL, 0.02, P=PTR)                           # 검지
-W.box((0.08, 0, -1.08), (0.05, 0.06, 0.1), YEL, 0.015, P=PTR)                      # 엄지
-FACE = {"E": "smile"}
-
-# ---------------- 레인 소품 ----------------
-FWD = [(2, 2, 2, 0, 1.9), (4, 3, 2, 1.9, 7.0), (7, 6, 2, 7.0, 12.1), (7, 7, 3, 12.1, 19.7), (11, 11, 3, 19.7, 27.3),
-       (13, 13, 2, 27.3, 33.5), (2, 2, 0, 33.5, 36.0), (2, 2, 0, 36.0, 40.0)]
-REV = [(2, 2, 0, 40.0, 28.0), (14, 12, 3, 28.0, 20.4), (12, 11, 3, 20.4, 12.8), (10, 8, 3, 12.8, 5.2), (6, 7, 1, 5.2, 3.3),
-       (2, 2, 0, 3.3, 0.0)]
-UL = 50
 
 
-def oilmap(rows, name):
-    from PIL import Image
-    im = Image.new("RGBA", (390, 600), (0, 0, 0, 0))
-    px = im.load()
-    dens = [[0.0] * 600 for _ in range(40)]       # 0.1 ft 단위
-    for a, b, n, s0, s1 in rows:
-        lo, hi = sorted((s0, s1))
-        if n == 0 or hi <= lo:
-            continue
-        for i in range(a, 40 - b + 1):            # i: 왼쪽부터 센 보드
-            for r in range(int(lo * 10), int(hi * 10)):
-                dens[i][r] += n * UL / (hi - lo)
-    for i in range(1, 40):
-        for r in range(600):
-            v = min(1.0, dens[i][r] / 300.0)
-            if v <= 0:
-                continue
-            a = int(70 + 170 * v)
-            for xx in range((i - 1) * 10, i * 10 - 1):
-                px[xx, 599 - r] = (40, 140, 255, a)
-    p = os.path.join(W.TEX, name + ".png"); im.save(p); return p
-
-
-OIL = {}
-for k, rows in (("fwd", FWD), ("rev", REV), ("all", FWD + REV)):
-    path = oilmap(rows, "ep17k_oil_" + k)
-    m = bpy.data.materials.new(k); m.use_nodes = True
-    nt = m.node_tree; b = nt.nodes["Principled BSDF"]
-    tx = nt.nodes.new("ShaderNodeTexImage"); tx.image = bpy.data.images.load(path)
-    nt.links.new(tx.outputs["Color"], b.inputs["Base Color"]); nt.links.new(tx.outputs["Color"], b.inputs["Emission Color"])
-    nt.links.new(tx.outputs["Alpha"], b.inputs["Alpha"])
-    b.inputs["Emission Strength"].default_value = 0.7; b.inputs["Roughness"].default_value = 0.08
-    e = W.empty("oil_" + k, HIDE)
-    W.plane((0, L / 2, 0), (W.LANE_W, L), m, P=e)
-    OIL[k] = e
-DRY = W.box(HIDE, (W.LANE_W, 20 * FT, 0.004), (255, 190, 90), 0.0, emit=1.0)
-LINE = {k: W.box(HIDE, (W.LANE_W + 0.4, 0.05, 0.01), (255, 114, 0), 0, emit=3.0) for k in ("a", "b")}
-
-
-def ftsign(text, name):
-    path = S.tex_sign("ep17k_" + name, text, (255, 255, 255), fg=(255, 114, 0), w=560, h=240, size=140)
-    e = W.empty("sg_" + name, HIDE)
-    W.box((0, 0.02, 0), (1.2, 0.03, 0.52), (40, 44, 60), 0.03, P=e)
-    W.plane((0, -0.001, 0), (1.12, 0.48), W.img_mat(path, 1.0), rot=(R(90), 0, 0), P=e)
+def make_ptr(hand):
+    e = W.empty("ptr" + hand, (0, 0, 0), E["hand" + hand])
+    W.box((0, 0, -0.55), (0.06, 0.06, 1.0), YEL, 0.01, P=e)
+    W.box((0, 0, -1.12), (0.2, 0.14, 0.2), YEL, 0.03, P=e)
+    W.box((0, 0, -1.3), (0.06, 0.06, 0.2), YEL, 0.02, P=e)
+    W.box((0.08 if hand == "R" else -0.08, 0, -1.08), (0.05, 0.06, 0.1), YEL, 0.015, P=e)
     return e
 
 
-SIGN = {k: ftsign(t, k) for k, t in (("ft40", "40 ft"), ("ft20", "20 ft"), ("ft335", "33.5 ft"), ("ft36", "36 ft"),
-                                       ("ft28", "28 ft"))}
-BALL = W.ball((255, 200, 60), slash=None)
-MACH = W.empty("mach", HIDE)
-W.box((0, 0, 0.22), (W.LANE_W + 0.2, 0.75, 0.38), (205, 210, 220), 0.04, P=MACH)
-W.box((0, -0.38, 0.22), (W.LANE_W + 0.22, 0.03, 0.12), (255, 114, 0), 0.01, emit=1.0, P=MACH)
-W.box((0, 0.1, 0.46), (0.5, 0.3, 0.1), (60, 64, 80), 0.02, P=MACH)
-BRUSH = W.box(HIDE, (W.LANE_W, 0.12, 0.08), (60, 230, 120), 0.01, emit=2.0)      # 브러시 켜짐 표시
-for k in (-1, 1):
-    W.box((0.42 * k, 0.1, 0.52), (0.06, 0.06, 0.04), (60, 230, 120), 0, emit=4.0, P=MACH)
+PTR = {"R": make_ptr("R"), "L": make_ptr("L")}
+FACE = {"E": "smile"}
+REACH = 0.69          # 몸 중심에서 지시봉 끝까지(가로). 팔을 살짝 위로 들어 짚는다
+LIFT = 0.34           # 몸 기준점(발)에서 지시봉 끝까지(세로)
+# 넓은 칸은 테두리 밖 대신 이 자리(축소 이미지 px)에 떠서 짚는다
+CHAR_AT = {"bars": (575, 700), "ftab": (395, 160), "rtab": (395, 336), "r2_8": (395, 180), "ratiorow": (470, 640),
+           "r1": (395, 138.5)}
+DEPTH_E = -0.6
 
-W.lights_world()
-S._fill_light((X0, -3.0, 3.5), 300)
+# ---------------- 정비기 (레인 그림 위, 위에서 본 모양) ----------------
+MW = (MAPX1 - MAPX0) / 100.0
+MACH = W.empty("mach", HIDE)
+W.box((0, 0, 0), (MW + 0.08, 0.06, 0.3), (210, 214, 224), 0.02, P=MACH)
+W.box((0, -0.035, 0.11), (MW + 0.09, 0.02, 0.05), (255, 114, 0), 0.0, emit=1.2, P=MACH)
+W.box((0, -0.035, -0.04), (0.45, 0.02, 0.12), (60, 64, 80), 0.01, P=MACH)
+for k in (-1, 1):
+    W.box((0.62 * k, -0.04, -0.06), (0.08, 0.02, 0.06), (60, 230, 120), 0.0, emit=3.0, P=MACH)
+BRUSH = W.box(HIDE, (MW, 0.02, 0.05), (60, 230, 120), 0.0, emit=2.5)
+
+# 흐린 막 (0~40 ft 를 덮었다가 정비기가 지나가면 걷힌다)
+mm = bpy.data.materials.new("mask")
+mm.use_nodes = True
+nt = mm.node_tree
+for n in list(nt.nodes):
+    nt.nodes.remove(n)
+o_ = nt.nodes.new("ShaderNodeOutputMaterial")
+mx = nt.nodes.new("ShaderNodeMixShader")
+tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+em = nt.nodes.new("ShaderNodeEmission")
+em.inputs["Color"].default_value = (0.93, 0.94, 0.97, 1)
+mx.inputs["Fac"].default_value = 0.82
+nt.links.new(tr.outputs[0], mx.inputs[1])
+nt.links.new(em.outputs[0], mx.inputs[2])
+nt.links.new(mx.outputs[0], o_.inputs["Surface"])
+MASK = W.plane(HIDE, (1.0, 1.0), mm, rot=(R(90), 0, 0))
+LINE335 = W.box(HIDE, (MW + 0.2, 0.01, 0.03), (255, 100, 0), 0.0, emit=2.5)
+
+# ---------------- 조명·카메라 ----------------
+sun = bpy.data.lights.new("sun", "SUN"); sun.energy = 2.2; sun.angle = R(20)
+so = bpy.data.objects.new("sun", sun); so.rotation_euler = (R(70), R(-20), R(-15)); W.coll().objects.link(so)
+for x in (-2.0, 2.0):
+    ld = bpy.data.lights.new("fl", "AREA"); ld.size = 3; ld.energy = 120
+    o = bpy.data.objects.new("fl", ld); o.location = (x, -4.0, 2.0); o.rotation_euler = (R(90), 0, 0)
+    W.coll().objects.link(o)
+w = bpy.data.worlds.new("w"); bpy.context.scene.world = w; w.use_nodes = True
+w.node_tree.nodes["Background"].inputs["Color"].default_value = (0.8, 0.82, 0.88, 1)
+w.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.6
 cam = W.camera()
-sc = W.setup_render(int(os.environ.get("RW", 1080)), int(os.environ.get("RH", 1920)), int(os.environ.get("SPP", 32)))
+cam.data.type = "ORTHO"
+cam.rotation_mode = "XYZ"
+cam.rotation_euler = (R(90), 0, 0)      # +y 를 본다
+sc = W.setup_render(int(os.environ.get("RW", 1080)), int(os.environ.get("RH", 1920)), int(os.environ.get("SPP", 24)))
 
 
 # ---------------- 도구 ----------------
-def look2(loc, target, lens, roll=0.0, focus=None, fstop=None):
-    W.look(cam, loc, target, lens)
-    if roll:
-        d = (Vector(target) - Vector(loc)).normalized()
-        cam.rotation_quaternion = Quaternion(d, R(roll)) @ cam.rotation_quaternion
-    cam.data.dof.use_dof = focus is not None
-    if focus is not None:
-        cam.data.dof.focus_distance = focus
-        cam.data.dof.aperture_fstop = fstop or 2.8
-
-
-def ceiling(on):
-    for o in CEIL:
-        o.hide_render = not on
-
-
-def top(x, y, z, lens=18, yaw=0.0):
-    ceiling(False)
-    cam.location = (x, y, z)
-    cam.data.lens = lens
-    cam.rotation_mode = "QUATERNION"
-    cam.rotation_quaternion = Quaternion((0, 0, 1), R(yaw))
-    cam.data.dof.use_dof = False
-
-
 def smooth(x):
     x = max(0.0, min(1.0, x))
     return x * x * (3 - 2 * x)
@@ -220,363 +201,223 @@ def ease_out(x):
     return 1 - (1 - x) ** 3
 
 
-def whip(t, amt=25.0, d=0.18):
-    return amt * (1 - smooth(t / d))
-
-
-def cut(t, bounds):
-    t0 = 0.0
-    for i, b in enumerate(bounds):
-        if t < b:
-            return i, t - t0
-        t0 = b
-    return len(bounds), t - t0
-
-
 def face(kind):
     if FACE["E"] != kind:
         W.set_face(E, kind)
         FACE["E"] = kind
 
 
-def bx(board):
-    return X0 + W.LANE_W / 2 - (board - 0.5) * W.LANE_W / 39
+def set_cam(cx, cz, h):
+    h = max(1.4, min(PH, h))
+    wv = h * ASPECT
+    cx = max(-PW / 2 + wv / 2, min(PW / 2 - wv / 2, cx))
+    cz = max(-PH / 2 + h / 2, min(PH / 2 - h / 2, cz))
+    cam.location = (cx, -10.0, cz)
+    cam.data.ortho_scale = h
 
 
-def oil(name, top_ft=60.0, bot_ft=0.0):
-    e = OIL[name]
-    if top_ft <= bot_ft + 0.01:
-        return
-    e.location = (X0, bot_ft * FT, 0.004 + 0.001 * (name == "rev"))
-    e.scale = (1, (top_ft - bot_ft) / 60.0, 1)
-    pl = e.children[0]
-    pl.data.uv_layers.active.data.foreach_set("uv", [c for v in ((0, bot_ft / 60), (1, bot_ft / 60), (1, top_ft / 60),
-                                                                  (0, top_ft / 60)) for c in v])
-
-
-def sign(k, loc, s=1.0, rz=0.0, flat=False):
-    e = SIGN[k]
-    e.location = loc
-    e.scale = (s, s, s)
-    e.rotation_euler = (R(-90) if flat else 0, 0, rz)
-
-
-# ---- 앤볼 동작 ----
-STAND = 0.56          # 짚는 숫자에서 오른쪽(화면 오른쪽)으로 떨어져 서는 거리
-
-
-def spot(key, dx=0.0, dy=0.0):
-    x, y = F[key]
+def fpos(key):
+    x, y, w_, h_ = F[key]
     p = P(x, y)
-    return Vector((p.x + STAND + dx, p.y - 0.1 + dy, 0.0))
+    return p.x, p.z, w_, h_
 
 
-def pose_e(pos, t, walk=0.0, aim=0.0, rz=0.0, hop=0.0):
-    """walk: 0~1 걸음 세기, aim: 0~1 지시봉 들기(왼쪽 = 화면 왼쪽 숫자 쪽), rz: 몸 회전"""
+# ---- 비트: (장면, 시작(장면 안 비율), 짚을 곳, 지시봉 쪽 'R'=앤볼이 오른쪽에서 왼쪽을 짚음 / 'L', 카메라 높이, 카메라 중심 키(없으면 짚을 곳)) ----
+BEATS = [
+    ("hook", 0.0, None, "R", PH, "full"),
+    ("hook", 0.55, "dist", "R", 3.2, None),
+    ("distance", 0.0, "dist", "R", 2.0, None),
+    ("dry", 0.0, "dry", "L", 3.6, None),
+    ("machine", 0.0, "map", "L", 5.4, "mapwork"),
+    ("volume", 0.0, "fwd", "R", 2.4, None),
+    ("volume", 0.36, "rev", "R", 2.4, None),
+    ("volume", 0.66, "vol", "L", 2.4, None),
+    ("board", 0.0, "boards", "L", 3.0, None),
+    ("board", 0.45, "opb", "L", 2.2, None),
+    ("brush", 0.0, "brushd", "R", 2.0, None),
+    ("tables", 0.0, "ftab", "R", 4.6, "tables"),
+    ("tables", 0.55, "rtab", "R", 4.6, "tables"),
+    ("row1", 0.0, "r1lr", "R", 2.2, "r1left"),
+    ("row1", 0.55, "r1ld", "R", 2.2, "r1left"),
+    ("calc", 0.0, "r1cr", "R", 2.4, None),
+    ("calc", 0.5, "r1to", "R", 2.4, None),
+    ("narrow", 0.0, "r2_8", "R", 3.0, None),
+    ("narrow", 0.3, "r6end", "R", 2.6, "r2_8"),
+    ("narrow", 0.55, "map", "L", 5.4, "mapwork"),
+    ("reverse", 0.0, "map", "L", 5.4, "mapwork"),
+    ("map", 0.0, "map", "L", 6.8, "mapwide"),
+    ("map", 0.62, "legend", "R", 6.8, "mapwide"),
+    ("ratio", 0.0, "ratioR", "R", 2.4, None),
+    ("ratio", 0.55, "ratioL", "R", 2.4, None),
+    ("hard", 0.0, "ratiorow", "R", 3.4, None),
+    ("bars", 0.0, "bars", "R", 4.2, None),
+    ("bars", 0.45, "barsC", "R", 4.2, "bars"),
+    ("bars", 0.75, "barsO", "R", 4.2, "bars"),
+    ("summary", 0.0, None, "R", PH, "full"),
+]
+CAMC = {"full": (0.0, 0.0), "tables": (P(260, 250).x, P(260, 250).z), "r1left": (P(150, 150).x, P(150, 150).z),
+        "r1right": (P(270, 150).x, P(270, 150).z), "r2_8": (P(204, 182).x, P(204, 182).z),
+        "mapwork": (P(470, 500).x, P(470, 500).z), "mapwide": (P(470, 450).x, P(470, 450).z),
+        "bars": (P(345, 742).x, P(345, 742).z)}
+
+
+def beat_time(b):
+    a, e_ = SH[b[0]]
+    return a + (e_ - a) * b[1]
+
+
+BT = [(beat_time(b),) + b for b in BEATS]
+
+
+def char_target(b):
+    """비트에서 앤볼이 떠 있을 자리 (x, z), 지시봉 쪽"""
+    _, _, _, key, side, _, _ = b
+    if key is None:
+        q = P(400, 300) if b[1] == "hook" else P(560, 760)
+        return Vector((q.x, 0, q.z)), side
+    cx, cz, w_, h_ = fpos(key)
+    if key in ("dry", "map"):        # 레인 그림은 왼쪽에서 오른쪽으로 짚는다
+        tz = cz + (h_ * 0.25 if key == "map" else 0.0)
+        return Vector((P(MAPX0, 0).x - REACH + 0.02, 0, tz - LIFT)), "L"
+    if key in CHAR_AT:
+        q = P(*CHAR_AT[key])
+        return Vector((q.x, 0, q.z - LIFT)), side
+    edge = cx + w_ / 2 if side == "R" else cx - w_ / 2
+    x = edge + REACH - 0.02 if side == "R" else edge - REACH + 0.02
+    return Vector((x, 0, cz - LIFT)), side
+
+
+def cam_target(b):
+    _, _, _, key, side, h, ck = b
+    if ck:
+        cx, cz = CAMC[ck]
+    else:
+        cx, cz, _, _ = fpos(key)
+        tgt, _ = char_target(b)
+        cx = (cx + tgt.x) / 2
+    return cx, cz, h
+
+
+def state(t):
+    """t 초의 앤볼 위치·카메라 (이전 비트 → 현재 비트로 0.7·0.9초 보간)"""
+    i = max([k for k, b in enumerate(BT) if b[0] <= t + 1e-6] or [0])
+    cur = BT[i]
+    prv = BT[i - 1] if i > 0 else cur
+    dt = t - cur[0]
+    k_e = smooth(dt / 0.7)
+    k_c = smooth(dt / 0.9)
+    p0, s0 = char_target(prv)
+    p1, s1 = char_target(cur)
+    if cur[1] == "hook" and cur[2] == 0.0:      # 첫 등장: 화면 오른쪽 밖에서 날아 들어옴
+        p0 = Vector((PW / 2 + 1.0, 0, p1.z + 1.5))
+        k_e = smooth((dt - 0.3) / 1.2)
+    pos = p0.lerp(p1, k_e)
+    c0, c1 = cam_target(prv), cam_target(cur)
+    cc = tuple(a + (b_ - a) * k_c for a, b_ in zip(c0, c1))
+    moving = 0.0 < k_e < 1.0
+    vel = (p1 - p0).x if moving else 0.0
+    side = s1 if k_e > 0.5 else s0
+    return cur, dt, pos, cc, moving, vel, side, k_e
+
+
+def pose(pos, t, moving, vel, side, aim):
     J = E
-    J["root"].location = (pos.x, pos.y, pos.z + hop)
-    J["root"].rotation_euler = (0, 0, rz)
+    bob = 0.04 * math.sin(t * 3.2)
+    J["root"].location = (pos.x, DEPTH_E, pos.z + bob)
+    roll = max(-18, min(18, -vel * 9)) if moving else 0.0
+    J["root"].rotation_euler = (0, R(roll), 0)
     for k in ("hips", "head", "legL", "legR", "shL", "shR"):
         J[k].rotation_euler = (0, 0, 0)
-    ph = t * 9.0
-    J["legL"].rotation_euler.x = R(30) * walk * math.sin(ph)
-    J["legR"].rotation_euler.x = -R(30) * walk * math.sin(ph)
-    J["shL"].rotation_euler.x = -R(25) * walk * math.sin(ph)
-    J["root"].location.z += 0.02 * walk * abs(math.sin(ph))
-    # 오른팔(화면 왼쪽)을 옆으로 들어 지시봉으로 짚는다
-    tap = 0.06 * math.sin(t * 10) * aim
-    J["shR"].rotation_euler = (R(-10) * aim, R(72) * aim + tap, 0)
-    J["head"].rotation_euler.z = R(-25) * aim
-
-
-def walk_between(a, b, t, t0, t1):
-    """t0~t1 동안 a → b 걷기. 반환 (위치, 걸음 세기)"""
-    u = smooth((t - t0) / max(0.01, t1 - t0))
-    pos = a.lerp(b, u)
-    moving = 1.0 if t0 < t < t1 else 0.0
-    return pos, moving
-
-
-def hl(key, k, w=0.62, h=0.26, obj=None, dx=0.0):
-    o = obj or HL
-    x, y = F[key]
-    p = P(x, y)
-    kk = ease_out(k)
-    o.set(p.x + dx, p.y, w * kk, h * kk)
-
-
-def hlxy(px, py, k, w, h, obj=None):
-    o = obj or HL
-    p = P(px, py)
-    kk = ease_out(k)
-    o.set(p.x, p.y, w * kk, h * kk)
-
-
-def follow(pos, t, zoom, el=32.0, lens=35, side=0.0, roll=0.0, look_dx=-0.3):
-    """앤볼을 따라가는 카메라. zoom: 0(넓게) ~ 1(접사). 앤볼 왼쪽(숫자 쪽)을 조금 더 보게 look_dx"""
-    d = 5.8 - 4.2 * zoom
-    tgt = Vector((pos.x + look_dx, pos.y + 0.05, 0.12))
-    e_ = R(el)
-    loc = tgt + Vector((side, -d * math.cos(e_), d * math.sin(e_)))
-    look2(loc, tgt, lens, roll=roll)
-
-
-def tap_k(t, t_on):
-    return ease_out((t - t_on) / 0.25)
-
-
-# ---- 레인 ----
-def ball_path(s, b0=12.0, bexit=9.0, exit_ft=40.0, bpocket=17.5):
-    yend = L - 0.95
-    y = s * yend
-    ye = exit_ft * FT
-    if y <= ye:
-        u = y / ye
-        b = b0 + (bexit - b0) * (1 - (1 - u) ** 1.6)
+    J["legL"].rotation_euler.x = R(14) + R(6) * math.sin(t * 4)       # 떠 있는 다리
+    J["legR"].rotation_euler.x = R(8) - R(6) * math.sin(t * 4)
+    TASSEL.rotation_euler = (R(18) * math.sin(t * 5), 0, 0)
+    tap = 0.07 * math.sin(t * 10) * aim
+    if side == "R":
+        J["shR"].rotation_euler = (R(-8) * aim, R(100) * aim + tap, 0)
+        J["shL"].rotation_euler = (R(-15), 0, 0)
+        J["head"].rotation_euler.z = R(-22) * aim
     else:
-        u = (y - ye) / (yend - ye)
-        b = bexit + (bpocket - bexit) * u ** 1.7
-    return Vector((bx(b), y, BR))
+        J["shL"].rotation_euler = (R(-8) * aim, R(-100) * aim - tap, 0)
+        J["shR"].rotation_euler = (R(-15), 0, 0)
+        J["head"].rotation_euler.z = R(22) * aim
+    for s, e_ in PTR.items():
+        e_.scale = (1, 1, 1) if s == side else (0, 0, 0)
 
 
-def pins_reset():
-    for p in PINS:
-        p.rotation_mode = "QUATERNION"
-        p.location = P0[p.name].copy()
-        p.rotation_quaternion = Quaternion()
+def mach_at(ft, back=False, brush=False):
+    MACH.location = (P((MAPX0 + MAPX1) / 2, 0).x, -0.12, P(0, map_y(ft)).z + (0.16 if not back else -0.16))
+    MACH.rotation_euler = (0, R(180) if back else 0, 0)
+    if brush:
+        BRUSH.location = (MACH.location.x, -0.1, P(0, map_y(ft)).z)
 
 
-def pins_pose(t_after, hit_x):
-    hit = Vector((hit_x, L - 0.86, 0))
-    for i, p in enumerate(PINS):
-        base = P0[p.name]
-        p.rotation_mode = "QUATERNION"
-        p.location = base.copy()
-        p.rotation_quaternion = Quaternion()
-        if t_after <= 0:
-            continue
-        d = base - hit
-        d.z = 0
-        dist = d.length
-        d = (d.normalized() if dist > 1e-3 else Vector((0, 1, 0))) + Vector((0, 0.6, 0))
-        d.normalize()
-        k = smooth((t_after - dist / 3.0) / 0.35)
-        if k <= 0:
-            continue
-        p.rotation_quaternion = Quaternion(Vector((0, 0, 1)).cross(d).normalized(), math.pi / 2 * k + 0.25 * k * (i % 3))
-        p.location = base + d * 0.4 * k + Vector((0, 0, 0.08 * math.sin(math.pi * k)))
-
-
-def machine_forward(t, t0, t1):
-    """t0~t1 에 0 → 40 ft. 오일은 33.5 ft 까지."""
-    ft = smooth((t - t0) / (t1 - t0)) * 40.0
-    oil("fwd", min(ft, 33.5))
-    MACH.location = (X0, ft * FT + 0.38, 0)
-    MACH.rotation_euler = (0, 0, 0)
-    return ft
-
-
-def machine_reverse(t, t0, t1):
-    """t0~t1 에 40 → 0 ft. 36 ft 부터 브러시 켜짐, 28 → 3.3 ft 오일."""
-    ft = 40.0 - smooth((t - t0) / (t1 - t0)) * 40.0
-    oil("fwd", 33.5)
-    if ft < 28.0:
-        oil("rev", 28.0, max(ft, 3.3))
-    MACH.location = (X0, ft * FT - 0.38, 0)
-    MACH.rotation_euler = (0, 0, R(180))
-    if ft <= 36.0:
-        BRUSH.location = (X0, ft * FT - 0.05, 0.05)
-    return ft
+def mask(lo_ft, hi_ft, k=1.0):
+    if hi_ft - lo_ft < 0.05 or k <= 0:
+        MASK.location = HIDE
+        return
+    z0, z1 = P(0, map_y(lo_ft)).z, P(0, map_y(hi_ft)).z
+    MASK.location = (P((MAPX0 + MAPX1) / 2, 0).x, -0.05, (z0 + z1) / 2)
+    MASK.scale = (MW / 2, (z1 - z0) / 2, 1)
 
 
 # ---------------- 프레임 ----------------
 def frame(f):
-    name, f0, f1 = next(s for s in SHOTS if s[1] <= f < s[2]) if f < SHOTS[-1][2] else SHOTS[-1]
-    t = (f - f0) / FPS
-    dur = (f1 - f0) / FPS
-    ceiling(True)
-    E["root"].location = HIDE
-    face("smile")
-    BALL.location = HIDE
-    HL.hide(); HL2.hide()
-    for o in [DRY, MACH, BRUSH] + list(OIL.values()) + list(SIGN.values()) + list(LINE.values()):
-        o.location = HIDE
-        o.scale = (1, 1, 1)
-        o.rotation_euler = (0, 0, 0)
-    pins_reset()
-    cam.rotation_mode = "QUATERNION"
-    cam.data.dof.use_dof = False
-
-    if name == "hook":
-        # 종이 전체 부감에서 시작 → 앤볼이 위에서 뛰어내려 맨 위 줄 옆에 착지 → 줌인
-        land = spot("dist", dx=-0.1, dy=0.25)
-        k = smooth((t - 0.6) / 0.7)
-        hop = max(0.0, 2.5 * (1 - k) - 0.0) if t < 1.3 else 0.12 * abs(math.sin((t - 1.3) * 6)) * (t < 1.8)
-        pose_e(land, t, hop=hop)
-        face("happy")
-        if t > 1.3:
-            E["shL"].rotation_euler = (0, R(-150), 0)      # 손 흔들기
-            E["shL"].rotation_euler.y = R(-150) + R(20) * math.sin(t * 9)
-        c, tc = cut(t, [1.2])
-        if c == 0:   # 종이 전체가 보이는 높은 부감
-            look2((SX, SY - 4.5, 10.0), (SX, SY + 0.6, 0), 30)
-        else:        # 앤볼에게 줌인
-            u = smooth(tc / (dur - 1.2))
-            follow(land, t, 0.2 + 0.6 * u, el=41, lens=35, roll=whip(tc, 12))
-    elif name == "distance":
-        a, b = spot("dist", dx=-0.1, dy=0.25), spot("dist")
-        pos, wk = walk_between(a, b, t, 0.0, 0.5)
-        aim = smooth((t - 0.5) / 0.3)
-        pose_e(pos, t, wk, aim)
-        hl("dist", tap_k(t, 0.7), 0.42, 0.2)
-        follow(pos, t, 0.55 + 0.35 * smooth((t - 0.4) / 1.0), el=36, lens=35)
-    elif name == "dry":
-        # 레인 컷 ①: 오일 40 ft, 마른 20 ft 깜빡, 볼이 마른 구간에서 휜다
-        oil("all", 40)
-        LINE["a"].location = (X0, 40 * FT, 0.008)
-        bl = 0.6 + 0.4 * math.sin(t * 7)
-        DRY.location = (X0, 40 * FT + 10 * FT, 0.003)
-        DRY.data.materials[0] = W.mat((255, 190, 90), 0.0, emit=round(0.4 + 1.1 * bl, 1))
-        s = max(0.0, (t - 0.4) / max(1.0, dur - 1.0))
-        if s <= 1:
-            BALL.location = ball_path(s)
-            BALL.rotation_euler = (-(BALL.location.y) / BR, 0, 0)
-        after = (t - 0.4) - max(1.0, dur - 1.0)
-        pins_pose(after, X0 + 0.06)
-        c, tc = cut(t, [dur * 0.5])
-        if c == 0:   # 천장 수직 부감, 레인이 세로로
-            sign("ft40", (X0 - 1.6, 40 * FT, 0.03), 1.8 * ease_out((tc - 0.2) / 0.3), flat=True)
-            sign("ft20", (X0 - 1.6, 50 * FT + 0.8, 0.03), 1.8 * ease_out((tc - 0.5) / 0.3), flat=True)
-            top(X0, 9.4, 12.0, 24)
-        else:        # 볼 추적 낮은 접사
-            bl_ = BALL.location if BALL.location.z > 0 else Vector((bx(15), L - 2.5, BR))
-            look2((bl_.x - 1.0, bl_.y - 2.4, 0.45), (bl_.x, bl_.y + 1.0, 0.15), 30, roll=-10 + whip(tc, -18))
-    elif name == "volume":
-        # 앞으로 18.3 → 돌아오며 9.8 → 합계 28.1 (같은 줄 왼쪽에서 오른쪽으로 걷기)
-        p1, p2, p3 = spot("fwd"), spot("rev"), spot("vol", dx=-0.05)
-        tA, tB = dur * 0.33, dur * 0.62
-        if t < tA:
-            pos, wk = walk_between(spot("dist"), p1, t, 0.0, 0.35)
-            on = "fwd"
-            ta = 0.4
-        elif t < tB:
-            pos, wk = walk_between(p1, p2, t, tA, tA + 0.5)
-            on = "rev"
-            ta = tA + 0.55
+    t = f / FPS
+    name = next((n for n, a, b in SHOTS if a <= t < b), SHOTS[-1][0])
+    a, e_ = SH[name]
+    tt, dur = t - a, e_ - a
+    for h in HL:
+        h.hide()
+    MACH.location = HIDE
+    BRUSH.location = HIDE
+    MASK.location = HIDE
+    LINE335.location = HIDE
+    cur, dt, pos, cc, moving, vel, side, k_e = state(t)
+    key = cur[3]
+    aim = smooth((dt - 0.6) / 0.25) if key and key not in ("map",) else (0.6 if key == "map" else 0.0)
+    if moving:
+        aim = 0.0
+    face("happy" if name in ("hook", "summary") else ("wow" if name in ("hard",) else "smile"))
+    pose(pos, t, moving, vel, side, aim)
+    if name == "hook" and not moving and dt > 0.2 and cur[2] == 0.0:
+        E["shL"].rotation_euler = (0, R(-150) + R(20) * math.sin(t * 9), 0)   # 손 흔들기
+    # 짚는 칸 테두리
+    if key and not moving and dt > 0.55:
+        cx, cz, w_, h_ = fpos(key)
+        HL[0].set(cx, cz, w_ * ease_out((dt - 0.55) / 0.25), h_ * ease_out((dt - 0.55) / 0.25))
+    # 장면별 덧붙임
+    if name == "machine":
+        t_up0, t_up1 = 0.6, dur * 0.48
+        t_dn0, t_dn1 = dur * 0.55, dur - 0.25
+        if tt < t_dn0:
+            ft = smooth((tt - t_up0) / (t_up1 - t_up0)) * 40
+            mach_at(ft)
+            mask(ft, 40.0)
         else:
-            pos, wk = walk_between(p2, p3, t, tB, tB + 0.6)
-            on = "vol"
-            ta = tB + 0.65
-        aim = smooth((t - ta + 0.15) / 0.25) * (1 - wk)
-        pose_e(pos, t, wk, aim)
-        hl(on, tap_k(t, ta), 0.62, 0.2)
-        follow(pos, t, 0.45 + 0.25 * aim, el=38, lens=32, roll=-4)
-    elif name == "brush":
-        # 오른쪽 위 Oil Per Board 50 → 가운데 Reverse Brush Drop 36
-        p1, p2 = spot("opb", dx=-0.05), spot("brushd")
-        tA = dur * 0.45
-        if t < tA:
-            pos, wk = walk_between(spot("vol", dx=-0.05), p1, t, 0.0, 0.35)
-            on, ta = "opb", 0.4
-        else:
-            pos, wk = walk_between(p1, p2, t, tA, tA + 0.7)
-            on, ta = "brushd", tA + 0.75
-        aim = smooth((t - ta + 0.15) / 0.25) * (1 - wk)
-        pose_e(pos, t, wk, aim)
-        hl(on, tap_k(t, ta), 0.5, 0.2)
-        follow(pos, t, 0.5 + 0.3 * aim, el=46, lens=32, side=0.4, roll=5)
-    elif name == "row1":
-        # 앞으로 표 1번 줄을 따라 왼쪽 → 오른쪽으로 걸으며 짚기
-        x0, x1 = P(45, 139).x, P(320, 139).x
-        y = P(0, 139).y
-        u = smooth((t - 0.4) / (dur - 1.2))
-        pos = Vector((x0 + (x1 - x0) * u + STAND, y - 0.12, 0))
-        if t < 0.4:   # 위에서 내려오기
-            pos = spot("brushd").lerp(Vector((x0 + STAND, y - 0.12, 0)), smooth(t / 0.4))
-        wk = 1.0 if t < 0.4 or 0.4 < t < dur - 0.8 else 0.0
-        pose_e(pos, t, wk * 0.6, 0.85)
-        hlxy(182, 139, tap_k(t, 0.3), 2.85, 0.16)
-        # 줄 오른쪽 끝(CROSSED 74 · T.OIL 3700) 강조
-        if t > dur * 0.6:
-            hl("row1", tap_k(t, dur * 0.6), 0.9, 0.2, obj=HL2, dx=1.1)
-        follow(pos, t, 0.62, el=34, lens=30, roll=-6 + whip(t, -14))
-    elif name == "stop":
-        c, tc = cut(t, [dur * 0.5])
-        if c == 0:   # 표 6~8번 줄: LOADS 0, END 33.5 / 36.0 / 40.0
-            a, b = spot("row1", dx=1.4), spot("loads0")
-            pos, wk = walk_between(a, b, t, 0.0, 0.5)
-            aim = smooth((t - 0.5) / 0.25)
-            pose_e(pos, t, wk, aim)
-            hlxy(182, 201, tap_k(t, 0.6), 2.85, 0.42)
-            follow(pos, t, 0.7, el=41, lens=32, roll=4)
-        else:        # 레인 컷 ②: 정비기가 앞으로, 33.5 ft 에서 오일 멈춤 → 40 ft 까지 브러시만
-            ft = machine_forward(tc, 0.0, dur * 0.5 - 0.2)
-            LINE["a"].location = (X0, 33.5 * FT, 0.008)
-            if ft > 30:
-                sign("ft335", (X0 - 1.35, 33.5 * FT, 0.6), ease_out((ft - 30) / 3.0), R(-90) + R(40))
-            my = MACH.location.y
-            look2((X0 - 2.2, my - 2.6, 1.3), (X0, my + 0.6, 0.2), 22, roll=10 + whip(tc, 16))
+            ft = 40 - smooth((tt - t_dn0) / (t_dn1 - t_dn0)) * 40
+            mach_at(ft, back=True, brush=ft <= 36)
+        HL[0].hide()
+    elif name == "narrow" and cur[3] == "map":
+        t0 = cur[0] - a
+        ft = smooth((tt - t0 - 0.4) / max(0.5, dur - t0 - 0.6)) * 40
+        mach_at(ft)
+        if ft > 33.5:
+            LINE335.location = (P((MAPX0 + MAPX1) / 2, 0).x, -0.06, P(0, map_y(33.5)).z)
+        HL[0].hide()
     elif name == "reverse":
-        c, tc = cut(t, [dur * 0.55])
-        if c == 0:   # 레인: 돌아오며 36 ft 부터 브러시, 28 → 3.3 ft 오일 (부감 타임랩스)
-            ft = machine_reverse(tc, 0.1, dur * 0.55 - 0.1)
-            if ft < 37:
-                sign("ft36", (X0 - 1.7, 36 * FT, 0.03), 1.5 * ease_out((37 - ft) / 2.0), flat=True)
-            if ft < 29:
-                sign("ft28", (X0 + 1.7, 28 * FT, 0.03), 1.5 * ease_out((29 - ft) / 2.0), flat=True)
-            top(X0, 6.4, 9.5, 24, yaw=whip(tc, 12))
-        else:        # 돌아오며 표: 2번 줄 START 28.0
-            a, b = spot("revtab", dy=0.7), spot("revtab")
-            pos, wk = walk_between(a, b, tc, 0.0, 0.4)
-            aim = smooth((tc - 0.4) / 0.25)
-            pose_e(pos, tc, wk, aim)
-            hlxy(182, 346, tap_k(tc, 0.5), 2.85, 0.75)
-            follow(pos, tc, 0.55, el=38, lens=30, roll=-5 + whip(tc, -14))
-    elif name == "map":
-        # 오른쪽 세로 레인 그림을 따라 위에서 아래로 걷기
-        top_p, bot_p = spot("map", dx=0.35), spot("mapb", dx=0.35)
-        pos, wk = walk_between(spot("revtab"), top_p, t, 0.0, 0.6) if t < 0.6 else walk_between(top_p, bot_p, t, 0.6, dur - 0.4)
-        aim = 0.8 * (1 - wk * 0.3)
-        pose_e(pos, t, wk * 0.7, aim)
-        # 남색(앞뒤 모두) 부분 강조
-        hlxy(505, 560, tap_k(t, dur * 0.5), 0.95, 2.5)
-        u = smooth(t / dur)
-        follow(pos, t, 0.25 + 0.15 * u, el=58, lens=28, side=0.3, roll=8, look_dx=-0.5)
-    elif name == "ratio":
-        # Track Zone Ratio: 오른쪽 4.29 짚기 → 왼쪽 4.8 로 달려가기
-        p1, p2 = spot("ratioR"), spot("ratioL")
-        tA = dur * 0.55
-        if t < tA:
-            pos, wk = walk_between(spot("mapb", dx=0.35), p1, t, 0.0, 0.5)
-            on, ta = "ratioR", 0.55
+        ft = 40 - smooth((tt - 0.2) / max(0.5, dur - 0.4)) * 40
+        mach_at(ft, back=True, brush=ft <= 36)
+        LINE335.location = HIDE
+        if ft < 28:     # 돌아오며 바르는 28 → 3.3 ft 띠
+            lo = max(ft, 3.3)
+            z0, z1 = P(0, map_y(lo)).z, P(0, map_y(28)).z
+            HL[0].set(P((MAPX0 + MAPX1) / 2, 0).x, (z0 + z1) / 2, MW + 0.1, z1 - z0)
         else:
-            pos, wk = walk_between(p1, p2, t, tA, tA + 0.8)
-            on, ta = "ratioL", tA + 0.85
-        aim = smooth((t - ta + 0.15) / 0.25) * (1 - wk)
-        pose_e(pos, t, min(1.0, wk * 1.4), aim)
-        if wk > 0:
-            face("wow")
-        hl(on, tap_k(t, ta), 0.62, 0.22)
-        follow(pos, t, 0.55 + 0.25 * aim, el=41, lens=30, roll=-6)
-    elif name == "bars":
-        # 맨 아래 막대그래프: 왼쪽 바깥 → 가운데로 계단 오르듯 → 오른쪽 바깥
-        xL, xC = P(110, 790).x, P(330, 790).x
-        y = P(0, 800).y
-        u = smooth(t / (dur - 0.4))
-        x = xL + (xC - xL) * u * 1.0
-        pos = Vector((x + STAND * 0.3, y, 0))
-        pose_e(pos, t, 0.7 if u < 0.99 else 0.0, 0.5)
-        E["root"].location.z += 0.05 * abs(math.sin(t * 9)) * (u < 0.99)
-        hlxy(330, 750, tap_k(t, dur * 0.45), 5.6, 1.35)
-        hl("barsL", tap_k(t, dur * 0.7), 0.9, 0.5, obj=HL2, dx=-0.3)
-        follow(pos, t, 0.35, el=34, lens=28, roll=4, look_dx=-0.6)
-    else:  # summary: 정리 카드 옆, 종이 위 앤볼이 지시봉을 들고 섬
-        pos = Vector((P(330, 760).x + 0.4, P(0, 760).y - 0.6, 0))
-        pose_e(pos, t, 0.0, 0.0)
-        face("happy")
-        E["shR"].rotation_euler = (0, R(150), 0)
-        k2 = smooth(t / 3.0)
-        follow(pos, t, 0.7 - 0.3 * k2, el=32, lens=30, look_dx=0.0)
+            HL[0].hide()
+    elif name == "map" and cur[3] == "legend":
+        cx, cz, w_, h_ = fpos("map")
+        HL[1].set(P(505, 0).x, P(0, map_y(16)).z, 0.95, 2.7)   # 남색 부분
+    set_cam(*cc)
 
 
 def parse(spec):
@@ -588,12 +429,14 @@ def parse(spec):
 
 
 def thumb():
-    """썸네일 재료: bg.png(정비표 위 학사모 앤볼이 40 을 짚는 장면, 조금 넓게)"""
-    pos = spot("dist")
-    pose_e(pos, 0.0, 0.0, 1.0)
+    """썸네일 재료: bg.png(Track Zone Ratio '4.29' 를 짚는 학사모 앤볼, 화면 가운데쯤)"""
+    b = next(x for x in BT if x[1] == "ratio")
+    p, s_ = char_target(b)
+    pose(p, 0.0, False, 0.0, s_, 1.0)
     face("wow")
-    hl("dist", 1.0, 0.42, 0.2)
-    follow(pos, 0.0, 0.62, el=36, lens=32)
+    cx, cz, w_, h_ = fpos("ratioR")
+    HL[0].set(cx, cz, w_, h_)
+    set_cam((cx + p.x) / 2, cz + 0.2, 3.6)
     sc.render.filepath = os.path.join(OUT, "bg.png")
     bpy.ops.render.render(write_still=True)
 
