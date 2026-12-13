@@ -7,7 +7,7 @@ BOWLING SCIENCE EP.17 | 레인 오일
 
 정비표에서 먼저 볼 곳은 길이, 총량, 바깥과 가운데 비율, 이 세 칸이에요.
 
-예시는 2026 JINSEUNG A TYPE 패턴의 케겔(Kegel) 정비표예요. 맨 위 Oil Pattern Distance 45는 파울라인부터 45피트(약 14m)까지 오일을 바른다는 뜻이에요. 헤드핀까지는 60피트라서 남은 15피트는 마른 구간이고, 볼은 여기서 꺾여요.
+예시는 진승A 패턴(2026 JINSEUNG A TYPE)의 케겔(Kegel) 정비표예요. 맨 위 Oil Pattern Distance 45는 파울라인부터 45피트(약 14m)까지 오일을 바른다는 뜻이에요. 헤드핀까지는 60피트라서 남은 15피트는 마른 구간이고, 볼은 여기서 꺾여요.
 
 오일은 정비기가 발라요. 핀 쪽으로 가면서 한 번, 돌아오면서 한 번 발라요. 그래서 Forward 19.05mL는 갈 때, Reverse 10.45mL는 올 때 바른 양이고, 둘을 합친 Volume 29.5mL가 레인 하나에 바르는 총량이에요.
 
@@ -27,6 +27,6 @@ Track Zone Ratio의 7.5는 가운데(18L~18R) 오일이 오른쪽 바깥(3R~7R)�
 
 정비표의 숫자는 처음 오일을 발랐을 때 기준이에요. 게임이 이어지면 오일이 깎이고 옮겨 가서 레인 상태가 달라져요.
 
-출처: 2026 JINSEUNG A TYPE 오일 정비표 (Kegel FLEX). / Kegel. FLEX 17-5801 Operator's Manual. / Kegel. Oil Pattern Graphs: KOSI Composite Graphs.
+출처: 진승A 패턴 오일 정비표 (2026 JINSEUNG A TYPE, Kegel FLEX). / Kegel. FLEX 17-5801 Operator's Manual. / Kegel. Oil Pattern Graphs: KOSI Composite Graphs.
 
 #볼링 #볼링사이언스 #오일패턴 #정비표 #레인오일 #볼링대회 #볼링동호인 #앤볼 #Enbowl

@@ -54,7 +54,7 @@ captions = [
 ]
 CY = 1150
 chips = [
-    (at("hook", 0.5), E("hook"), "2026 JINSEUNG A TYPE · 케겔 정비표", CY),
+    (at("hook", 0.5), E("hook"), "진승A 패턴 · 케겔 정비표", CY),
     (S("distance"), E("dry"), "① Oil Pattern Distance = 오일 길이", CY),
     (S("machine"), E("machine"), "정비기는 갈 때 한 번 · 올 때 한 번", CY),
     (S("volume"), E("volume"), "② Forward + Reverse = Volume(총량)", CY),
@@ -71,11 +71,11 @@ chips = [
 ]
 summary = {
     "start": S("summary"),
-    "result": "2026 JINSEUNG A TYPE\n케겔 정비표 한눈에",
+    "result": "진승A 패턴\n케겔 정비표 한눈에",
     "tips_label": "정비표에서 먼저 볼 세 칸",
     "tips": ["*길이* 45피트 · 뒤 15피트는 마른 구간", "*총량* 29.5mL · 갈 때 19.05 + 올 때 10.45", "*바깥과 가운데 비율* 7.5 · 왼손 9"],
     "note": "비율: 가운데 18L~18R 대 바깥 3R~7R (왼손은 3L~7L)",
-    "source": "2026 JINSEUNG A TYPE 정비표 (Kegel FLEX)",
+    "source": "진승A 패턴 정비표 (2026 JINSEUNG A TYPE, Kegel FLEX)",
 }
 ov = {
     "frames": int(round(TOTAL * 24)),
@@ -91,8 +91,8 @@ c.update({
     "format": "reel", "style": "block-character", "ep": 17, "publish_date": "2026-12-15", "kind": "볼·레인·장비",
     "thumb_offset_ms": 6000, "overlay": ov,
     "source": {
-        "short": "2026 JINSEUNG A TYPE 정비표 (Kegel FLEX)",
-        "citation": "2026 JINSEUNG A TYPE 오일 정비표 (Kegel FLEX). / Kegel. FLEX 17-5801 Operator's Manual.",
+        "short": "진승A 패턴 정비표 (Kegel FLEX)",
+        "citation": "진승A 패턴 오일 정비표 (2026 JINSEUNG A TYPE, Kegel FLEX). / Kegel. FLEX 17-5801 Operator's Manual.",
         "url": "https://www.kegel.net/articles/oil-pattern-kosi-graphs",
     },
     "narration": {"voice": "clone", "dir": NDIR.name},
