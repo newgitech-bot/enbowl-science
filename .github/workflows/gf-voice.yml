@@ -33,7 +33,7 @@ jobs:
           W=$(grep -i "^openai-whisper" requirements.txt || echo openai-whisper==20231117)
           pip install -q --no-build-isolation "$W"
           grep -viE "tensorrt|deepspeed|onnxruntime-gpu|^--extra-index|^openai-whisper" requirements.txt > req.txt
-          pip install -q -r req.txt onnxruntime
+          pip install -q -r req.txt onnxruntime librosa
           [ -f pretrained_models/CosyVoice2-0.5B/llm.pt ] || python -c "from huggingface_hub import snapshot_download; snapshot_download('FunAudioLLM/CosyVoice2-0.5B', local_dir='pretrained_models/CosyVoice2-0.5B')"
       - name: Generate
         env:
