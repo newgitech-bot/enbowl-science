@@ -1,7 +1,0 @@
-{
-  "voice": "google:ko-KR-Chirp3-HD-Callirrhoe",
-  "speed": 1.0,
-  "lines": [
-    {"scene": "girl", "who": "female", "text": "아까 퍼펙트, 멋있었어요.", "bubble": "아까 퍼펙트... *멋있었어요*"}
-  ]
-}

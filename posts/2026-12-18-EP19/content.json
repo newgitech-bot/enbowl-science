@@ -1,0 +1,228 @@
+{
+ "format": "reel",
+ "style": "block-character-pov",
+ "ep": 19,
+ "publish_date": "2026-12-18",
+ "kind": "POV",
+ "thumb_offset_ms": 37961,
+ "overlay": {
+  "frames": 1417,
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 60.06,
+    "text": "POV : 볼링 *희망편*"
+   }
+  ],
+  "stage": [
+   {
+    "start": 0.12,
+    "end": 2.55,
+    "text": "7프레임까지 올 스트라이크"
+   },
+   {
+    "start": 2.72,
+    "end": 8.554,
+    "text": "잠깐 프로샵"
+   },
+   {
+    "start": 8.724,
+    "end": 14.884,
+    "text": "8프레임 · 라인 미스"
+   },
+   {
+    "start": 15.054,
+    "end": 20.164,
+    "text": "9프레임 · 브루클린"
+   },
+   {
+    "start": 20.334,
+    "end": 25.577,
+    "text": "10프레임 · 1구"
+   },
+   {
+    "start": 25.747,
+    "end": 32.111,
+    "text": "10프레임 · 2구"
+   },
+   {
+    "start": 32.281,
+    "end": 41.405,
+    "text": "10프레임 · 마지막"
+   },
+   {
+    "start": 41.575,
+    "end": 50.054,
+    "text": "카운터 · 캡슐 이벤트"
+   },
+   {
+    "start": 50.224,
+    "end": 59.009,
+    "text": "그리고..."
+   }
+  ],
+  "thoughts": [
+   {
+    "start": 0.45,
+    "end": 2.55,
+    "text": "오늘 *폼미쳤다*",
+    "x": 540,
+    "y": 1180,
+    "kind": "think",
+    "tail": "left"
+   },
+   {
+    "start": 3.35,
+    "end": 5.0,
+    "text": "한번 넣어보세요",
+    "x": 430,
+    "y": 640,
+    "kind": "say",
+    "tail": "right"
+   },
+   {
+    "start": 5.85,
+    "end": 8.554,
+    "text": "오 이번에 *느낌* 너무 좋은데요??",
+    "x": 540,
+    "y": 1230,
+    "kind": "say",
+    "tail": "left"
+   },
+   {
+    "start": 13.079,
+    "end": 14.834,
+    "text": "어? 이게 *되네*??",
+    "x": 540,
+    "y": 1150,
+    "kind": "think",
+    "tail": "left"
+   },
+   {
+    "start": 18.434,
+    "end": 20.114,
+    "text": "어? 이게 *되네*??",
+    "x": 540,
+    "y": 1150,
+    "kind": "think",
+    "tail": "left"
+   },
+   {
+    "start": 23.664,
+    "end": 25.527,
+    "text": "오.. 오..! 이게 *되네*??",
+    "x": 540,
+    "y": 1180,
+    "kind": "think",
+    "tail": "left"
+   },
+   {
+    "start": 30.247,
+    "end": 32.061,
+    "text": "오...!! *미쳤다*!!",
+    "x": 540,
+    "y": 1150,
+    "kind": "think",
+    "tail": "left"
+   },
+   {
+    "start": 38.111,
+    "end": 40.405,
+    "text": "*오!!! 야르~*",
+    "x": 540,
+    "y": 1380,
+    "kind": "say",
+    "tail": "left"
+   },
+   {
+    "start": 41.755,
+    "end": 43.246,
+    "text": "캡슐 뽑을게요!",
+    "x": 540,
+    "y": 1240,
+    "kind": "say",
+    "tail": "left"
+   },
+   {
+    "start": 47.496,
+    "end": 50.054,
+    "text": "이게 셋 다 *최신볼*이 나온다고?",
+    "x": 540,
+    "y": 1430,
+    "kind": "think",
+    "tail": "left"
+   },
+   {
+    "start": 51.054,
+    "end": 53.264,
+    "text": "아까 퍼펙트... *멋있었어요*",
+    "x": 600,
+    "y": 640,
+    "kind": "say",
+    "tail": "right"
+   },
+   {
+    "start": 53.164,
+    "end": 54.264,
+    "text": "......!",
+    "x": 520,
+    "y": 1250,
+    "kind": "think",
+    "tail": "left"
+   },
+   {
+    "start": 56.864,
+    "end": 59.059,
+    "text": "볼링이 *최고야*ㅎㅎ",
+    "x": 470,
+    "y": 1200,
+    "kind": "think",
+    "tail": "left"
+   }
+  ],
+  "sparkles": [
+   {
+    "start": 43.906,
+    "x": 540,
+    "y": 1080
+   },
+   {
+    "start": 45.106,
+    "x": 540,
+    "y": 1080
+   },
+   {
+    "start": 46.826,
+    "x": 540,
+    "y": 1080
+   },
+   {
+    "start": 47.446,
+    "x": 540,
+    "y": 1050
+   }
+  ],
+  "hearts": [
+   {
+    "start": 56.564,
+    "end": 59.059,
+    "x": 560,
+    "y": 760,
+    "px": 13
+   }
+  ],
+  "caption_style": "stroke",
+  "subtitles": []
+ },
+ "source": {
+  "short": "자체 기획 (POV 희망편)",
+  "citation": "자체 기획 (POV 희망편, 준서님 제공 상황)",
+  "url": ""
+ },
+ "narration": {
+  "voice": "clone",
+  "dir": "narration_clone",
+  "other": "voice_other",
+  "female": "voice_f"
+ }
+}
