@@ -1,0 +1,16 @@
+{
+  "character": "Recurring cast, keep each person exactly as in the reference character sheets (face, hair, colors, outfit, proportions). THE COACH: Korean man late 40s, short dark hair graying at the sides, gentle smile lines around the eyes, slightly broad build, navy blue polo shirt, khaki trousers, a silver whistle on a red lanyard, dark shoes. THE AMATEUR BOWLER: Korean man mid 20s, messy black hair with one strand sticking up, mustard yellow short-sleeve bowling shirt with white collar, light blue jeans with rolled hems, red and white bowling shoes, a mustard yellow bowling ball. THE PRO BOWLER: Korean woman late 20s, black hair in a high ponytail with a wine red headband, wine red short-sleeve bowling jersey with a light sky blue stripe on each sleeve, black pants, black wrist support on her right wrist, black and white bowling shoes, a navy bowling ball. Fictional characters only.",
+  "items": [
+    {
+      "out": "assets/gpt/ep18/01_cover.png",
+      "refs": [
+        "assets/characters/amateur.png",
+        "assets/characters/coach.png",
+        "assets/characters/pro.png"
+      ],
+      "size": "1024x1536",
+      "prompt": "Cover scene with a simple hand-drawn bowling alley background made of a few flat shapes: pale wood approach floor in flat light beige with a few thin board lines, one lane going back to a row of simple white pins far away, a flat very light wall. In the center the amateur bowler stands on the approach holding his mustard ball in front of his chest with both hands, eyes closed, taking one slow calm deep breath (small simple breath puff near his mouth). On the left the pro bowler, a step behind him, wipes her navy ball with a small plain white towel, demonstrating calmly. On the right the coach watches with arms folded and an encouraging smile. All characters are in the upper-middle part of the frame; keep the bottom third of the image calm and plain (flat floor only) so text can be placed there later. Vertical portrait composition.",
+      "quality": "medium"
+    }
+  ]
+}
