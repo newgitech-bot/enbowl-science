@@ -18,8 +18,8 @@ src, out = sys.argv[1], sys.argv[2]
 im = Image.open(src).convert("RGBA").resize((W, H))
 ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 od = ImageDraw.Draw(ov)
-for y in range(0, 900):   # 영상 프레임의 제목·단계 표시까지 덮는다
-    od.line((0, y, W, y), fill=(18, 20, 44, int(255 * max(0.0, min(1.0, (900 - y) / 220)))))
+for y in range(0, 640):   # 영상 프레임의 제목·단계 표시까지 덮는다
+    od.line((0, y, W, y), fill=(18, 20, 44, int(255 * max(0.0, min(1.0, (640 - y) / 180)))))
 for y in range(1300, H):
     od.line((0, y, W, y), fill=(18, 20, 44, int(190 * min(1.0, (y - 1300) / 260))))
 im = Image.alpha_composite(im, ov)
@@ -34,12 +34,10 @@ def line(y, parts, size):
         x += d.textlength(t, font=f)
 
 
-line(300, [("POV :", WHITE)], 96)
-line(420, [("볼링 ", WHITE), ("희망편", YEL)], 150)
-line(620, [("뭘 해도 다 되는 날", WHITE)], 60)
-d.rounded_rectangle((W / 2 - 210, 1400, W / 2 + 210, 1530), radius=64, fill=ORANGE, outline=WHITE, width=6)
-d.text((W / 2, 1466), "300", font=font("Black", 96), fill=WHITE, anchor="mm")
-d.text((W / 2, 1570), "퍼펙트까지 가 본 날 있나요?", font=font("Bold", 50), fill=WHITE, anchor="ma",
+line(250, [("POV :", WHITE)], 90)
+line(345, [("볼링 ", WHITE), ("희망편", YEL)], 130)
+line(510, [("뭘 해도 다 되는 날", WHITE)], 56)
+d.text((W / 2, 1520), "퍼펙트까지 가 본 날 있나요?", font=font("Bold", 50), fill=WHITE, anchor="ma",
        stroke_width=5, stroke_fill=NAVY)
 im.convert("RGB").save(out, quality=92)
 print("saved", out)
