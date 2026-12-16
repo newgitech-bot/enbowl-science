@@ -2,6 +2,7 @@
 블록 스타일은 유지하되 손가락·옷 디테일·신발, 실제 생김새를 따른 볼 리턴기·핀·핀세터.
 """
 import math
+import os
 
 import bpy
 from mathutils import Vector
@@ -221,7 +222,8 @@ def fp_arm(cam, wrist, fdir, bdir, elbow, side=1, grip=0.6, thumb=0.4, shirt=ORA
 
 # ---------------- 고디테일 사람 (블록 스타일) ----------------
 def person_hd(loc=(0, 0, 0), rot_z=0.0, shirt=(46, 110, 200), pants=(52, 54, 64), hair=(34, 30, 30),
-              kind="smile", shoes=((240, 240, 236), (220, 60, 50)), wrist=True, scale=1.0, cap=None):
+              kind="smile", shoes=((240, 240, 236), (220, 60, 50)), wrist=True, scale=1.0, cap=None,
+              pony=False, band=None, apron=None, beard=None, glasses=False):
     """8등신 블록 사람 (2026-12-06 준서님 선택: 시안 2번). 키 약 1.75, 각진 블록, 작은 머리.
     정면 -y. 관절: root > leg(L/R) > knee > shoe, root > hips > chest > head / sh(L/R) > el > hand."""
     root = empty("person", loc, rot=(0, 0, rot_z)); root.scale = (scale,) * 3
@@ -250,8 +252,25 @@ def person_hd(loc=(0, 0, 0), rot_z=0.0, shirt=(46, 110, 200), pants=(52, 54, 64)
     if cap:
         box((0, 0.01, hz + 0.15), (0.22, 0.24, 0.06), cap, 0.015, P=head)
         box((0, -0.15, hz + 0.13), (0.17, 0.1, 0.015), cap, 0.005, P=head)
+    if pony:     # 포니테일 (2026-12-12 EP.19 여자 볼러): 뒤통수 위 묶음 + 아래로 내려온 꼬리
+        box((0, 0.125, hz + 0.1), (0.07, 0.05, 0.06), (250, 120, 150) if pony is True else pony, 0.01, P=head)
+        tail = empty("pony", (0, 0.13, hz + 0.08), head); J["pony"] = tail
+        box((0, 0.03, -0.1), (0.085, 0.07, 0.2), hair, 0.02, P=tail)
+        box((0, 0.045, -0.24), (0.06, 0.05, 0.1), hair, 0.015, P=tail)
+    if band:     # 앤볼 헤어밴드 (주황 + 흰 '/')
+        box((0, 0.0, hz + 0.085), (0.215, 0.235, 0.035), band, 0.008, P=head)
+        box((0.0, -0.119, hz + 0.085), (0.012, 0.004, 0.04), WHITE, 0.001, rot=(0, R(-30), 0), P=head)
+    if apron:    # 지공사 앞치마
+        box((0, -0.105, 0.26), (0.3, 0.02, 0.5), apron, 0.01, P=chest)
+        box((0, -0.118, 0.14), (0.16, 0.01, 0.1), tuple(min(255, int(c * 1.25)) for c in apron), 0.004, P=chest)
     J["face"] = empty("face", (0, 0, 0), head); J["hz"] = hz
     face_hd(J, kind)
+    if beard:
+        box((0, -0.1, hz - 0.075), (0.19, 0.035, 0.08), beard, 0.01, P=head)
+    if glasses:
+        for k in (-1, 1):
+            box((0.05 * k, -0.118, hz + 0.022), (0.06, 0.006, 0.045), (30, 30, 36), 0.003, P=head)
+            box((0.05 * k, -0.121, hz + 0.022), (0.045, 0.004, 0.032), (200, 230, 255), 0.0, rough=0.1, P=head)
     for k, nm in ((-1, "R"), (1, "L")):
         sh = empty("sh" + nm, (0.24 * k, 0, 0.5), chest)
         box((0, 0, -0.09), (0.1, 0.11, 0.2), shirt, 0.02, P=sh)                                  # 반팔
@@ -278,6 +297,12 @@ def face_hd(J, kind="smile"):
             box((0.05 * k, fy, hz + 0.07), (0.045, 0.01, 0.01), EYE_C, 0.003, rot=(0, R(-15 * k), 0), P=F)
         else:
             box((0.05 * k, fy, hz + 0.02), (0.025, 0.01, 0.035), EYE_C, 0.005, P=F)
+    if kind in ("shy", "happy"):   # 수줍음: 볼 터치 / 기쁨: 웃는 입
+        for k in (-1, 1):
+            box((0.068 * k, fy, hz - 0.018), (0.035, 0.008, 0.018), (255, 150, 160), 0.004, P=F)
+    if kind == "happy":
+        box((0, fy, hz - 0.055), (0.06, 0.01, 0.02), (150, 60, 60), 0.004, P=F)
+        return
     if kind == "awk":
         box((0, fy, hz - 0.06), (0.045, 0.01, 0.01), (150, 60, 60), 0.003, rot=(0, R(10), 0), P=F)
         box((0.11, fy + 0.02, hz + 0.07), (0.012, 0.01, 0.03), (120, 200, 255), 0.004, P=F)
@@ -287,3 +312,173 @@ def face_hd(J, kind="smile"):
 
 EYE_C = (24, 22, 26)
 EYE_W = (250, 250, 250)
+
+
+# ---------------- 캡슐 이벤트 상자 (2026-12-12 준서님 사진 기준, EP.19) ----------------
+# 둥근 받침대 위 투명 아크릴 정육면체, 안에 파란 플라스틱 캡슐 수백 개, 앞면에 손이 들어가는 둥근 구멍
+# (테두리에 '캡슐 이벤트' 흰 판). 상자 위 안내판은 없다(준서님 요청으로 뺌).
+def glass_mat(name="acrylic", tint=(250, 252, 255), rough=0.03):
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = W.srgb(tint)
+    b.inputs["Roughness"].default_value = rough
+    b.inputs["Transmission Weight"].default_value = 1.0
+    b.inputs["IOR"].default_value = 1.2
+    return m
+
+
+def alpha_img_mat(path, emit=0.0):
+    """알파가 있는 PNG (투명한 곳은 보이지 않음)"""
+    m = bpy.data.materials.new(os.path.basename(path)); m.use_nodes = True
+    nt = m.node_tree; b = nt.nodes["Principled BSDF"]
+    tx = nt.nodes.new("ShaderNodeTexImage"); tx.image = bpy.data.images.load(path)
+    nt.links.new(tx.outputs["Color"], b.inputs["Base Color"])
+    nt.links.new(tx.outputs["Alpha"], b.inputs["Alpha"])
+    b.inputs["Roughness"].default_value = 0.5
+    if emit:
+        nt.links.new(tx.outputs["Color"], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = emit
+    return m
+
+
+def capsule_hole_tex(path):
+    from PIL import Image, ImageDraw, ImageFont
+    S = 512
+    im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    c, ro, ri = (S / 2, S / 2), 250, 150                 # 둥근 흰 판 (가운데 구멍)
+    d.ellipse((c[0] - ro, c[1] - ro, c[0] + ro, c[1] + ro), fill=(252, 252, 250, 255), outline=(215, 220, 228, 255), width=6)
+    f = ImageFont.truetype(os.path.join(W.ROOT, "fonts/Pretendard-Black.otf"), 54)
+    d.text((S / 2, 58), "캡슐 이벤트", font=f, fill=(255, 114, 0, 255), anchor="mm")
+    d.ellipse((c[0] - ri - 10, c[1] - ri - 10, c[0] + ri + 10, c[1] + ri + 10), fill=(60, 66, 88, 255))
+    d.ellipse((c[0] - ri, c[1] - ri, c[0] + ri, c[1] + ri), fill=(0, 0, 0, 0))
+    im.save(path)
+    return path
+
+
+_CAP = {}
+
+
+def capsule_mesh():
+    if "mesh" not in _CAP:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=0.034, location=(0, 0, -50))
+        o = bpy.context.object; bpy.ops.object.shade_smooth()
+        m = bpy.data.materials.new("capsule_blue"); m.use_nodes = True
+        b = m.node_tree.nodes["Principled BSDF"]
+        b.inputs["Base Color"].default_value = W.srgb((40, 110, 230)); b.inputs["Roughness"].default_value = 0.22
+        b.inputs["Coat Weight"].default_value = 0.6
+        o.data.materials.append(m)
+        _CAP["mesh"] = o.data; _CAP["mat"] = m
+        bpy.data.objects.remove(o, do_unlink=True)
+    return _CAP["mesh"]
+
+
+def capsule_box(loc, side=0.62, n=360, seed=19):
+    """loc: 받침대 바닥 가운데. 돌려주는 값: root, cube 가운데(월드), 구멍 가운데(월드, 앞면 +y)"""
+    import random as _r
+    P = empty("capbox", loc)
+    ph = 0.86
+    cyl((0, 0, ph / 2), 0.2, ph, (236, 238, 244), P=P, rough=0.35)                       # 받침 기둥
+    cyl((0, 0, 0.02), 0.42, 0.04, (220, 224, 232), P=P, rough=0.35)                      # 바닥 원판
+    cyl((0, 0, ph - 0.02), 0.44, 0.05, (250, 250, 252), P=P, rough=0.3, bevel=0.01)      # 윗 원판
+    torus((0, 0, ph), 0.44, 0.012, ORANGE, P=P)
+    s = side; cz = ph + s / 2 + 0.01
+    gm = glass_mat()
+    t = 0.008                                                                            # 아크릴 판 6장 (앞면은 구멍 판으로)
+    for (x, y, z, sx, sy, sz) in ((0, 0, -s / 2, s, s, t), (0, 0, s / 2, s, s, t), (-s / 2, 0, 0, t, s, s),
+                                  (s / 2, 0, 0, t, s, s), (0, -s / 2, 0, s, t, s)):
+        box((x, y, cz + z), (sx, sy, sz), m=gm, bevel=0.004, P=P)
+    # 앞면(+y): 테두리만 아크릴, 가운데는 구멍 판
+    hp = os.path.join(W.TEX, "ep19_capsule_hole.png")
+    capsule_hole_tex(hp)
+    for (x, z, sx, sz) in ((0, s / 2 - 0.04, s, 0.08), (0, -s / 2 + 0.04, s, 0.08), (-s / 2 + 0.04, 0, 0.08, s - 0.16),
+                           (s / 2 - 0.04, 0, 0.08, s - 0.16)):
+        box((x, s / 2, cz + z), (sx, t, sz), m=gm, bevel=0.003, P=P)
+    W.plane((0, s / 2 + 0.006, cz), (0.34, 0.34), alpha_img_mat(hp, 0.15), rot=(R(90), 0, R(180)), P=P)
+    for k in (-1, 1):                                                                    # 모서리 프레임 (투명감 살리기)
+        for j in (-1, 1):
+            box((k * s / 2, j * s / 2, cz), (0.014, 0.014, s), (225, 230, 238), 0.004, P=P, rough=0.3)
+            box((k * s / 2, 0, cz + j * s / 2), (0.014, s, 0.014), (225, 230, 238), 0.004, P=P, rough=0.3)
+            box((0, k * s / 2, cz + j * s / 2), (s, 0.014, 0.014), (225, 230, 238), 0.004, P=P, rough=0.3)
+    # 캡슐 수백 개 (같은 메시를 나눠 씀)
+    me = capsule_mesh(); rr = _r.Random(seed)
+    r = 0.034; inner = s / 2 - 0.012 - r
+    cols = []
+    k = 0
+    for layer in range(12):
+        z = -s / 2 + 0.012 + r + layer * r * 1.7
+        if z > -s / 2 + s * 0.68:
+            break
+        for i in range(9):
+            for j in range(9):
+                x = -inner + (2 * inner) * (i + 0.5 * (layer % 2)) / 8.6
+                y = -inner + (2 * inner) * (j + 0.5 * (layer % 2)) / 8.6
+                if abs(x) > inner or abs(y) > inner or k >= n:
+                    continue
+                o = bpy.data.objects.new(f"cap{k}", me); W.coll().objects.link(o); o.parent = P
+                o.location = (x + rr.uniform(-0.006, 0.006), y + rr.uniform(-0.006, 0.006), cz + z + rr.uniform(-0.005, 0.005))
+                o.rotation_euler = (rr.uniform(0, 6.3), rr.uniform(0, 6.3), 0)
+                k += 1
+    bpy.context.view_layer.update()
+    c = P.matrix_world @ Vector((0, 0, cz))
+    hole = P.matrix_world @ Vector((0, s / 2, cz))
+    return {"root": P, "center": c, "hole": hole, "top_z": cz - s / 2 + s * 0.68}
+
+
+def capsule_hd(name="capsule"):
+    """손에 쥐는 캡슐: 위·아래 반구가 따로 (돌려서 연다). 원점이 가운데, 이음매는 xy 면."""
+    E = empty(name)
+    out = {"root": E}
+    for nm, sgn in (("top", 1), ("bot", -1)):
+        H_ = empty(name + nm, (0, 0, 0), E)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=0.034, location=(0, 0, 0))
+        o = bpy.context.object; bpy.ops.object.shade_smooth()
+        for v in o.data.vertices:          # 반구만 남기기 (반대쪽 정점을 이음매로 눌러 붙임)
+            if v.co.z * sgn < 0:
+                v.co.z = 0.0
+        capsule_mesh()
+        o.data.materials.append(_CAP["mat"] if sgn > 0 else mat((120, 175, 245), 0.25))
+        o.parent = H_
+        box((0, 0, 0.002 * sgn), (0.07, 0.07, 0.004), None, 0.0, m=mat((24, 60, 150), 0.4), P=H_).hide_render = True
+        out[nm] = H_
+    return out
+
+
+def note_tex(path):
+    from PIL import Image, ImageDraw, ImageFont
+    Wd, Hd = 800, 500
+    im = Image.new("RGB", (Wd, Hd), (253, 252, 246)); d = ImageDraw.Draw(im)
+    d.rectangle((18, 18, Wd - 18, Hd - 18), outline=(255, 114, 0), width=8)
+    d.line((Wd / 2, 30, Wd / 2, Hd - 30), fill=(236, 232, 220), width=3)     # 접힌 자국
+    F = lambda s: ImageFont.truetype(os.path.join(W.ROOT, "fonts/Pretendard-Black.otf"), s)  # noqa: E731
+    d.text((Wd / 2, 150), "최신형 볼", font=F(118), fill=(30, 32, 40), anchor="mm")
+    d.text((Wd / 2, 300), "1개 당첨", font=F(118), fill=(255, 114, 0), anchor="mm")
+    for (x, y, s_) in ((86, 92, 26), (714, 410, 22), (700, 96, 16), (100, 400, 16)):
+        d.polygon([(x, y - s_), (x + s_ * 0.3, y - s_ * 0.3), (x + s_, y), (x + s_ * 0.3, y + s_ * 0.3), (x, y + s_),
+                   (x - s_ * 0.3, y + s_ * 0.3), (x - s_, y), (x - s_ * 0.3, y - s_ * 0.3)], fill=(255, 196, 40))
+    im.save(path)
+    return path
+
+
+def note_hd(name="note", w=0.15, h=0.094):
+    """반으로 접힌 종이 쪽지. root 원점 = 접힌 선 가운데. 왼쪽 반(L)은 고정, 오른쪽 반(R)이 접힘선(z축) 기준으로 펼쳐진다.
+    펼친 면은 root 의 -y 를 본다. unfold(n, k): k 0(접힘)~1(펼침)."""
+    from PIL import Image
+    p = os.path.join(W.TEX, "ep19_note.png")
+    if not os.path.exists(p) or "note_png" not in _CAP:
+        note_tex(p); _CAP["note_png"] = p
+        im = Image.open(p)
+        im.crop((0, 0, 400, 500)).save(os.path.join(W.TEX, "ep19_note_L.png"))
+        im.crop((400, 0, 800, 500)).save(os.path.join(W.TEX, "ep19_note_R.png"))
+    E = empty(name)
+    back = mat((240, 238, 228), 0.8)
+    out = {"root": E}
+    for side, sgn in (("L", -1), ("R", 1)):
+        Hn = empty(name + side, (0, 0, 0), E)
+        W.plane((sgn * w / 4, -0.0008, 0), (w / 2, h), W.img_mat(os.path.join(W.TEX, f"ep19_note_{side}.png"), 0.25, 0.8),
+                rot=(R(90), 0, 0), P=Hn)
+        W.plane((sgn * w / 4, 0.0008, 0), (w / 2, h), back, rot=(R(-90), 0, 0), P=Hn)
+        out[side] = Hn
+    return out
+
+
+def unfold(n, k):
+    n["R"].rotation_euler = (0, 0, R(-178) * (1 - k))

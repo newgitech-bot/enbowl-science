@@ -166,6 +166,55 @@ def thought(text, size=50, kind="think", tail="left", px=5):
     return im.resize((cw * px, ch * px), Image.NEAREST)
 
 
+HEART = ["..XX.XX..", ".XoOXOOX.", "XoOOOOOOX", "XOOOOOOOX", ".XOOOOOX.", "..XOOOX..", "...XOX...", "....X...."]
+
+
+def pixel_heart(px=12):
+    """픽셀 하트 (EP.19 엔딩). X 테두리, o 하이라이트, O 빨강."""
+    cols = {"X": (90, 20, 40, 255), "O": (255, 70, 110, 255), "o": (255, 200, 215, 255)}
+    im = Image.new("RGBA", (9, 8), (0, 0, 0, 0))
+    for y, row in enumerate(HEART):
+        for x, c in enumerate(row):
+            if c in cols:
+                im.putpixel((x, y), cols[c])
+    return im.resize((9 * px, 8 * px), Image.NEAREST)
+
+
+def pixel_star(px=6, col=(255, 214, 60, 255)):
+    pat = ["..X..", "..X..", "XXOXX", "..X..", "..X.."]
+    im = Image.new("RGBA", (5, 5), (0, 0, 0, 0))
+    for y, row in enumerate(pat):
+        for x, c in enumerate(row):
+            if c != ".":
+                im.putpixel((x, y), (255, 255, 255, 255) if c == "O" else col)
+    return im.resize((5 * px, 5 * px), Image.NEAREST)
+
+
+def draw_pops(fr, spec, t):
+    """hearts: [{start,end,x,y,px}] 뿅 하고 커졌다 돌아오며 살짝 둥실 / sparkles: [{start,x,y}] 0.7초 별 반짝"""
+    for h in spec.get("hearts", []):
+        if h["start"] <= t < h["end"]:
+            a = (t - h["start"]) / 0.22
+            sc = 1.0 if a >= 1 else max(0.05, 0.5 + 0.75 * a - 0.25 * a * a)
+            im = pixel_heart(h.get("px", 12))
+            if sc != 1.0:
+                im = im.resize((max(1, int(im.width * sc)), max(1, int(im.height * sc))), Image.NEAREST)
+            k = min(1.0, ease(a * 1.5), ease((h["end"] - t) / 0.2))
+            yy = h["y"] - 14 * math.sin((t - h["start"]) * 3.0)
+            paste(fr, im, h["x"] - im.width / 2, yy - im.height / 2, k, rise=0)
+    for s in spec.get("sparkles", []):
+        dt = t - s["start"]
+        if 0 <= dt < 0.7:
+            for j, (dx, dy, d0) in enumerate(((-170, -90, 0.0), (160, -120, 0.08), (-120, 110, 0.15), (190, 70, 0.05),
+                                             (0, -190, 0.12), (40, 150, 0.2))):
+                u = dt - d0
+                if 0 <= u < 0.45:
+                    px = max(2, int(round(7 * math.sin(math.pi * u / 0.45))))
+                    im = pixel_star(px, (255, 214, 60, 255) if j % 2 == 0 else (255, 255, 255, 255))
+                    paste(fr, im, s["x"] + dx * (0.85 + 0.3 * u) - im.width / 2, s["y"] + dy * (0.85 + 0.3 * u) - im.height / 2,
+                          1.0, rise=0)
+
+
 def stage_pill(text, size=32):
     """POV 릴스 단계 표시 (예: '1프레임 · 투구 준비'). 제목 아래 작은 반투명 알약."""
     f = font("Bold", size)
@@ -309,6 +358,7 @@ def render(spec, frames_dir, out):
                 k = min(1.0, ease(a * 1.5), ease((e - t) / 0.15))
                 im2 = im if sc == 1.0 else im.resize((max(1, int(im.width * sc)), max(1, int(im.height * sc))), Image.NEAREST)
                 paste(fr, im2, x - im2.width / 2, y - im2.height / 2, k, rise=0)
+        draw_pops(fr, spec, t)
         for s, e, im, y in chips:
             if s <= t < e:
                 k = min(ease((t - s) / 0.3), ease((e - t) / 0.2))

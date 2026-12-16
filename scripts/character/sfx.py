@@ -156,7 +156,86 @@ def crowd(dur=10.0):
     e = np.minimum(1, t / 0.5) * np.minimum(1, (dur - t) / 0.5)
     return out * e
 
-DUR_KINDS = ("slide", "dryer", "gutter", "crowd")
+
+# ---- POV 희망편(EP.19)용 효과음 (2026-12-15) ----
+def clap(dur=3.0):
+    """박수: 여러 사람이 손뼉 (짧은 잡음 터짐을 촘촘히, 점점 잦아듦)"""
+    n = int(SR * dur); out = np.zeros(n)
+    m = int(SR * 0.05)
+    base = bp(rng.normal(size=m * 40), 700, 5000)
+    for k in range(int(dur * 38)):
+        st = int(SR * rng.uniform(0, dur - 0.06))
+        o = rng.integers(0, m * 39)
+        c = base[o:o + m] * env(m, 0.0005, 0.012) * rng.uniform(0.4, 1.0) * np.exp(-st / SR / (dur * 0.8))
+        out[st:st + m] += c[:n - st]
+    e = np.minimum(1, np.arange(n) / SR / 0.15)
+    return out / (np.abs(out).max() + 1e-9) * 0.55 * e
+
+def cheer(dur=2.5):
+    """환호: 말소리 대역 소음이 확 올라왔다 잦아듦"""
+    n = int(SR * dur); t = np.arange(n) / SR
+    x = bp(rng.normal(size=n), 300, 3000); x = x / np.abs(x).max()
+    vib = 1 + 0.2 * np.sin(2 * np.pi * 5.5 * t)
+    e = np.minimum(1, t / 0.25) * np.exp(-np.maximum(0, t - 0.6) / (dur * 0.5))
+    return x * vib * e * 0.32
+
+def rattle():
+    """캡슐끼리 '달그락': 가벼운 플라스틱 딸깍 여러 번"""
+    n = int(SR * 0.7); out = np.zeros(n)
+    for k in range(14):
+        st = int(SR * rng.uniform(0, 0.6)); m = int(SR * 0.04); tt = np.arange(m) / SR
+        f = rng.uniform(1800, 3600)
+        c = (np.sin(2 * np.pi * f * tt) + 0.4 * np.sin(2 * np.pi * f * 1.7 * tt)) * env(m, 0.0003, 0.008)
+        out[st:st + m] += c[:n - st] * rng.uniform(0.3, 0.8)
+    return out / np.abs(out).max() * 0.5
+
+def capopen():
+    """캡슐 여는 '뽁'"""
+    n = int(SR * 0.16); t = np.arange(n) / SR
+    f = 380 + 900 * np.exp(-t * 30)
+    s = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, 0.001, 0.04)
+    s += bp(rng.normal(size=n), 1000, 6000) * env(n, 0.0005, 0.006) * 0.8
+    return s / np.abs(s).max() * 0.6
+
+def paper():
+    """종이 펼치는 '사각'"""
+    n = int(SR * 0.35); t = np.arange(n) / SR
+    x = bp(rng.normal(size=n), 2500, 9000); x = x / np.abs(x).max()
+    g = 0.5 + 0.5 * np.abs(np.sin(2 * np.pi * 9 * t))
+    return x * g * np.sin(np.pi * t / 0.35) ** 0.8 * 0.28
+
+def sparkle():
+    """반짝: 높은 종소리 아르페지오"""
+    out = np.zeros(int(SR * 0.9))
+    for i, f in enumerate((1568, 2093, 2637, 3136)):
+        m = int(SR * 0.5); tt = np.arange(m) / SR
+        s = (np.sin(2 * np.pi * f * tt) + 0.25 * np.sin(2 * np.pi * f * 2.01 * tt)) * env(m, 0.002, 0.12) * 0.16
+        st = int(SR * 0.055 * i); out[st:st + m] += s
+    return out
+
+def pyong():
+    """하트 '뿅': 위로 미끄러지는 동그란 소리"""
+    n = int(SR * 0.28); t = np.arange(n) / SR
+    f = 500 + 1100 * (t / 0.28) ** 0.7
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / 0.28) ** 0.6 * 0.3
+
+def clack():
+    """핀끼리 '딱': 마른 나무 소리"""
+    n = int(SR * 0.25); t = np.arange(n) / SR
+    s = (np.sin(2 * np.pi * 1650 * t) + 0.6 * np.sin(2 * np.pi * 3900 * t)) * env(n, 0.0003, 0.02)
+    s += bp(rng.normal(size=n), 900, 6000) * env(n, 0.0002, 0.005) * 1.5
+    return s / np.abs(s).max() * 0.9
+
+def giggle():
+    """짧은 웃음 숨소리 '흐흐'"""
+    out = np.zeros(int(SR * 0.5))
+    for st_ in (0.0, 0.17):
+        m = int(SR * 0.12); tt = np.arange(m) / SR
+        x = bp(rng.normal(size=m), 500, 2600) * np.sin(np.pi * tt / 0.12) ** 1.5
+        st = int(SR * st_); out[st:st + m] += x / np.abs(x).max() * 0.16
+    return out
+
+DUR_KINDS = ("slide", "dryer", "gutter", "crowd", "clap", "cheer")
 
 def load_voice(path):
     raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"],

@@ -1,0 +1,101 @@
+[
+  {
+    "scene": "open",
+    "who": "me",
+    "text": "오늘 폼 미쳤다.",
+    "bubble": "오늘 *폼미쳤다*",
+    "file": "00_open.wav",
+    "duration": 0.905,
+    "para": 0
+  },
+  {
+    "scene": "shop1",
+    "who": "other",
+    "text": "한번 넣어 보세요.",
+    "bubble": "한번 넣어보세요",
+    "file": "01_shop1.wav",
+    "duration": 0.816,
+    "para": 1
+  },
+  {
+    "scene": "shop2",
+    "who": "me",
+    "text": "오, 이번에 느낌 너무 좋은데요?",
+    "bubble": "오 이번에 *느낌* 너무 좋은데요??",
+    "file": "02_shop2.wav",
+    "duration": 1.704,
+    "para": 2
+  },
+  {
+    "scene": "f8",
+    "who": "me",
+    "text": "어? 이게 되네?",
+    "bubble": "어? 이게 *되네*??",
+    "file": "03_f8.wav",
+    "duration": 1.155,
+    "para": 3
+  },
+  {
+    "scene": "f9",
+    "who": "me",
+    "text": "어? 이게 되네?",
+    "bubble": "어? 이게 *되네*??",
+    "file": "04_f9.wav",
+    "duration": 1.08,
+    "para": 4
+  },
+  {
+    "scene": "f10a",
+    "who": "me",
+    "text": "오, 오! 이게 되네?",
+    "bubble": "오.. 오..! 이게 *되네*??",
+    "file": "05_f10a.wav",
+    "duration": 1.263,
+    "para": 5
+  },
+  {
+    "scene": "f10b",
+    "who": "me",
+    "text": "오! 미쳤다!",
+    "bubble": "오...!! *미쳤다*!!",
+    "file": "06_f10b.wav",
+    "duration": 1.214,
+    "para": 6
+  },
+  {
+    "scene": "f10c",
+    "who": "me",
+    "text": "오! 야르!",
+    "bubble": "*오!!! 야르~*",
+    "file": "07_f10c.wav",
+    "duration": 1.144,
+    "para": 7
+  },
+  {
+    "scene": "cap1",
+    "who": "me",
+    "text": "캡슐 뽑을게요!",
+    "bubble": "캡슐 뽑을게요!",
+    "file": "08_cap1.wav",
+    "duration": 0.941,
+    "para": 8
+  },
+  {
+    "scene": "cap2",
+    "who": "me",
+    "text": "이게 셋 다 최신볼이 나온다고?",
+    "bubble": "이게 셋 다 *최신볼*이 나온다고?",
+    "file": "09_cap2.wav",
+    "duration": 1.658,
+    "para": 9
+  },
+  {
+    "scene": "end",
+    "who": "me",
+    "text": "볼링이 최고야.",
+    "bubble": "볼링이 *최고야*ㅎㅎ",
+    "file": "10_end.wav",
+    "duration": 0.695,
+    "para": 10
+  }
+]
