@@ -25,6 +25,8 @@
 레인 각도 도식 (kind "angle", SUN04): 위에서 본 레인 + 포켓에서 서는 자리까지 직선(전·후) + 거리별로 옮기는 판자 수.
   형식은 make_angle 설명 참고.
 큰 숫자 + 비교 막대 (kind "calorie", SUN04): GPT 실루엣 띠 그림 + 큰 숫자 + 계산식 + 가로 막대. 형식은 make_calorie 설명 참고.
+흰 바탕 칼로리 카드 (kind "snack", SUN04): 형식은 make_snack 설명 참고.
+흰 바탕 시간표 카드 (kind "meal", SUN05): 캐릭터 + 큰 숫자 + '몇 시간 전' 가로 막대 + 피할 것 카드. 형식은 make_meal 설명 참고.
 kind 가 없으면 예전 형식(SUN01):
   {"type": "공감 한 컷", "headline": "*10번 핀* 하나\\n남았을 때", "sub": "...", "art": "assets/gpt/sun01/main.png",
    "palette": {"main": [R,G,B], "mark": [R,G,B]}}
@@ -833,8 +835,129 @@ def make_snack(spec, root):
     return img
 
 
+def make_meal(spec, root):
+    """흰 바탕 시간표 카드 (kind "meal", SUN05): 캐릭터 그림 + 큰 숫자 + '몇 시간 전' 가로 막대(음식 그림) + 피할 것 카드.
+    그림 한 장(art)에서 부분을 잘라 쓴다(snack 과 같은 방식).
+    {"kind": "meal", "tag": "...", "lead": "...", "big": "3~4", "unit": "시간 전", "big_note": "줄1\\n줄2",
+     "art": "...", "hero": [x0,y0,x1,y1], "hero_box": [x, y, w], "hours": 4,
+     "chart_title": "...", "clock_note": "오전 10시 대회라면", "clock_end": 10,
+     "bar_x0": 372, "rows": [{"crop": [...](없어도 됨), "art": "..."(crop 의 그림, 없으면 art), "name": "정식", "sub": "밥·국·반찬", "span": [3, 4], "clock": "오전 6~7시"}],
+     "avoid": {"art": "..."(없으면 art), "crop": [...], "title": "...", "text": "줄1\\n줄2"}, "todo": "...", "source": "줄1\\n줄2"}"""
+    from brand import ORANGE, INK as BINK, GRAY as BGRAY, LINE
+    WH = (255, 255, 255)
+    PALE = (255, 222, 196)
+    img = Image.new("RGB", (W, H), WH)
+    import numpy as np
+    def load(path):
+        a = np.array(Image.open(root / path).convert("RGB"))
+        a[(a >= 246).all(axis=2)] = 255      # 그림 바탕의 거의 흰색을 카드 흰색과 맞춤
+        return Image.fromarray(a)
+    art = load(spec["art"])
+    hx, hy, hw = spec["hero_box"]
+    hero = art.crop(tuple(spec["hero"]))
+    hero = hero.resize((hw, int(hero.height * hw / hero.width)), Image.LANCZOS)
+    img.paste(hero, (hx, hy))
+    d = ImageDraw.Draw(img)
+
+    def fit(im, bw, bh):
+        sc = min(bw / im.width, bh / im.height)
+        return im.resize((int(im.width * sc), int(im.height * sc)), Image.LANCZOS)
+
+    if spec.get("tag"):
+        d.text((72, 70), spec["tag"], font=font("SemiBold", 26), fill=BGRAY)
+    d.text((72, 128), spec["lead"], font=font("ExtraBold", 56), fill=BINK)
+    fb = font("ExtraBold", spec.get("big_size", 150))
+    fp = font("ExtraBold", 44)
+    x, y = 72, 196
+    d.text((x, y), spec["big"], font=fb, fill=ORANGE)
+    x += d.textlength(spec["big"], font=fb) + 12
+    d.text((x, y + 92), spec["unit"], font=fp, fill=ORANGE)
+    assert x + d.textlength(spec["unit"], font=fp) < hx + 10, "큰 숫자가 그림과 겹쳐요"
+    ny = y + 180
+    for line in spec.get("big_note", "").split("\n"):
+        d.text((72, ny), line, font=font("SemiBold", 25), fill=BGRAY)
+        ny += 36
+    y = max(ny, hy + hero.height) + 18
+    d.line((72, y, W - 72, y), fill=LINE, width=2)
+    y += 22
+    d.text((72, y), spec["chart_title"], font=font("ExtraBold", 30), fill=BINK)
+    if spec.get("clock_note"):
+        fcn = font("SemiBold", 23)
+        d.text((W - 72 - d.textlength(spec["clock_note"], font=fcn), y + 6), spec["clock_note"], font=fcn, fill=BGRAY)
+    y += 58
+    hours = spec.get("hours", 4)
+    bx0, bx1 = spec.get("bar_x0", 372), W - 72
+    px = lambda h: bx1 - (bx1 - bx0) * h / hours   # 몇 시간 전 → x (오른쪽 끝이 시합)
+    rh = spec.get("row_h", 96)
+    top = y
+    # 세로 눈금선
+    for h in range(hours + 1):
+        xx = px(h)
+        for yy in range(int(top - 6), int(top + rh * len(spec["rows"])), 12):
+            d.line((xx, yy, xx, yy + 5), fill=LINE, width=2)
+    for i, r in enumerate(spec["rows"]):
+        ry = top + i * rh
+        nx = 72
+        if r.get("crop"):                    # 음식 그림(있을 때만)
+            fi = fit(load(r.get("art", spec["art"])).crop(tuple(r["crop"])), 84, rh - 16)
+            img.paste(fi, (int(72 + (84 - fi.width) / 2), int(ry + (rh - fi.height) / 2)))
+            nx = 172
+        d.text((nx, ry + 12), r["name"], font=font("Bold", 27), fill=BINK)
+        if r.get("sub"):
+            d.text((nx, ry + 50), r["sub"], font=font("Medium", 21), fill=BGRAY)
+        assert nx + d.textlength(r["name"], font=font("Bold", 27)) < bx0 - 12, f"이름이 막대와 겹쳐요: {r['name']}"
+        lo, hi = r["span"]
+        x0, x1 = px(hi), px(lo)
+        first = i == 0
+        d.rounded_rectangle((x0, ry + 14, x1, ry + 54), radius=20, fill=ORANGE if first else PALE)
+        lab = r.get("label", f"{lo}~{hi}시간 전" if lo else f"{hi}시간 이내")
+        fl = font("ExtraBold", 24)
+        tw = d.textlength(lab, font=fl)
+        assert tw < x1 - x0 - 12, f"막대 글자가 넘쳐요: {lab}"
+        d.text(((x0 + x1 - tw) / 2, ry + 20), lab, font=fl, fill=WH if first else ORANGE)
+        if r.get("clock"):
+            fc = font("SemiBold", 21)
+            d.text(((x0 + x1 - d.textlength(r["clock"], font=fc)) / 2, ry + 60), r["clock"], font=fc, fill=BGRAY)
+    y = top + rh * len(spec["rows"]) + 4
+    d.line((bx0, y, bx1, y), fill=BINK, width=3)
+    fa = font("SemiBold", 21)
+    for h in range(hours + 1):
+        xx = px(h)
+        d.line((xx, y - 6, xx, y + 6), fill=BINK, width=3)
+        t = "시합" if h == 0 else f"{h}시간 전"
+        tx = min(max(xx - d.textlength(t, font=fa) / 2, bx0 - 30), bx1 - d.textlength(t, font=fa))
+        d.text((tx, y + 12), t, font=fa, fill=ORANGE if h == 0 else BGRAY)
+    y += 56
+    av = spec.get("avoid")
+    if av:
+        lines = av["text"].split("\n")
+        ch = 70 + 36 * len(lines)
+        d.rounded_rectangle((72, y, W - 72, y + ch), radius=24, fill=WH, outline=LINE, width=3)
+        fi = fit(load(av.get("art", spec["art"])).crop(tuple(av["crop"])), 100, ch - 30)
+        img.paste(fi, (int(96 + (100 - fi.width) / 2), int(y + (ch - fi.height) / 2)))
+        d.text((226, y + 20), av["title"], font=font("ExtraBold", 28), fill=BINK)
+        yy = y + 64
+        for line in lines:
+            d.text((226, yy), line, font=font("Medium", 24), fill=(80, 80, 86))
+            yy += 36
+        y += ch + 22
+    if spec.get("todo"):
+        for line in spec["todo"].split("\n"):
+            d.text((72, y), line, font=font("Medium", 26), fill=(80, 80, 86))
+            y += 37
+    yy = H - 100 - 30 * (len(spec["source"].split("\n")) - 1)
+    assert y < yy - 8, f"글이 출처와 겹쳐요 (y={y})"
+    for line in spec["source"].split("\n"):
+        d.text((72, yy), line, font=font("Medium", 19), fill=BGRAY)
+        yy += 30
+    d.text((72, H - 64), "@enbowl_korea", font=font("SemiBold", 22), fill=BGRAY)
+    return img
+
+
 def make(spec, root):
     pal = spec.get("palette", {})
+    if spec.get("kind") == "meal":
+        return make_meal(spec, root)
     if spec.get("kind") == "snack":
         return make_snack(spec, root)
     if spec.get("kind") == "poster":
