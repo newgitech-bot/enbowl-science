@@ -1,24 +1,12 @@
 """EP.20 브런스윅 정비표 읽기 (2026 PERFECT KOREA-2) 릴스 애니메이션. 샷 타이밍은 timeline.json(초 단위)을 따른다.
-사용법: python anim_ep20.py TIMELINE.json OUT_DIR FRAMES   (FRAMES 예: 0,5,10 또는 0-100 또는 thumb)
+사용법: python anim_ep20.py TIMELINE.json OUT_DIR FRAMES   (FRAMES 예: 0,5,10 또는 0-100 또는 thumb 또는 check)
 환경변수: RW, RH (해상도), SPP (샘플 수)
 
-장소: 연구실 sets.lab(X=90) 의 세로 대형 화면(정비표를 코드로 다시 그린 그림, ep20_tex.py)
-      + 볼링장 world.alley() 기본값(하얀 톤·천장 7.5m·레인 30개). 레인 x=0 위에 구역 띠·오일 색·막대를 얹는다.
-등장인물: 앤볼 + 연구원(researcher). EP.17(정비표 화면 + 학사모 앤볼만)과 장소·인물을 다르게.
-샷: hook   바닥 광각 올려다보기(정비표 종이를 든 앤볼, 뒤에 연구원·화면) → 화면 전체로 휙
-    info   낮은 옆 광각 2인 샷(연구원이 화면을 가리킴) → 화면 맨 위 칸 망원
-    volume 화면 오일량 막대로 밀어 들어가기
-    zones  볼링장: 파울라인 뒤 높은 곳에서 레인을 내려다보며 구역 띠가 하나씩 깔림(앤볼 뒷모습)
-    length 레인 옆 바닥 광각(43 표시·마른 구간, 볼이 굴러감) → 높은 옆에서 '17 ft' 괄호
-    rule31 볼 뒤를 따라가는 높은 시점, 12번 보드 줄이 빛나고 볼이 43피트에서 꺾임
-    table  천장 쪽 높은 앵글로 화면을 보는 앤볼 → 보드별 표 전체
-    units  1구역 줄 망원, 바깥 15 → 가운데 100 으로 옆으로 흐름
-    stack  쌓이는 그래프 (구역이 하나씩 쌓임), 천천히 밀어 들어가기
-    ratio  볼링장: 파울라인 뒤 낮은 시점, 1구역 보드별 막대(가운데 주황·바깥 3~7번 남색)
-    calc   크레인 업 + 기울기, 100 ÷ 19 = 5.2 / 100 ÷ 25 = 4.0 글자
-    lr     연구실 망원 2인 샷 → 화면 L4·R4 와 Zone Ratio·USBC 기준으로 아래로 흐름
-    zvol   볼링장: 옆 낮은 광각으로 구역별 오일량 블록을 따라가기 → 7구역 0.15 mL 접사
-    summary 연구실 넓게 크레인 다운
+형식(2026-12-18 준서님: 케겔 편 EP.17 처럼): 화면은 항상 정비표로 꽉 찬다(배경 없음).
+준서님이 올린 원본 패턴표(assets/oilsheets/brunswick_perfectkorea2.png, PDF 450dpi)를 세워 둔 평면에 원본 색 그대로(Emission)
+붙이고 정면 직교(ORTHO) 카메라로 본다. 학사모를 쓴 작은 앤볼이 떠서 칸 사이를 날아다니며 노란 지시봉으로 짚고, 짚는 칸에 주황 테두리.
+컷 없이 이어지는 카메라: 비트마다 카메라 중심·확대가 0.7초에 걸쳐 부드럽게 바뀐다. 코드는 anim_ep17.py 를 바탕으로 했다.
+비트 목록은 ep20_beats.py (build_ep20.py 효과음과 같이 씀).
 """
 import json
 import math
@@ -26,12 +14,12 @@ import os
 import sys
 
 import bpy
-from mathutils import Quaternion, Vector
+from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import world as W  # noqa: E402
 import sets as S   # noqa: E402
-import ep20_tex as T  # noqa: E402
+from ep20_beats import BEATS  # noqa: E402
 
 R = math.radians
 FPS = 24
@@ -43,29 +31,22 @@ SH = {n: (a, b) for n, a, b in SHOTS}
 TOTAL = tl["total"]
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-HIDE = (0, 0, -30)
-FT = 0.3048
-LW = W.L
-LANE_W = W.LANE_W
-FONT = bpy.data.fonts.load(os.path.join(W.ROOT, "fonts/Pretendard-Black.otf"))
+HIDE = (0, 30, -30)
+# 원본 3721x5262 px. 좌표는 가로 930 px 로 줄인 그림 기준으로 적고, 시트는 가로 637 = 6.37 m (1 = 1cm)
+K = 637.0 / 930.0
+PW, PH = 6.37, 5262 / 3721 * 6.37
+PAD_L, PAD_R, PAD_T, PAD_B = 1.0, 1.5, 1.0, 4.0
+PWP, PHP = PW + PAD_L + PAD_R, PH + PAD_T + PAD_B
+BX0, BX1, BZ0, BZ1 = -PW / 2 - PAD_L, PW / 2 + PAD_R, -PH / 2 - PAD_B, PH / 2 + PAD_T
+# 릴스 안전 영역(1080x1920): 오른쪽 버튼(x≈930~), 아래 프로필(y≈1500~), 칩·자막 띠(y 1150~1380), 위 단계 알약(y 250~335) 을 피해
+# 앤볼·짚는 칸은 x 50~920, y 350~1110 안에 둔다.
+SAFE_X0, SAFE_X1, SAFE_Y0, SAFE_Y1 = 50 / 1080, 920 / 1080, 350 / 1920, 1110 / 1920
+ASPECT = 9 / 16
 
-# ---------------- 장소 ----------------
-xs = W.alley()
-# 오버헤드 점수 모니터(파울라인 위 y≈-0.6)만 숨긴다: 파울라인 뒤 높은 카메라 시야를 가려서
-CEIL = [o for o in bpy.data.objects if o.type in ("MESH", "FONT") and o.location.z > 2.4 and abs(o.location.x) < 12
-        and -0.8 < o.location.y < -0.4]
-for x in (-2.0, 0.0, 2.0):
-    W.pin_set(x, f"p{x}")
-X = 90.0
-LAB = S.lab(X)
-TEXP = T.make_all()
-
-# ---------------- 연구실 세로 화면 ----------------
-DX, DY, DZ = X - 0.55, 5.3, 1.5          # 화면 가운데
-DWD, DHT = 1.75, 2.5
+IMG = os.path.join(W.ROOT, "assets/oilsheets/brunswick_perfectkorea2_pad.png")   # 원본 + 흰 여백(PAD_*)
 
 
-def flat_mat(path, name, strength=1.0):
+def flat_mat(path, name):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -77,155 +58,175 @@ def flat_mat(path, name, strength=1.0):
     tx.image = bpy.data.images.load(path)
     tx.interpolation = "Cubic"
     nt.links.new(tx.outputs["Color"], em.inputs["Color"])
-    em.inputs["Strength"].default_value = strength
+    em.inputs["Strength"].default_value = 1.0
     nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
     return m
 
 
-W.box((DX, DY + 0.06, DZ), (DWD + 0.12, 0.1, DHT + 0.12), (24, 26, 34), 0.03)       # 화면 틀
-W.box((DX, DY + 0.12, 0.12), (0.7, 0.5, 0.24), (60, 62, 72), 0.02)                    # 받침
-SCR = {}
-for k, p in TEXP.items():
-    if k == "paper":
-        continue
-    SCR[k] = W.plane((DX, DY, DZ), (DWD, DHT), flat_mat(p, "scr_" + k, 0.95), rot=(R(90), 0, 0))
-    SCR[k].hide_render = True
-SFACE = DY - 0.001
+SHEET = W.plane(((BX0 + BX1) / 2, 0, (BZ0 + BZ1) / 2), (PWP, PHP), flat_mat(IMG, "sheet"), rot=(R(90), 0, 0))
 
 
-def screen(key):
-    for k, o in SCR.items():
-        o.hide_render = k != key
+def P(x, y, depth=0.0):
+    """930 기준 픽셀 (x, y) → 종이 앞 좌표 (X, depth, Z)"""
+    return Vector((-PW / 2 + x * K / 100.0, depth, PH / 2 - y * K / 100.0))
 
 
-def tex_world(u, v):
-    """화면 그림 픽셀(u, v) → 세계 좌표 (x, z)"""
-    return DX - DWD / 2 + u / T.TW * DWD, DZ + DHT / 2 - v / T.TH * DHT
+# 짚는 곳: (중심 x, 중심 y, 폭, 높이)  ※ 모두 930 기준 픽셀
+F930 = {
+    "ptype": (157, 305, 258, 17), "pdiff": (157, 320, 258, 16), "pvol": (157, 337, 258, 17),
+    "zend": (435, 485, 762, 28), "z43": (697, 485, 66, 26),
+    "map": (462, 1064, 848, 156), "dry": (730, 1064, 232, 156), "m43": (598, 1064, 34, 156),
+    "btab": (465, 677, 872, 178), "r1c": (484, 618, 190, 16), "r1l": (112, 618, 88, 16),
+    "graph": (470, 858, 862, 176),
+    "zratio": (434, 531, 762, 40), "rl1": (183, 523, 60, 16), "rr1": (183, 540, 60, 16),
+    "l4": (145, 618, 19, 16), "r4": (826, 618, 19, 16), "usbc": (431, 407, 214, 54),
+    "zvolrow": (434, 557, 762, 17), "zv7": (697, 557, 66, 18),
+}
+F = {k: (x, y, w * K / 100.0, h * K / 100.0) for k, (x, y, w, h) in F930.items()}
+# 두 번째 테두리 (같이 짚는 칸)
+HDR930 = {}
+HDR = {k: (x, y, w * K / 100.0, h * K / 100.0) for k, (x, y, w, h) in HDR930.items()}
+# 지시봉 끝이 닿을 곳(930 px). 없으면 칸 아래 가운데.
+TIP = {"zend": (215, 499), "map": (598, 1142), "m43": (598, 1142), "btab": (200, 627), "graph": (300, 800),
+       "zratio": (183, 549), "zvolrow": (186, 566), "dry": (730, 1100), "usbc": (431, 434)}
+
+# 가로로 긴 칸은 왼쪽 절반만 화면에 담는다 (세로 화면에서 글자가 읽히게): 카메라 영역 (x0, y0, x1, y1), 930 px
+CAMBOX = {"zend": (40, 455, 390, 505), "btab": (30, 586, 330, 770), "graph": (35, 770, 470, 948),
+          "zratio": (40, 503, 330, 568), "zvolrow": (40, 503, 330, 568)}
+
+# ---------------- 주황 테두리 ----------------
+M_HL = W.mat((255, 100, 0), 0.3, emit=2.5)
 
 
-# ---------------- 등장인물 ----------------
-E = S.person("enbowl", HIDE, 0, "nervous")
-RS = S.person("researcher", HIDE, 0, "smile")
-FACE = {"E": "nervous", "RS": "smile"}
-PAPER = W.plane((0, -0.36, 0.36), (0.3, 0.42), W.img_mat(TEXP["paper"], 0.35), rot=(R(68), 0, 0), P=E["hips"])
+class Frame:
+    def __init__(self):
+        self.e = [W.box(HIDE, (1.0, 1.0, 1.0), None, 0.0, m=M_HL) for _ in range(4)]
+
+    def set(self, cx, cz, w, h, th=0.022):
+        if w <= 0.002 or h <= 0.002:
+            return self.hide()
+        y = -0.03
+        for i, o in enumerate(self.e):
+            if i < 2:
+                o.location = (cx, y, cz + (h / 2 if i == 0 else -h / 2))
+                o.scale = (w + th, 0.01, th)
+            else:
+                o.location = (cx + (w / 2 if i == 2 else -w / 2), y, cz)
+                o.scale = (th, 0.01, h + th)
+
+    def hide(self):
+        for o in self.e:
+            o.location = HIDE
 
 
-def face(key, kind):
-    J = E if key == "E" else RS
-    if FACE[key] != kind:
-        W.set_face(J, kind)
-        FACE[key] = kind
+HL = [Frame(), Frame()]
+
+# ---------------- 앤볼 (작게, 학사모 + 노란 손가락 지시봉) ----------------
+SC = 0.36
+E = S.person("enbowl", HIDE, 0, "smile", scale=SC)
+hz = E["hz"]
+CAP = W.empty("cap", (0, 0.0, hz + 0.33), E["head"])
+W.box((0, 0, 0.0), (0.5, 0.5, 0.14), (24, 24, 28), 0.01, P=CAP)
+W.box((0, 0, 0.09), (0.7, 0.7, 0.035), (24, 24, 28), 0.006, P=CAP, rot=(0, 0, R(8)))
+W.box((0, 0, 0.115), (0.07, 0.07, 0.03), W.ORANGE, 0.005, P=CAP)
+W.box((0.16, -0.16, 0.105), (0.34, 0.025, 0.012), W.ORANGE, 0.0, P=CAP, rot=(0, 0, R(-37)))
+TASSEL = W.empty("tassel", (0.29, -0.29, 0.1), CAP)
+W.box((0, 0, -0.12), (0.05, 0.05, 0.24), W.ORANGE, 0.01, P=TASSEL)
+YEL = (255, 214, 40)
 
 
-def reset(J, loc, rz=0.0):
-    J["root"].location = loc
-    J["root"].rotation_euler = (0, 0, rz)
-    for k in ("hips", "head", "legL", "legR", "shL", "shR"):
-        J[k].rotation_euler = (0, 0, 0)
+def make_ptr(hand):
+    e = W.empty("ptr" + hand, (0, 0, 0), E["hand" + hand])
+    W.box((0, 0, -0.55), (0.06, 0.06, 1.0), YEL, 0.01, P=e)
+    W.box((0, 0, -1.12), (0.2, 0.14, 0.2), YEL, 0.03, P=e)
+    W.box((0, 0, -1.3), (0.06, 0.06, 0.2), YEL, 0.02, P=e)
+    W.box((0.08 if hand == "R" else -0.08, 0, -1.08), (0.05, 0.06, 0.1), YEL, 0.015, P=e)
+    return e
 
 
-# ---------------- 볼링장 레인 x=0 위의 도식 ----------------
-def board_x(i):
-    """보드 표 칸 번호 i(0=L1 … 19=C20 … 38=R1) → 레인 위 x (볼러가 핀을 볼 때 왼쪽이 -x)"""
-    return -LANE_W / 2 + LANE_W * (i + 0.5) / 39
+PTR = {"R": make_ptr("R"), "L": make_ptr("L")}
+FACE = {"E": "smile"}
 
 
-def rboard_x(b):
-    """오른손 볼러 기준 오른쪽 끝에서 b 번째 보드의 x"""
-    return LANE_W / 2 - LANE_W * (b - 0.5) / 39
+def add_outline(root, px=5.0):
+    """Freestyle 선으로 앤볼(지시봉·학사모 포함) 윤곽에 진한 남색 외곽선."""
+    col = bpy.data.collections.new("enbowl_line")
+    bpy.context.scene.collection.children.link(col)
+    for o in [root] + list(root.children_recursive):
+        if o.type == "MESH":
+            col.objects.link(o)
+    scn = bpy.context.scene
+    scn.render.use_freestyle = True
+    scn.render.line_thickness_mode = "ABSOLUTE"
+    scn.render.line_thickness = 1.0
+    fs = bpy.context.view_layer.freestyle_settings
+    fs.crease_angle = R(150)
+    for ls in list(fs.linesets):
+        fs.linesets.remove(ls)
+    ls = fs.linesets.new("enbowl")
+    ls.select_by_collection = True
+    ls.collection = col
+    ls.select_by_visibility = True
+    ls.select_silhouette = True
+    ls.select_border = True
+    ls.select_crease = False
+    ls.select_external_contour = True
+    st = ls.linestyle
+    st.color = (0.03, 0.035, 0.12)
+    st.thickness = px * int(os.environ.get("RW", 1080)) / 1080
+    st.thickness_position = "OUTSIDE"
 
 
-def strip_mat(vals, name):
-    from PIL import Image
-    im = Image.new("RGBA", (39, 1))
-    for j, u in enumerate(vals):
-        a = 0 if u <= 0 else int(255 * (0.28 + 0.62 * u / 100))
-        im.putpixel((j, 0), (40, 105, 235, a))
-    path = os.path.join(W.TEX, name + ".png")
-    im.save(path)
-    m = bpy.data.materials.new(name)
-    m.use_nodes = True
-    nt = m.node_tree
-    for n in list(nt.nodes):
-        nt.nodes.remove(n)
-    out = nt.nodes.new("ShaderNodeOutputMaterial")
-    mx = nt.nodes.new("ShaderNodeMixShader")
-    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
-    em = nt.nodes.new("ShaderNodeEmission")
-    tx = nt.nodes.new("ShaderNodeTexImage")
-    tx.image = bpy.data.images.load(path)
-    tx.interpolation = "Closest"
-    em.inputs["Strength"].default_value = 1.3
-    nt.links.new(tx.outputs["Color"], em.inputs["Color"])
-    nt.links.new(tx.outputs["Alpha"], mx.inputs["Fac"])
-    nt.links.new(tr.outputs[0], mx.inputs[1])
-    nt.links.new(em.outputs[0], mx.inputs[2])
-    nt.links.new(mx.outputs[0], out.inputs["Surface"])
-    return m
+add_outline(E["root"])
 
 
-ZEND = T.ZONE_END
-ZSTART = [0] + ZEND[:-1]
-ZPL = [W.plane(HIDE, (LANE_W, 2.0), strip_mat(T.Z[i], f"ep20_strip{i}")) for i in range(7)]
-ZLINE = [W.box(HIDE, (LANE_W + 0.5, 0.025, 0.012), (32, 34, 52), 0.0) for _ in range(7)]
+def shadow_tex():
+    from PIL import Image, ImageDraw, ImageFilter
+    im = Image.new("L", (256, 360), 0)
+    ImageDraw.Draw(im).rounded_rectangle((48, 40, 208, 320), radius=60, fill=255)
+    im = im.filter(ImageFilter.GaussianBlur(26))
+    rgba = Image.new("RGBA", im.size, (20, 24, 60, 0))
+    rgba.putalpha(im.point(lambda v: int(v * 0.38)))
+    os.makedirs(W.TEX, exist_ok=True)
+    path = os.path.join(W.TEX, "ep20_shadow.png")
+    rgba.save(path)
+    return path
 
 
-def text_obj(body, size, rgb, emit=1.5, rot=(0, 0, 0), align="CENTER"):
-    bpy.ops.object.text_add(location=HIDE, rotation=rot)
-    t = bpy.context.object
-    t.data.body = body
-    t.data.font = FONT
-    t.data.size = size
-    t.data.extrude = 0.008
-    t.data.align_x = align
-    t.data.align_y = "CENTER"
-    t.data.materials.append(W.mat(rgb, 0.4, emit=emit))
-    return t
+sm = bpy.data.materials.new("shadow")
+sm.use_nodes = True
+nt = sm.node_tree
+for n in list(nt.nodes):
+    nt.nodes.remove(n)
+o_ = nt.nodes.new("ShaderNodeOutputMaterial")
+mx = nt.nodes.new("ShaderNodeMixShader")
+tx = nt.nodes.new("ShaderNodeTexImage")
+tx.image = bpy.data.images.load(shadow_tex())
+em = nt.nodes.new("ShaderNodeEmission")
+em.inputs["Color"].default_value = (0.02, 0.025, 0.08, 1)
+tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+nt.links.new(tx.outputs["Alpha"], mx.inputs["Fac"])
+nt.links.new(tr.outputs[0], mx.inputs[1])
+nt.links.new(em.outputs[0], mx.inputs[2])
+nt.links.new(mx.outputs[0], o_.inputs["Surface"])
+SHADOW = W.plane(HIDE, (0.62, 0.9), sm, rot=(R(90), 0, 0))
+DEPTH_E = -0.6
 
-
-ZNUM = [text_obj(str(e), 0.34, (255, 114, 0) if e == 43 else (32, 34, 52), 1.2 if e == 43 else 0.3) for e in ZEND]
-ZTAG = [text_obj(f"Z{i + 1}", 0.2, (90, 96, 120), 0.3) for i in range(7)]
-# length: 세운 글자
-T43 = text_obj("43 ft", 0.32, (255, 114, 0), 1.6, rot=(R(90), 0, 0))
-T60 = text_obj("60 ft", 0.32, (32, 34, 52), 0.4, rot=(R(90), 0, 0))
-T17 = text_obj("17 ft", 0.42, (255, 114, 0), 1.6, rot=(R(90), 0, R(-90)))
-BRK = [W.box(HIDE, (0.03, 1.0, 0.03), (255, 114, 0), 0.0, emit=2.0) for _ in range(3)]
-LINE43 = W.box(HIDE, (LANE_W + 0.5, 0.05, 0.02), (255, 114, 0), 0.0, emit=3.0)
-# rule31: 12번 보드 줄
-B12 = W.box(HIDE, (LANE_W / 39 * 1.3, 1.0, 0.008), (255, 114, 0), 0.0, emit=3.0)
-T12 = text_obj("12", 0.3, (255, 114, 0), 2.0)
-BALL = W.ball((40, 40, 48))
-BR = 0.17
-TRAIL = [W.sphere(HIDE, 0.035, (255, 214, 60), 0.4, 0.0, seg=12) for _ in range(40)]
-for o in TRAIL:
-    o.data.materials[0] = W.mat((255, 214, 60), 0.4, emit=2.5)
-
-# ratio: 1구역 보드별 막대
-BAR = []
-CEN = range(17, 22)
-OUTL, OUTR = range(2, 7), range(32, 37)
-for j, u in enumerate(T.Z[0]):
-    c = (255, 114, 0) if j in CEN else ((32, 60, 160) if j in OUTL or j in OUTR else (200, 208, 224))
-    BAR.append(W.box(HIDE, (LANE_W / 39 * 0.82, 0.06, 1.0), c, 0.0, emit=0.6 if j in CEN else 0.0))
-RT = {"c": text_obj("100", 0.09, (255, 114, 0), 1.5, rot=(R(90), 0, 0)),
-      "l": text_obj("19", 0.09, (32, 60, 160), 0.8, rot=(R(90), 0, 0)),
-      "r": text_obj("25", 0.09, (32, 60, 160), 0.8, rot=(R(90), 0, 0)),
-      "cl": text_obj("100 ÷ 19 = 5.2", 0.075, (32, 34, 52), 0.5, rot=(R(90), 0, 0)),
-      "cr": text_obj("100 ÷ 25 = 4.0", 0.075, (32, 34, 52), 0.5, rot=(R(90), 0, 0)),
-      "L": text_obj("L", 0.13, (32, 34, 52), 0.4, rot=(R(90), 0, 0)),
-      "R": text_obj("R", 0.13, (32, 34, 52), 0.4, rot=(R(90), 0, 0))}
-RTBG = {k: W.box(HIDE, (0.6, 0.01, 0.13), (255, 255, 255), 0.02, emit=0.6) for k in ("cl", "cr")}
-# zvol: 구역별 오일량 블록
-ZB = [W.box(HIDE, (0.8, 1.0, 1.0), T.ZCOL[i], 0.01, emit=0.15) for i in range(7)]
-ZBT = [text_obj(f"{v}", 0.36, (32, 34, 52), 0.3, rot=(R(90), 0, R(-90))) for v in T.ZONE_VOL]
-ZBT7 = text_obj("0.15 mL", 0.16, (255, 114, 0), 1.6, rot=(R(90), 0, R(-90)))
-MLT = text_obj("mL", 0.2, (90, 96, 120), 0.3, rot=(R(90), 0, R(-90)))
-
-W.lights_world()
-S._fill_light((X - 0.5, 1.0, 2.6), 200, color=(0.95, 0.98, 1.0))
+# ---------------- 조명·카메라 ----------------
+sun = bpy.data.lights.new("sun", "SUN"); sun.energy = 2.2; sun.angle = R(20)
+so = bpy.data.objects.new("sun", sun); so.rotation_euler = (R(70), R(-20), R(-15)); W.coll().objects.link(so)
+for x in (-2.0, 2.0):
+    ld = bpy.data.lights.new("fl", "AREA"); ld.size = 3; ld.energy = 120
+    o = bpy.data.objects.new("fl", ld); o.location = (x, -4.0, 2.0); o.rotation_euler = (R(90), 0, 0)
+    W.coll().objects.link(o)
+w = bpy.data.worlds.new("w"); bpy.context.scene.world = w; w.use_nodes = True
+w.node_tree.nodes["Background"].inputs["Color"].default_value = (0.8, 0.82, 0.88, 1)
+w.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.6
 cam = W.camera()
-sc = W.setup_render(int(os.environ.get("RW", 1080)), int(os.environ.get("RH", 1920)), int(os.environ.get("SPP", 32)))
-sc.render.film_transparent = False
+cam.data.type = "ORTHO"
+cam.rotation_mode = "XYZ"
+cam.rotation_euler = (R(90), 0, 0)
+sc = W.setup_render(int(os.environ.get("RW", 1080)), int(os.environ.get("RH", 1920)), int(os.environ.get("SPP", 24)))
 
 
 # ---------------- 도구 ----------------
@@ -239,284 +240,158 @@ def ease_out(x):
     return 1 - (1 - x) ** 3
 
 
-def lerpv(a, b, k):
-    return tuple(p + (q - p) * k for p, q in zip(a, b))
+def face(kind):
+    if FACE["E"] != kind:
+        W.set_face(E, kind)
+        FACE["E"] = kind
 
 
-def look2(loc, target, lens, roll=0.0, focus=None, fstop=None):
-    W.look(cam, loc, target, lens)
-    if roll:
-        d = (Vector(target) - Vector(loc)).normalized()
-        cam.rotation_quaternion = Quaternion(d, R(roll)) @ cam.rotation_quaternion
-    cam.data.dof.use_dof = focus is not None
-    if focus is not None:
-        cam.data.dof.focus_distance = focus
-        cam.data.dof.aperture_fstop = fstop or 2.8
+def set_cam(cx, cz, h):
+    h = max(1.0, min(PHP, h))
+    wv = h * ASPECT
+    cx = max(BX0 + wv / 2, min(BX1 - wv / 2, cx))
+    cz = max(BZ0 + h / 2, min(BZ1 - h / 2, cz))
+    cam.location = (cx, -10.0, cz)
+    cam.data.ortho_scale = h
 
 
-def whip(t, amt=25.0, d=0.18):
-    return amt * (1 - smooth(t / d))
+def fit_safe(x0, x1, z0, z1, hmin):
+    sw, sh = SAFE_X1 - SAFE_X0, SAFE_Y1 - SAFE_Y0
+    h = max(hmin, (x1 - x0) / (sw * ASPECT), (z1 - z0) / sh)
+    w_ = h * ASPECT
+    fx = (SAFE_X0 + SAFE_X1) / 2
+    fy = (SAFE_Y0 + SAFE_Y1) / 2
+    cx = (x0 + x1) / 2 + (0.5 - fx) * w_
+    cz = (z0 + z1) / 2 - (0.5 - fy) * h
+    return cx, cz, h
 
 
-def ceiling(on):
-    for o in CEIL:
-        o.hide_render = not on
+def fpos(key):
+    x, y, w_, h_ = F[key]
+    p = P(x, y)
+    return p.x, p.z, w_, h_
 
 
-# 안전 영역(1080x1920): 글자·피사체는 x 60~1020, y 230~1250
-SY0, SY1, SX0, SX1 = 230 / 1920, 1250 / 1920, 60 / 1080, 1020 / 1080
+def beat_time(b):
+    a, e_ = SH[b[0]]
+    return a + (e_ - a) * b[1]
 
 
-def screen_cam(rect, d=2.2, roll=0.0, yaw=0.0):
-    """화면 그림의 영역 rect=(u0, v0, u1, v1) 가 안전 영역에 꽉 차게, 화면을 정면에서 보는 카메라"""
-    u0, v0, u1, v1 = rect
-    x0, z1 = tex_world(u0, v0)
-    x1, z0 = tex_world(u1, v1)
-    hf = max((z1 - z0) / (SY1 - SY0), (x1 - x0) / ((SX1 - SX0) * 9 / 16))
-    cx = (x0 + x1) / 2 - ((SX0 + SX1) / 2 - 0.5) * hf * 9 / 16
-    cz = (z0 + z1) / 2 + ((SY0 + SY1) / 2 - 0.5) * hf
-    lens = 36.0 * d / hf
-    reset(E, HIDE)          # 화면 정면 컷에서는 앤볼이 카메라 앞을 가리지 않게 뺀다
-    look2((cx + yaw, SFACE - d, cz), (cx, SFACE, cz), lens, roll)
+BT = [(beat_time(b),) + tuple(b) for b in BEATS]
+UP_DX, UP_DZ = 0.507, 0.709    # 팔을 위로 든 자세(140도)에서 몸 기준점 → 지시봉 끝
 
 
-def rect_lerp(a, b, k):
-    return tuple(p + (q - p) * k for p, q in zip(a, b))
+def char_target(b):
+    """비트에서 앤볼이 떠 있을 자리 (x, z), 지시봉 쪽"""
+    key = b[3]
+    if key is None:
+        q = P(700, 150) if b[1] == "hook" else P(800, 1240)
+        return Vector((q.x, 0, q.z)), "R", "side"
+    x, y, w_, h_ = F930[key]
+    tx, ty = TIP.get(key, (x, y + h_ / 2 + 4))
+    tp = P(tx, ty)
+    side = "L" if tx > 700 else "R"        # 오른쪽 끝 칸은 왼쪽에서 짚는다(오른쪽 버튼 영역 피하기)
+    xx = tp.x + UP_DX if side == "R" else tp.x - UP_DX
+    return Vector((xx, 0, tp.z - UP_DZ)), side, "up"
 
 
-def hide_lane():
-    for o in ZPL + ZLINE + ZNUM + ZTAG + [T43, T60, T17, LINE43, B12, T12, BALL] + BRK + TRAIL + BAR + list(RT.values()) + \
-            list(RTBG.values()) + ZB + ZBT + [ZBT7, MLT]:
-        o.location = HIDE
+def char_bbox(p, side):
+    tip = p.x - UP_DX if side == "R" else p.x + UP_DX
+    return min(p.x - 0.3, tip - 0.05), max(p.x + 0.3, tip + 0.05), p.z - 0.1, p.z + 0.85
 
 
-def zones_on(k_list):
-    """구역 띠: k_list[i] = 0..1 (i 구역이 깔린 정도)"""
-    for i, k in enumerate(k_list):
-        a, b = ZSTART[i] * FT, ZEND[i] * FT
-        if k <= 0:
-            ZPL[i].location = HIDE
-            ZLINE[i].location = HIDE
-            ZNUM[i].location = HIDE
-            ZTAG[i].location = HIDE
-            continue
-        ln = (b - a) * k
-        ZPL[i].location = (0, a + ln / 2, 0.004)
-        ZPL[i].scale = (LANE_W / 2, ln / 2, 1)
-        if k >= 1:
-            ZLINE[i].location = (0, b, 0.006)
-            ZNUM[i].location = (LANE_W / 2 + 0.42, b, 0.075)
-            ZNUM[i].scale = (1, 1, 1)
-            ZTAG[i].location = (-LANE_W / 2 - 0.42, (a + b) / 2, 0.075)
+def cam_target(b):
+    key, h = b[3], b[4]
+    if key is None:
+        return (0.0, -0.3, PH + 0.6)
+    p, s_, _ = char_target(b)
+    cx0, cx1, cz0, cz1 = char_bbox(p, s_)
+    bx_, bz, w_, h_ = fpos(key)
+    x0, x1, z0, z1 = bx_ - w_ / 2, bx_ + w_ / 2, bz - h_ / 2, bz + h_ / 2
+    if key in CAMBOX:
+        a, c = P(*CAMBOX[key][:2]), P(*CAMBOX[key][2:])
+        x0, x1, z0, z1 = a.x, c.x, c.z, a.z
+    if key in HDR:
+        hx, hy, hw, hh_ = HDR[key]
+        q = P(hx, hy)
+        x0, x1, z0, z1 = min(x0, q.x - hw / 2), max(x1, q.x + hw / 2), min(z0, q.z - hh_ / 2), max(z1, q.z + hh_ / 2)
+    return fit_safe(min(x0, cx0) - 0.05, max(x1, cx1) + 0.05, min(z0, cz0) - 0.05, max(z1, cz1) + 0.05, h)
 
 
-def ball_path(y):
-    """오른손 볼: 파울라인 15번 보드 → 43피트에서 12번 보드(바깥으로) → 헤드핀 쪽 17.5번 보드로 꺾임"""
-    y43 = 43 * FT
-    if y <= y43:
-        u = y / y43
-        b = 15 - 3 * (1 - (1 - u) ** 2)
+def state(t):
+    i = max([k for k, b in enumerate(BT) if b[0] <= t + 1e-6] or [0])
+    cur = BT[i]
+    prv = BT[i - 1] if i > 0 else cur
+    dt = t - cur[0]
+    k_e = smooth(dt / 0.7)
+    k_c = smooth(dt / 0.7)
+    p0, s0, m0 = char_target(prv)
+    p1, s1, m1 = char_target(cur)
+    if cur[1] == "hook" and cur[2] == 0.0:      # 첫 등장: 왼쪽 밖에서 날아 들어옴
+        p0 = Vector((-PW / 2 - 1.5, 0, p1.z + 1.5))
+        k_e = smooth((dt - 0.3) / 1.2)
+    pos = p0.lerp(p1, k_e)
+    c0, c1 = cam_target(prv), cam_target(cur)
+    cc = tuple(a + (b_ - a) * k_c for a, b_ in zip(c0, c1))
+    moving = 0.0 < k_e < 1.0
+    vel = (p1 - p0).x if moving else 0.0
+    side = s1 if k_e > 0.5 else s0
+    mode = m1 if k_e > 0.5 else m0
+    return cur, dt, pos, cc, moving, vel, side, k_e, mode
+
+
+def pose(pos, t, moving, vel, side, aim, mode="side"):
+    J = E
+    bob = 0.04 * math.sin(t * 3.2)
+    J["root"].location = (pos.x, DEPTH_E, pos.z + bob)
+    SHADOW.location = (pos.x + 0.07, -0.02, pos.z + bob + 0.3)
+    roll = max(-18, min(18, -vel * 9)) if moving else 0.0
+    J["root"].rotation_euler = (0, R(roll), 0)
+    for k in ("hips", "head", "legL", "legR", "shL", "shR"):
+        J[k].rotation_euler = (0, 0, 0)
+    J["legL"].rotation_euler.x = R(14) + R(6) * math.sin(t * 4)
+    J["legR"].rotation_euler.x = R(8) - R(6) * math.sin(t * 4)
+    TASSEL.rotation_euler = (R(18) * math.sin(t * 5), 0, 0)
+    tap = 0.07 * math.sin(t * 10) * aim
+    ang = 140 if mode == "up" else 100
+    ang = 165 + (ang - 165) * aim
+    if side == "R":
+        J["shR"].rotation_euler = (R(-8) * aim, R(ang) + tap, 0)
+        J["shL"].rotation_euler = (R(-15), 0, 0)
+        J["head"].rotation_euler.z = R(-22) * aim
     else:
-        u = (y - y43) / (LW - 0.9 - y43)
-        b = 12 + 5.5 * u ** 1.6
-    return rboard_x(b)
-
-
-def put_ball(y, trail_from=None):
-    x = ball_path(y)
-    BALL.location = (x, y, BR)
-    BALL.rotation_euler = (-y / BR, 0, 0)
-    if trail_from is not None:
-        n = len(TRAIL)
-        for i, o in enumerate(TRAIL):
-            yy = trail_from + (y - trail_from) * i / n
-            o.location = (ball_path(yy), yy, 0.02) if yy < y - 0.2 else HIDE
+        J["shL"].rotation_euler = (R(-8) * aim, R(-ang) - tap, 0)
+        J["shR"].rotation_euler = (R(-15), 0, 0)
+        J["head"].rotation_euler.z = R(22) * aim
+    for s, e_ in PTR.items():
+        e_.scale = (1, 1, 1) if s == side else (0, 0, 0)
 
 
 # ---------------- 프레임 ----------------
+FACES = {"hook": "happy", "summary": "happy", "length": "wow", "calc": "wow", "lr": "wow", "zvol": "wow"}
+
+
 def frame(f):
     t = f / FPS
     name = next((n for n, a, b in SHOTS if a <= t < b), SHOTS[-1][0])
-    a, e_ = SH[name]
-    tt, dur = t - a, e_ - a
-    u = tt / dur
-    hide_lane()
-    ceiling(True)
-    for J in (E, RS):
-        reset(J, HIDE)
-    PAPER.hide_render = True
-    lab = name in ("hook", "info", "volume", "table", "units", "stack", "lr", "summary")
-    if lab:
-        screen({"hook": "hook", "info": "info", "volume": "vol", "table": "table", "units": "units",
-                "stack": f"stack{min(7, 1 + int(max(0, u - 0.05) / 0.62 * 7))}", "lr": "lr", "summary": "table"}[name])
-        # 연구원: 화면 오른쪽, 화면을 가리킴
-        reset(RS, (DX + 1.25, DY - 0.55, 0), R(-28))
-        RS["shR"].rotation_euler = (R(-10), R(105) + R(5) * math.sin(t * 2.4), 0)
-        RS["head"].rotation_euler.z = R(-18) + R(6) * math.sin(t * 1.3)
-        face("RS", "happy" if name in ("summary",) else "smile")
-    else:
-        screen("none")
-        ceiling(False)
-        zones_on([1.0] * 7)
-
-    if name == "hook":
-        reset(E, (DX - 0.5, DY - 2.9, 0), R(12))
-        PAPER.hide_render = False
-        E["shR"].rotation_euler = (R(-55), 0, R(10))
-        E["shL"].rotation_euler = (R(-55), 0, R(-10))
-        E["head"].rotation_euler = (R(-12), R(8) * math.sin(t * 3.0), 0)
-        face("E", "nervous")
-        if u < 0.5:
-            k = smooth(u / 0.5)
-            look2(lerpv((DX - 0.2, DY - 4.9, 0.22), (DX - 0.35, DY - 4.6, 0.3), k), (DX - 0.4, DY - 1.0, 1.25), 18, roll=-7 + 3 * k)
-        else:
-            k = (tt - dur * 0.5)
-            r = (0, 0, T.TW, T.TH)
-            screen_cam(r, d=3.0, roll=whip(k, 18))
-    elif name == "info":
-        reset(E, (DX - 0.35, DY - 1.9, 0), R(205))
-        face("E", "focus")
-        E["head"].rotation_euler = (R(14), 0, 0)
-        if u < 0.38:
-            k = smooth(u / 0.38)
-            look2(lerpv((DX + 2.3, DY - 3.6, 0.5), (DX + 2.1, DY - 3.3, 0.55), k), (DX + 0.25, DY - 0.7, 1.25), 21, roll=6)
-        else:
-            k = smooth((u - 0.38) / 0.62)
-            screen_cam(rect_lerp((100, 300, 2700, 2650), (120, 900, 2680, 2400), k), d=2.0, roll=whip(tt - dur * 0.38, 15))
-    elif name == "volume":
-        reset(E, (DX - 0.9, DY - 2.2, 0), R(200))
-        k = smooth(u)
-        screen_cam(rect_lerp((60, 350, 2740, 3000), (150, 1150, 2650, 2850), k), d=2.4, roll=-3 + 3 * k)
-    elif name == "table":
-        reset(E, (DX - 0.4, DY - 2.0, 0), R(185))
-        E["head"].rotation_euler = (R(20), 0, 0)
-        face("E", "wow")
-        if u < 0.42:
-            k = smooth(u / 0.42)
-            look2(lerpv((DX - 1.6, DY - 3.9, 3.3), (DX - 1.2, DY - 3.6, 3.0), k), (DX - 0.1, DY - 0.6, 1.0), 22, roll=-8)
-        else:
-            screen_cam((60, 300, 2740, 3600), d=2.6, roll=whip(tt - dur * 0.42, -16))
-    elif name == "units":
-        reset(E, (DX - 0.4, DY - 2.0, 0), R(185))
-        k = smooth(u / 0.85)
-        # 1구역 줄: 바깥(L1~) → 가운데(C20)
-        y0, y1 = T.TAB_Y0 - 300, T.TAB_Y0 + T.TAB_RH + 120
-        x0 = T.TAB_X0 - 380 + k * (T.TAB_CW * 15)
-        screen_cam((x0, y0, x0 + T.TAB_CW * 14 + 380, y1), d=1.6, roll=2)
-    elif name == "stack":
-        reset(E, (DX - 0.4, DY - 2.0, 0), R(185))
-        k = smooth(u)
-        screen_cam(rect_lerp((40, 400, 2760, 3700), (200, 700, 2650, 3100), k), d=2.6, roll=-2 + 4 * k)
-    elif name == "lr":
-        reset(E, (DX - 0.65, DY - 1.5, 0), R(65))
-        face("E", "wow")
-        RS["root"].location = (DX + 0.75, DY - 1.5, 0)
-        RS["root"].rotation_euler.z = R(-65)
-        RS["shR"].rotation_euler = (R(-50) + R(10) * math.sin(t * 3), R(20), 0)
-        if u < 0.35:
-            k = smooth(u / 0.35)
-            look2(lerpv((DX - 0.1, DY - 7.6, 1.0), (DX + 0.1, DY - 7.2, 1.05), k), (DX + 0.05, DY - 1.5, 0.95), 50,
-                  focus=5.8, fstop=2.2)
-        else:
-            k = smooth((u - 0.35) / 0.6)
-            screen_cam(rect_lerp((150, 330, 2650, 2100), (100, 1450, 2700, 3700), k), d=2.0, roll=whip(tt - dur * 0.35, 14))
-    elif name == "summary":
-        reset(E, (DX - 0.7, DY - 2.4, 0), R(10))
-        face("E", "happy")
-        E["shL"].rotation_euler = (0, R(-150) + R(15) * math.sin(t * 8), 0)
-        k = smooth(u / 0.7)
-        look2(lerpv((DX + 0.4, DY - 7.0, 3.0), (DX + 0.3, DY - 6.0, 1.4), k), (DX + 0.1, DY - 1.5, 1.0), 24)
-    elif name == "zones":
-        zones_on([smooth((u - 0.06 - i * 0.105) / 0.09) for i in range(7)])
-        reset(E, (-0.85, -0.5, 0), R(165))
-        face("E", "focus")
-        k = smooth(u)
-        look2(lerpv((0.05, -3.4, 3.4), (0.0, -2.6, 3.9), k), (0.0, 7.2 + 1.0 * k, 0.0), 26, roll=-4 + 6 * k)
-    elif name == "length":
-        LINE43.location = (0, 43 * FT, 0.01)
-        T43.location = (-LANE_W / 2 - 0.15, 43 * FT, 0.3)
-        T60.location = (-LANE_W / 2 - 0.15, LW - 0.2, 0.75)
-        y = 1.0 + (LW - 1.5) * smooth((tt - 0.3) / (dur * 0.9))
-        put_ball(y, trail_from=max(0.5, y - 5))
-        if u < 0.5:
-            k = smooth(u / 0.5)
-            look2(lerpv((-0.62, 9.3, 0.3), (-0.6, 10.0, 0.32), k), (0.1, 15.5, 0.15), 22, roll=4)
-        else:
-            k = smooth((u - 0.5) / 0.5)
-            y43 = 43 * FT
-            BRK[0].location = (-LANE_W / 2 - 0.2, (y43 + LW) / 2, 0.05)
-            BRK[0].scale = (1, (LW - y43), 1)
-            BRK[1].location = (-LANE_W / 2 - 0.2, y43, 0.05)
-            BRK[1].scale = (6, 0.03, 1)
-            BRK[2].location = (-LANE_W / 2 - 0.2, LW, 0.05)
-            BRK[2].scale = (6, 0.03, 1)
-            T17.location = (-LANE_W / 2 - 0.25, (y43 + LW) / 2, 0.5)
-            T43.location = HIDE
-            look2(lerpv((-4.2, 12.2, 2.6), (-4.0, 13.4, 2.4), k), (0.0, 15.6, 0.1), 30, roll=-whip(tt - dur * 0.5, 14))
-    elif name == "rule31":
-        LINE43.location = (0, 43 * FT, 0.01)
-        B12.location = (rboard_x(12), 43 * FT, 0.007)
-        B12.scale = (1, 2.6, 1)
-        T12.location = (rboard_x(12) + 0.33, 43 * FT - 0.5, 0.03)
-        T43.location = (-LANE_W / 2 - 0.15, 43 * FT, 0.3)
-        y = 6.0 + (LW - 7.0) * smooth((tt - 0.2) / (dur * 0.85))
-        put_ball(y, trail_from=5.5)
-        k = smooth(u)
-        cy = min(y - 4.0, 9.5)
-        look2((0.45, cy, 2.1 - 0.3 * k), (0.0, cy + 6.5, 0.0), 30, roll=-3)
-    elif name in ("ratio", "calc"):
-        for j, (o, uu) in enumerate(zip(BAR, T.Z[0])):
-            g = smooth((tt - 0.1 - 0.015 * abs(j - 19)) / 0.5) if name == "ratio" else 1.0
-            h = max(0.004, uu / 100 * 0.7 * g)
-            o.location = (board_x(j), 0.9, h / 2)
-            o.scale = (1, 1, h)
-        lift = 0.06
-        if name == "ratio" and u > 0.35 or name == "calc":
-            RT["c"].location = (0.0, 0.9, 0.7 + lift + 0.06)
-            RT["l"].location = (board_x(4), 0.9, 0.2 + lift + 0.06)
-            RT["r"].location = (board_x(34), 0.9, 0.3 + lift + 0.06)
-        RT["L"].location = (-LANE_W / 2 - 0.1, 0.9, 0.08)
-        RT["R"].location = (LANE_W / 2 + 0.1, 0.9, 0.08)
-        if name == "ratio":
-            reset(E, (-1.05, 0.2, 0), R(-120))
-            face("E", "focus")
-            k = smooth(u)
-            look2(lerpv((0.0, -1.9, 0.62), (0.0, -1.6, 0.66), k), (0.0, 0.9, 0.46), 46, roll=0)
-        else:
-            reset(E, (-1.05, 0.2, 0), R(-120))
-            face("E", "wow")
-            kc = ease_out((tt - 0.3) / 0.4)
-            kr = ease_out((tt - dur * 0.45) / 0.4)
-            if kc > 0:
-                RT["cl"].location = (-0.24, 0.5, 1.02)
-                RT["cl"].scale = (kc,) * 3
-                RTBG["cl"].location = (-0.24, 0.52, 1.02)
-                RTBG["cl"].scale = (kc,) * 3
-            if kr > 0:
-                RT["cr"].location = (0.24, 0.5, 0.86)
-                RT["cr"].scale = (kr,) * 3
-                RTBG["cr"].location = (0.24, 0.52, 0.86)
-                RTBG["cr"].scale = (kr,) * 3
-            k = smooth(u / 0.6)
-            look2(lerpv((0.0, -1.7, 0.7), (0.1, -1.9, 1.0), k), (0.0, 0.9, 0.7 + 0.08 * k), 34, roll=4 * k)
-    elif name == "zvol":
-        for i, v in enumerate(T.ZONE_VOL):
-            a_, b_ = ZSTART[i] * FT, ZEND[i] * FT
-            g = smooth((tt - 0.1 - i * 0.18) / 0.4)
-            h = max(0.01, v * 0.22 * g)
-            ZB[i].location = (0, (a_ + b_) / 2, h / 2)
-            ZB[i].scale = (1, (b_ - a_) - 0.06, h)
-            if g > 0.5 and i < 6:
-                ZBT[i].location = (-0.1, (a_ + b_) / 2, h + 0.22)
-        MLT.location = (-0.1, (ZSTART[0] * FT + ZEND[0] * FT) / 2, ZB[0].scale.z + 0.5)
-        if u < 0.6:
-            k = smooth(u / 0.6)
-            look2(lerpv((-3.4, -2.2, 2.0), (-3.5, 2.6, 1.7), k), lerpv((0.0, 4.2, 0.5), (0.0, 8.6, 0.3), k), 24, roll=-5)
-        else:
-            k = smooth((u - 0.6) / 0.4)
-            y7 = (ZSTART[6] + ZEND[6]) / 2 * FT
-            ZBT7.location = (-0.05, y7, 0.2)
-            look2(lerpv((-1.35, y7 - 1.2, 0.42), (-1.2, y7 - 0.9, 0.38), k), (0.0, y7, 0.12), 45, roll=whip(tt - dur * 0.6, 12))
+    for h in HL:
+        h.hide()
+    cur, dt, pos, cc, moving, vel, side, k_e, mode = state(t)
+    key = cur[3]
+    aim = 0.0 if (moving or not key) else smooth((dt - 0.6) / 0.25)
+    face(FACES.get(name, "smile"))
+    pose(pos, t, moving, vel, side, aim, mode)
+    if not key and not moving and dt > 0.2:
+        E["shL"].rotation_euler = (0, R(-150) + R(20) * math.sin(t * 9), 0)   # 손 흔들기
+    if key and not moving and dt > 0.55:
+        cx, cz, w_, h_ = fpos(key)
+        kk = ease_out((dt - 0.55) / 0.25)
+        HL[0].set(cx, cz, w_ * kk, h_ * kk)
+        if key in HDR:
+            hx, hy, hw, hh_ = HDR[key]
+            q = P(hx, hy)
+            HL[1].set(q.x, q.z, hw * kk, hh_ * kk)
+    set_cam(*cc)
 
 
 def parse(spec):
@@ -528,21 +403,60 @@ def parse(spec):
 
 
 def thumb():
-    """썸네일 재료 bg.png: 볼링장 레인 위 구역 띠(43 강조)와 놀란 앤볼"""
-    hide_lane()
-    ceiling(False)
-    screen("none")
-    zones_on([1.0] * 7)
-    LINE43.location = (0, 43 * FT, 0.01)
-    reset(E, (0.6, 0.9, 0), R(18))
-    face("E", "wow")
-    E["shL"].rotation_euler = (0, R(-140), 0)
-    look2((0.25, -2.6, 2.6), (0.15, 6.5, 0.2), 24, roll=-5)
+    """썸네일 재료 bg.png: 구역 표의 '43' 을 짚는 놀란 학사모 앤볼"""
+    b = next(x for x in BT if x[3] == "z43")
+    p, s_, m_ = char_target(b)
+    pose(p, 0.0, False, 0.0, s_, 1.0, m_)
+    face("wow")
+    cx, cz, w_, h_ = fpos("z43")
+    HL[0].set(cx, cz, w_, h_)
+    set_cam(cx - 0.3, cz + 0.25, 5.0)
     sc.render.filepath = os.path.join(OUT, "bg.png")
     bpy.ops.render.render(write_still=True)
 
 
-if __name__ == "__main__" and sys.argv[3] == "thumb":
+def check():
+    """모든 프레임에서 앤볼(지시봉 포함)·주황 테두리가 화면 안·안전 영역 안에 있는지 확인 (렌더 없음)"""
+    from bpy_extras.object_utils import world_to_camera_view
+    scn = bpy.context.scene
+    bad = []
+    n = int(round(TOTAL * FPS))
+    s0 = int(SH["summary"][0] * FPS)
+    for f in range(0, n, 2):
+        if f >= s0:
+            break
+        frame(f)
+        bpy.context.view_layer.update()
+        xs, ys = [], []
+        for o in [o_ for o_ in E["root"].children_recursive if o_.type == "MESH"]:
+            if any(abs(v) < 1e-6 for v in o.matrix_world.to_scale()):
+                continue
+            for c in o.bound_box:
+                co = world_to_camera_view(scn, cam, o.matrix_world @ Vector(c))
+                xs.append(co.x); ys.append(1 - co.y)
+        for h in HL:
+            for o in h.e:
+                if o.location.z < -20:
+                    continue
+                for c in o.bound_box:
+                    co = world_to_camera_view(scn, cam, o.matrix_world @ Vector(c))
+                    xs.append(co.x); ys.append(1 - co.y)
+        if not xs:
+            continue
+        x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+        name = next((n_ for n_, a_, b_ in SHOTS if a_ <= f / FPS < b_), "")
+        if x0 < 0 or x1 > 1 or y0 < 0 or y1 > 1:
+            bad.append((f, name, "화면 밖", round(x0 * 1080), round(x1 * 1080), round(y0 * 1920), round(y1 * 1920)))
+        elif x1 > SAFE_X1 + 0.02 or y1 > SAFE_Y1 + 0.03:
+            bad.append((f, name, "안전영역", round(x0 * 1080), round(x1 * 1080), round(y0 * 1920), round(y1 * 1920)))
+    for b_ in bad:
+        print("BAD", *b_)
+    print("checked", n, "bad", len(bad))
+
+
+if __name__ == "__main__" and sys.argv[3] == "check":
+    check()
+elif __name__ == "__main__" and sys.argv[3] == "thumb":
     thumb()
 elif __name__ == "__main__":
     for f in parse(sys.argv[3]):

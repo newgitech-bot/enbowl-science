@@ -60,15 +60,15 @@ chips = [
     (S("info"), E("info"), "Pattern Type · Difficulty · Volume", CY),
     (S("volume"), E("volume"), "Pattern Volume 24.17 mL", CY),
     (S("zones"), E("zones"), "Zone End Distance = 구역 끝 거리(피트)", CY),
-    (S("length"), E("length"), "헤드핀 60피트 · 오일 43피트 · 마른 구간 17피트", CY),
-    (S("rule31"), E("rule31"), "어림 계산 · 오른손은 오른쪽 끝부터 셈", CY),
+    (S("length"), E("length"), "구역 구성: 43피트 뒤는 마른 구간 17피트", CY),
+    (S("rule31"), E("rule31"), "어림 계산: 43 빼기 31 = 12번 보드", CY),
     (S("table"), E("table"), "줄 = Zone · 칸 = 보드 39개", CY),
     (S("units"), E("units"), "Units of Oil 0~100", CY),
-    (S("stack"), E("stack"), "Zone 1 → Zone 7 쌓은 그래프", CY),
-    (S("ratio"), E("ratio"), "가운데 18L~18R ÷ 바깥 3~7번", CY),
-    (S("calc"), E("calc"), "Zone Ratio · 1구역", CY),
-    (S("lr"), E("lr"), "L · R 따로 적는 비율", CY),
-    (S("zvol"), E("zvol"), "Zone Volume (mL) · 합계 24.17", CY),
+    (S("stack"), E("stack"), "구역별 오일을 쌓아 그린 그래프", CY),
+    (S("ratio"), E("ratio"), "Zone Ratio = 가운데 ÷ 바깥 3~7번", CY),
+    (S("calc"), E("calc"), "1구역 평균: 가운데 100 · 바깥 L 19 · R 25", CY),
+    (S("lr"), E("lr"), "1구역 4번 보드: L 15 · R 20", CY),
+    (S("zvol"), E("zvol"), "Zone Volume (ml) · 7구역 합계 24.17", CY),
 ]
 summary = {
     "start": S("summary"),
@@ -108,28 +108,15 @@ json.dump(c, open(POST / "content.json", "w", encoding="utf-8"), ensure_ascii=Fa
 ev = []
 for a, *_ in captions + stage + chips:
     ev.append(["pop", round(a + 0.05, 3), 0.7])
-CUTS = {"hook": [0.5], "info": [0.38], "table": [0.42], "length": [0.5], "lr": [0.35], "zvol": [0.6]}
-for n in names[1:]:
-    ev.append(["whoosh", S(n), 0.5])
-for n, ks in CUTS.items():
-    for k in ks:
-        ev.append(["whoosh", frac(n, k), 0.45])
-# 구역 띠가 하나씩 깔림
-for i in range(7):
-    ev.append(["tick", frac("zones", 0.06 + i * 0.105 + 0.09), 0.7])
-ev.append(["rise", frac("zones", 0.05), 0.35])
-# 볼 굴러감
-a, b = shots["length"]
-ev.append(["roll", at("length", 0.3), round((b - a) * 0.9, 2), 0.5])
-a, b = shots["rule31"]
-ev.append(["roll", at("rule31", 0.2), round((b - a) * 0.85, 2), 0.5])
-ev.append(["sparkle", frac("rule31", 0.55), 0.5])
-# 그래프가 쌓임
-for k in range(7):
-    ev.append(["tick", frac("stack", 0.05 + k * 0.62 / 7), 0.6])
-ev += [["rise", at("ratio", 0.1), 0.4], ["pop", at("calc", 0.3), 0.8], ["pop", frac("calc", 0.45), 0.8]]
-for i in range(7):
-    ev.append(["thud", round(at("zvol", 0.1 + i * 0.18) + 0.3, 3), 0.35])
+# 앤볼이 날아갈 때 '슝'(whoosh), 도착해 짚을 때 '톡'(pop): anim_ep20.py 와 같은 비트 목록
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ep20_beats import BEATS  # noqa: E402
+for n, k, key, _ in BEATS[1:]:
+    t0 = frac(n, k)
+    ev.append(["whoosh", round(t0, 3), 0.45])
+    if key:
+        ev.append(["pop", round(t0 + 0.6, 3), 0.7])
+ev += [["tick", frac("calc", 0.3), 0.7], ["tick", frac("calc", 0.8), 0.7], ["sparkle", frac("rule31", 0.4), 0.5]]
 ev.append(["chime", S("summary"), 1.0])
 for name in names:   # 대본 줄 순서대로 (subtitles.py 가 이 순서로 맞춘다)
     ev.append(["voice", round(S(name) + LEAD, 3), str(NDIR / info[name]["file"])])

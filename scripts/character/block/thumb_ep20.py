@@ -45,12 +45,12 @@ stroke_text(590, [("어디부터 볼까요?", WHITE)], 100)
 
 chips = [("종류·오일량", (96, 100, 120)), ("길이", (96, 100, 120)), ("보드별", (96, 100, 120)), ("비율", ORANGE)]
 f = font("Black", 46)
-x, y = 64, 1290
+x, y = 64, 1440
 for t, c in chips:
     w = d.textlength(t, font=f) + 56
     d.rounded_rectangle((x, y, x + w, y + 88), radius=44, fill=c, outline=WHITE, width=5)
     d.text((x + 28, y + 18), t, font=f, fill=WHITE)
     x += w + 14
-d.text((70, 1400), "5단계로 읽는 법", font=font("Bold", 46), fill=WHITE, stroke_width=5, stroke_fill=NAVY)
+d.text((70, 1550), "5단계로 읽는 법", font=font("Bold", 46), fill=WHITE, stroke_width=5, stroke_fill=NAVY)
 im.convert("RGB").save(out, quality=92)
 print("saved", out)
