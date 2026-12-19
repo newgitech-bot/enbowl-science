@@ -11,6 +11,54 @@
       "size": "1024x1536",
       "prompt": "Cover scene, simple hand-drawn bowling alley made of a few flat shapes: pale beige wood lane with a few thin board lines, flat very light wall. In the center the pin character stands on the lane with a puzzled, slightly worried face, looking up at the thin string tied to the top of its head (the string goes straight up out of the top of the frame). On the left the pro bowler holds her navy ball at her chest and looks at the pin with a curious face. On the right the researcher holds her tablet (blank screen) and points at the string with a small smile. Characters fill the middle of the frame; keep the top fifth and the bottom third of the image plain (flat wall above, flat floor below) so text can be placed there later. Vertical portrait composition.",
       "quality": "medium"
+    },
+    {
+      "out": "assets/gpt/ep21/02_free_vs_string.png",
+      "refs": [
+        "assets/gpt/ep21/01_cover.png"
+      ],
+      "size": "1536x1024",
+      "quality": "medium",
+      "prompt": "Two pin characters side by side with a wide empty gap between them. LEFT: a pin character WITHOUT any string, tumbling and spinning freely in the air sideways with a happy surprised face and a few short curved motion lines around it. RIGHT: the same pin character WITH its thin dark gray string tied to the top of its head going straight up out of the frame; it is tipped over at an angle but the taut string stops it from flying, its face looks a bit stuck and annoyed, arms flailing. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
+    },
+    {
+      "out": "assets/gpt/ep21/03_researcher_ramp.png",
+      "refs": [
+        "assets/gpt/ep21/01_cover.png",
+        "assets/characters/researcher.png"
+      ],
+      "size": "1536x1024",
+      "quality": "medium",
+      "prompt": "The researcher stands on the left looking at her tablet (blank screen) with a focused face. Next to her on the right is a simple test machine: a long straight sloped metal ramp on a small stand, like a playground slide made of gray metal rails, with a navy bowling ball rolling down it toward the right. Simple flat shapes. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
+    },
+    {
+      "out": "assets/gpt/ep21/04_pro_release.png",
+      "refs": [
+        "assets/gpt/ep21/01_cover.png",
+        "assets/characters/pro.png"
+      ],
+      "size": "1024x1536",
+      "quality": "medium",
+      "prompt": "Full body side view of the pro bowler at the moment of release: deep slide on the left foot, right arm swinging forward low, the navy ball just leaving her right hand near the floor, right leg extended behind for balance, calm focused face. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
+    },
+    {
+      "out": "assets/gpt/ep21/05_pin_tangled.png",
+      "refs": [
+        "assets/gpt/ep21/01_cover.png"
+      ],
+      "size": "1024x1024",
+      "quality": "medium",
+      "prompt": "The pin character with its string is lying on its side on the ground, its thin dark gray string loosely looped around its body twice, it lifts its head with a sheepish embarrassed smile and one small hand raised as if saying oops. Only one pin. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
+    },
+    {
+      "out": "assets/gpt/ep21/06_duo.png",
+      "refs": [
+        "assets/gpt/ep21/01_cover.png",
+        "assets/characters/researcher.png"
+      ],
+      "size": "1536x1024",
+      "quality": "medium",
+      "prompt": "The researcher on the left holds her tablet (blank screen) against her chest and smiles warmly. On the right the pin character with its string stands and waves one hand cheerfully. Both full body, standing side by side, facing the viewer. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
     }
   ]
 }
