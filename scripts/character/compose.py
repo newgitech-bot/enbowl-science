@@ -327,7 +327,7 @@ def render(spec, frames_dir, out):
     thoughts = [(c["start"], c["end"], thought(c["text"], kind=c.get("kind", "think"), tail=c.get("tail", "left"),
                                                 px=c.get("px", 5)), c.get("x", W / 2), c.get("y", 1150))
                 for c in spec.get("thoughts", [])]
-    stages = [(c["start"], c["end"], stage_pill(c["text"])) for c in spec.get("stage", [])]
+    stages = [(c["start"], c["end"], stage_pill(c["text"], c.get("size", 32))) for c in spec.get("stage", [])]
     n = spec["frames"]
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
            "-r", str(FPS), "-i", "-", "-i", AUDIO, "-shortest",
