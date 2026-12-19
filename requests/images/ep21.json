@@ -1,0 +1,16 @@
+{
+  "character": "Recurring cast, keep each person exactly as in the reference character sheets (face, hair, colors, outfit, proportions). THE RESEARCHER: Korean woman early 30s, dark brown low ponytail, round thin glasses, white lab coat over a teal t-shirt, dark gray trousers, white flat shoes, a tablet. THE PRO BOWLER: Korean woman late 20s, high ponytail with a wine-red headband, wine-red short-sleeve jersey with light sky-blue sleeve stripes, black trousers, black wrist support on the right hand, black and white bowling shoes, a navy bowling ball. PIN CHARACTER for this episode: a classic white bowling pin about knee high with a simple friendly face (dot eyes, small line mouth) on its round head, thin simple stick arms and short legs, the two red stripes of the pin's neck worn like a red headband; this episode it is a STRING PIN: one thin dark gray string is tied to the very top of its head and goes straight up out of the frame, like a puppet string. Fictional characters only, no real people.",
+  "items": [
+    {
+      "out": "assets/gpt/ep21/01_cover.png",
+      "refs": [
+        "assets/characters/researcher.png",
+        "assets/characters/pro.png",
+        "assets/gpt/ep16/01_cover.png"
+      ],
+      "size": "1024x1536",
+      "prompt": "Cover scene, simple hand-drawn bowling alley made of a few flat shapes: pale beige wood lane with a few thin board lines, flat very light wall. In the center the pin character stands on the lane with a puzzled, slightly worried face, looking up at the thin string tied to the top of its head (the string goes straight up out of the top of the frame). On the left the pro bowler holds her navy ball at her chest and looks at the pin with a curious face. On the right the researcher holds her tablet (blank screen) and points at the string with a small smile. Characters fill the middle of the frame; keep the top fifth and the bottom third of the image plain (flat wall above, flat floor below) so text can be placed there later. Vertical portrait composition.",
+      "quality": "medium"
+    }
+  ]
+}
