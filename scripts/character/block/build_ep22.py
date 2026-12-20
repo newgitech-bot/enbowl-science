@@ -70,10 +70,11 @@ captions = [
 ]
 chips = [
     (at("case", 0.5), E("case"), "Fukui et al. (2009), J Sports Sci Med", 1150),
-    (at("xray", 0.6), E("xray"), "PIP 관절 약 100도 굽은 채 굳음", 1150),
+    (at("xray", 0.6), frac("xray", 0.45), "PIP 관절 약 100도 굽은 채 굳음", 1150),
+    (frac("xray", 0.45) + 0.1, E("xray"), "위: 정상 · 아래: 다친 손가락", 1150),
     (frac("mech", 0.42), E("mech"), "연구진의 해석", 1150),
     (at("treat", 0.5), frac("treat", 0.52), "1.5mm 나사 1개 · 부목 2주", 1150),
-    (frac("grip", 0.5) + 0.3, E("grip"), "위: 컨벤셔널 · 아래: 핑거팁(끝마디까지)", 1150),
+    (frac("grip", 0.5) + 0.3, E("grip"), "왼쪽: 컨벤셔널 · 오른쪽: 핑거팁(끝마디까지)", 1150),
 ]
 summary = {
     "start": S("summary"),
@@ -113,12 +114,13 @@ for n in names[1:]:
 for a, *_ in captions + chips:
     ev.append(["pop", round(a + 0.05, 3), 0.8])
 # hook: 투구(0.15 시작) → 볼이 손에 걸림(0.15+1.9) → 0.35초 뒤 떨어짐
-ev += [["roll", at("hook", 0.6), 0.3], ["heartbeat", at("hook", 2.05), 0.8], ["whoosh", at("hook", 2.45), 0.9],
-       ["thud", at("hook", 2.45 + 0.45), 0.9], ["roll", at("hook", 3.1), 0.4], ["heartbeat", at("hook", 3.3), 0.6]]
+ev += [["roll", at("hook", 0.6), 0.3], ["whoosh", at("hook", 1.85), 0.9], ["heartbeat", at("hook", 2.2), 0.8],
+       ["thud", at("hook", 2.6), 1.0], ["whoosh", at("hook", 3.05), 0.9], ["thud", at("hook", 3.25), 0.6], ["heartbeat", at("hook", 3.5), 0.6]]
 # case: 웃음 장면 → 슬로모션
 cs = frac("case", 0.42)
-ev += [["whoosh", round(cs - 0.1, 3), 0.7], ["heartbeat", round(cs + 0.5, 3), 0.7], ["heartbeat", round(cs + 1.4, 3), 0.7],
-       ["drip", round(cs + 2.0, 3), 0.6]]
+sd = E("case") - cs
+ev += [["whoosh", round(cs - 0.1, 3), 0.7], ["heartbeat", round(cs + 0.3, 3), 0.7], ["heartbeat", round(cs + 1.2, 3), 0.7],
+       ["thud", round(cs + 0.55 * sd, 3), 1.0], ["drip", round(cs + 0.75 * sd, 3), 0.6]]
 ev += [["whoosh", round(frac("xray", 0.45) - 0.1, 3), 0.7], ["tick", at("xray", 0.4), 0.8], ["tick", at("xray", 0.5), 0.8]]
 # mech: 0.48 충돌, 0.6 빠짐
 ev += [["whoosh", round(frac("mech", 0.42) - 0.1, 3), 0.7], ["thud", frac("mech", 0.48), 1.0], ["pin_crash", frac("mech", 0.48), 0.25],
@@ -131,7 +133,8 @@ if t0 + TA * REL + TRAVEL < E("treat"):
 ev += [["whoosh", round(frac("cause", 0.5) - 0.1, 3), 0.7]]
 ev += [["whoosh", round(frac("grip", 0.5) - 0.1, 3), 0.7], ["rise", at("grip", 0.3), 0.5]]
 ev += [["whoosh", round(frac("limit", 0.5) - 0.1, 3), 0.7]]
-ev += [["thud", at("tip", 0.9), 0.5], ["whoosh", round(frac("tip", 0.48) - 0.1, 3), 0.7], ["pop", frac("tip", 0.48) + 0.1, 0.9]]
+ev += [["thud", at("tip", 0.7), 0.5], ["whoosh", round(frac("tip", 0.3) - 0.1, 3), 0.7], ["pop", frac("tip", 0.3) + 0.1, 0.9],
+       ["whoosh", round(frac("tip", 0.55) - 0.1, 3), 0.7], ["rise", frac("tip", 0.55) + 0.2, 0.6]]
 ev += [["heartbeat", at("warn", 0.3), 0.6], ["whoosh", round(frac("warn", 0.5) - 0.1, 3), 0.7]]
 ev.append(["chime", S("summary"), 1.0])
 for name in names:
