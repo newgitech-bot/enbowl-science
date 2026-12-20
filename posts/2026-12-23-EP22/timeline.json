@@ -1,0 +1,60 @@
+{
+ "shots": [
+  {
+   "name": "hook",
+   "start": 0.0,
+   "end": 4.686
+  },
+  {
+   "name": "case",
+   "start": 4.686,
+   "end": 11.98
+  },
+  {
+   "name": "xray",
+   "start": 11.98,
+   "end": 17.165
+  },
+  {
+   "name": "mech",
+   "start": 17.165,
+   "end": 24.462
+  },
+  {
+   "name": "treat",
+   "start": 24.462,
+   "end": 32.1
+  },
+  {
+   "name": "cause",
+   "start": 32.1,
+   "end": 35.907
+  },
+  {
+   "name": "grip",
+   "start": 35.907,
+   "end": 42.589
+  },
+  {
+   "name": "limit",
+   "start": 42.589,
+   "end": 46.936
+  },
+  {
+   "name": "tip",
+   "start": 46.936,
+   "end": 53.846
+  },
+  {
+   "name": "warn",
+   "start": 53.846,
+   "end": 58.247
+  },
+  {
+   "name": "summary",
+   "start": 58.247,
+   "end": 64.747
+  }
+ ],
+ "total": 64.75
+}
