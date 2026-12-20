@@ -16,7 +16,7 @@ NAVY = (32, 36, 72)
 YEL = (255, 214, 60)
 mat, out = Path(sys.argv[1]), sys.argv[2]
 
-bg = Image.open(mat / "bg.png").convert("RGB")
+bg = Image.open(mat / "bg.png").convert("RGB").transpose(Image.FLIP_LEFT_RIGHT)   # 손가락 모형이 왼쪽에 오게
 im = Image.new("RGB", (W, H), (24, 26, 48))
 im.paste(bg, (0, 330))
 # 위쪽 글자 자리 어둡게 (그라데이션)
@@ -50,13 +50,13 @@ stroke_text((0, 550), [("가운데 마디", YEL), ("가 위험해요", WHITE)], 
 chips = [("사례 보고", (96, 100, 120)), ("골절 탈구", ORANGE)]
 f = font("Black", 50)
 x = 70
-y = 1290
+y = 1470
 for t, c in chips:
     w = d.textlength(t, font=f) + 64
     d.rounded_rectangle((x, y, x + w, y + 92), radius=46, fill=c, outline=WHITE, width=5)
     d.text((x + 32, y + 18), t, font=f, fill=WHITE)
     x += w + 18
-d.text((72, 1405), "하우스볼은 넣었다 빼 보고 고르기", font=font("Bold", 46), fill=WHITE, stroke_width=5, stroke_fill=NAVY)
+d.text((72, 1585), "하우스볼은 넣었다 빼 보고 고르기", font=font("Bold", 46), fill=WHITE, stroke_width=5, stroke_fill=NAVY)
 
 # 놀란 앤볼 (오른쪽 아래)
 fc = Image.open(mat / "face.png").convert("RGBA")
