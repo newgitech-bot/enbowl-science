@@ -1,0 +1,123 @@
+{
+ "format": "reel",
+ "style": "block-character",
+ "ep": 22,
+ "publish_date": "2026-12-23",
+ "kind": "논문 리뷰(사례 보고)",
+ "thumb_offset_ms": 1500,
+ "overlay": {
+  "frames": 1554,
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 4.686,
+    "text": "손가락이 공에서\n*안 빠질 때*"
+   },
+   {
+    "start": 4.686,
+    "end": 11.98,
+    "text": "*20살* 남성의\n사례 보고"
+   },
+   {
+    "start": 11.98,
+    "end": 17.165,
+    "text": "가운데 마디\n*골절 탈구*"
+   },
+   {
+    "start": 17.165,
+    "end": 24.462,
+    "text": "*구멍 가장자리*가\n마디를 쳤어요"
+   },
+   {
+    "start": 24.462,
+    "end": 28.434,
+    "text": "나사 고정\n부목 *2주*"
+   },
+   {
+    "start": 28.434,
+    "end": 32.1,
+    "text": "*1년 뒤*\n끝까지 움직여요"
+   },
+   {
+    "start": 32.1,
+    "end": 35.907,
+    "text": "주원인은\n*구멍과 손가락*"
+   },
+   {
+    "start": 35.907,
+    "end": 42.589,
+    "text": "*컨벤셔널 그립*은\n가운데 마디까지"
+   },
+   {
+    "start": 42.589,
+    "end": 46.936,
+    "text": "*1명*의\n사례 보고"
+   },
+   {
+    "start": 46.936,
+    "end": 53.846,
+    "text": "넣었다 빼 보고\n*쏙 빠지는 공*"
+   },
+   {
+    "start": 53.846,
+    "end": 58.247,
+    "text": "붓고 안 펴지면\n*병원*"
+   }
+  ],
+  "chips": [
+   {
+    "start": 5.186,
+    "end": 11.98,
+    "text": "Fukui et al. (2009), J Sports Sci Med",
+    "y": 1150
+   },
+   {
+    "start": 12.58,
+    "end": 17.165,
+    "text": "PIP 관절 약 100도 굽은 채 굳음",
+    "y": 1150
+   },
+   {
+    "start": 20.23,
+    "end": 24.462,
+    "text": "연구진의 해석",
+    "y": 1150
+   },
+   {
+    "start": 24.962,
+    "end": 28.434,
+    "text": "1.5mm 나사 1개 · 부목 2주",
+    "y": 1150
+   },
+   {
+    "start": 39.548,
+    "end": 42.589,
+    "text": "위: 컨벤셔널 · 아래: 핑거팁(끝마디까지)",
+    "y": 1150
+   }
+  ],
+  "summary": {
+   "start": 58.247,
+   "result": "손가락이 안 빠지면\n*가운데 마디*를 다칠 수 있어요",
+   "tips_label": "다음 게임에서",
+   "tips": [
+    "하우스볼은 *넣었다 빼 보기*",
+    "*쏙 빠지는 공* 고르기",
+    "붓고 안 펴지면 *병원*"
+   ],
+   "note": "한 사람의 사례 보고 · 구멍 크기는 재지 않음",
+   "source": "Fukui et al. (2009), J Sports Sci Med 8, 144-147"
+  },
+  "caption_style": "stroke",
+  "subtitles": "auto"
+ },
+ "source": {
+  "short": "Fukui et al. (2009), J Sports Sci Med",
+  "citation": "Fukui, T., Ishida, K., Shoji, T., Ito, K., Matsushima, S., Kuroda, R., Fujioka, H., Kurosaka, M., & Yoshida, K. (2009). A palmar fracture-dislocation of the proximal interphalangeal joint of the middle finger caused by bowling: a case report. Journal of Sports Science and Medicine, 8(1), 144-147.",
+  "url": "https://www.jssm.org/jssm-08-144.xml-Fulltext"
+ },
+ "narration": {
+  "voice": "clone",
+  "dir": "narration_clone"
+ }
+}
