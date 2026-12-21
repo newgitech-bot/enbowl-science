@@ -1,0 +1,16 @@
+{
+  "character": "Recurring cast, keep each person exactly as in the reference character sheets (face, hair, colors, outfit, proportions). THE AMATEUR BOWLER: Korean man mid 20s, messy black hair with one strand sticking up, mustard yellow short-sleeve bowling shirt with a white collar, light blue jeans with rolled cuffs, red and white bowling shoes, a mustard bowling ball. THE COACH: Korean man late 40s, gray hair on the sides, smile wrinkles at the eyes, slightly broad build, navy polo shirt, khaki trousers, a silver whistle on a red lanyard, dark shoes. THE RESEARCHER: Korean woman early 30s, dark brown low ponytail, round thin glasses, white lab coat over a teal t-shirt, dark gray trousers, white flat shoes, a tablet. Fictional characters only, no real people.",
+  "items": [
+    {
+      "out": "assets/gpt/ep23/01_cover.png",
+      "refs": [
+        "assets/characters/amateur.png",
+        "assets/characters/coach.png",
+        "assets/characters/researcher.png"
+      ],
+      "size": "1024x1536",
+      "quality": "medium",
+      "prompt": "Cover scene, simple hand-drawn bowling alley made of a few flat shapes: pale beige wood lane with a few thin board lines and a thin dark foul line across the floor, flat very light wall. On the left the amateur bowler holds his mustard ball at his chest and tilts his head with a curious questioning face. In the middle the coach stands with one open hand gesturing toward the lane, explaining with a friendly smile. On the right the researcher holds her tablet (blank screen) and looks at it with a focused small smile. All three full body, standing side by side. Characters fill the middle of the frame; keep the top fifth and the bottom third of the image plain (flat wall above, flat floor below) so text can be placed there later. Vertical portrait composition."
+    }
+  ]
+}
