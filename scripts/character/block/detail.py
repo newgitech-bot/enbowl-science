@@ -15,11 +15,12 @@ SKIN_D = (226, 188, 160)
 
 
 def cyl(loc, r, depth, rgb, rot=(0, 0, 0), P=None, verts=32, rough=0.5, bevel=0.0, m=None):
-    bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=r, depth=depth, location=(0, 0, 0))
-    o = bpy.context.object
+    import bmesh
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=verts, radius1=r, radius2=r, depth=depth)
+    o = W._obj("Cylinder", bm, smooth=True)
     o.location = loc
     o.rotation_euler = rot
-    bpy.ops.object.shade_smooth()
     if bevel:
         bv = o.modifiers.new("b", "BEVEL"); bv.width = bevel; bv.segments = 2
     o.data.materials.append(m or mat(rgb, rough))
@@ -29,10 +30,21 @@ def cyl(loc, r, depth, rgb, rot=(0, 0, 0), P=None, verts=32, rough=0.5, bevel=0.
 
 
 def torus(loc, R_, r, rgb, rot=(0, 0, 0), P=None, rough=0.35):
-    bpy.ops.mesh.primitive_torus_add(major_radius=R_, minor_radius=r, major_segments=48, minor_segments=12, location=(0, 0, 0))
-    o = bpy.context.object
+    MAJ, MIN = 48, 12
+    v, f = [], []
+    for i in range(MAJ):
+        a = 2 * math.pi * i / MAJ
+        for j in range(MIN):
+            t = 2 * math.pi * j / MIN
+            v.append(((R_ + r * math.cos(t)) * math.cos(a), (R_ + r * math.cos(t)) * math.sin(a), r * math.sin(t)))
+    for i in range(MAJ):
+        for j in range(MIN):
+            f.append((i * MIN + j, ((i + 1) % MAJ) * MIN + j, ((i + 1) % MAJ) * MIN + (j + 1) % MIN, i * MIN + (j + 1) % MIN))
+    me = bpy.data.meshes.new("Torus"); me.from_pydata(v, [], f)
+    for p in me.polygons:
+        p.use_smooth = True
+    o = bpy.data.objects.new("Torus", me); W.coll().objects.link(o)
     o.location = loc; o.rotation_euler = rot
-    bpy.ops.object.shade_smooth()
     o.data.materials.append(mat(rgb, rough))
     if P:
         o.parent = P

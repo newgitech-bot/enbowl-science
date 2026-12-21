@@ -14,6 +14,8 @@ TEX = os.path.join(HERE, "tex")
 L = 18.3          # 레인 길이(실제)
 LANE_W = 1.06
 PITCH = 2.0
+BACK = 6.0        # 좌석 뒤 공간(콘코스)을 넓히는 깊이. 뒷벽·천장·옆벽·카펫이 그만큼 뒤로 늘어난다.
+SEAT_DY = -2.2    # 좌석(소파·테이블)을 뒤로 미는 거리. 볼 리턴기를 어프로치 뒤에 둘 때 음수로.
 
 ORANGE = (255, 114, 0)
 CHAR = (36, 37, 42)
@@ -79,14 +81,38 @@ def empty(name, loc=(0, 0, 0), parent=None, rot=(0, 0, 0)):
     return e
 
 
+def _obj(name, bm, smooth=False):
+    """bmesh 로 만든 모양을 물체로 올린다. bpy.ops 를 쓰지 않아서 물체가 많아도 장면 만들기가 느려지지 않는다."""
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    if smooth:
+        for p in me.polygons:
+            p.use_smooth = True
+    o = bpy.data.objects.new(name, me)
+    coll().objects.link(o)
+    return o
+
+
 def box(loc, size, rgb=None, bevel=0.025, rough=0.7, rot=(0, 0, 0), P=None, shear=0.0, m=None, emit=0.0):
-    bpy.ops.mesh.primitive_cube_add(location=(0, 0, 0))
-    o = bpy.context.object
-    o.scale = (size[0] / 2, size[1] / 2, size[2] / 2)
-    bpy.ops.object.transform_apply(scale=True)
-    if shear:
-        for v in o.data.vertices:
-            v.co.x += v.co.z * shear
+    if m is not None:
+        # 재질을 직접 넘긴 상자(그림 재질일 수 있음)는 UV 가 맞는 기본 큐브로 만든다.
+        bpy.ops.mesh.primitive_cube_add(location=(0, 0, 0))
+        o = bpy.context.object
+        o.scale = (size[0] / 2, size[1] / 2, size[2] / 2)
+        bpy.ops.object.transform_apply(scale=True)
+        if shear:
+            for v in o.data.vertices:
+                v.co.x += v.co.z * shear
+    else:
+        import bmesh
+        bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=2.0)
+        for v in bm.verts:
+            v.co.x *= size[0] / 2; v.co.y *= size[1] / 2; v.co.z *= size[2] / 2
+            if shear:
+                v.co.x += v.co.z * shear
+        o = _obj("Cube", bm)
     o.location = loc
     o.rotation_euler = rot
     if bevel:
@@ -100,6 +126,7 @@ def box(loc, size, rgb=None, bevel=0.025, rough=0.7, rot=(0, 0, 0), P=None, shea
 
 
 def plane(loc, size, m, rot=(0, 0, 0), P=None):
+    # 그림 재질을 쓰므로 UV 가 맞는 기본 평면(bpy.ops)으로 만든다. 평면은 수가 적어 느려지지 않는다.
     bpy.ops.mesh.primitive_plane_add(location=loc, rotation=rot)
     o = bpy.context.object
     o.scale = (size[0] / 2, size[1] / 2, 1)
@@ -110,16 +137,17 @@ def plane(loc, size, m, rot=(0, 0, 0), P=None):
 
 
 def sphere(loc, r, rgb, rough=0.2, coat=0.6, P=None, seg=40):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=seg // 2, radius=r, location=loc)
-    o = bpy.context.object
-    bpy.ops.object.shade_smooth()
+    import bmesh
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=seg // 2, radius=r)
+    o = _obj("Sphere", bm, smooth=True)
+    o.location = loc
     o.data.materials.append(mat(rgb, rough, coat))
     if P:
         o.parent = P
     return o
 
 
-# ---------------- 캐릭터 ----------------
 def face(P, hz, kind):
     fy = -0.292
     B = CHAR
@@ -207,16 +235,10 @@ def set_face(J, kind):
     face(J["face"], J["hz"], kind)
 
 
-def ball(rgb=CHAR, r=0.17, slash=ORANGE):
-    b = empty("ball")
-    sphere((0, 0, 0), r, rgb, 0.25, 0.6, P=b)
-    k = r / 0.17
-    for dx, dz in ((-0.04, 0.08), (0.04, 0.08), (0, 0.0)):
-        sphere((dx * k, -0.155 * k, dz * k), 0.02 * k, (10, 10, 12), 0.4, 0.0, P=b, seg=16)
-    if slash:
-        box((0.06 * k, -0.15 * k, -0.06 * k), (0.022 * k, 0.02 * k, 0.09 * k), slash, 0.004, P=b, shear=0.42,
-            rot=(R(-20), 0, 0))
-    return b
+def ball(rgb=CHAR, r=0.17, slash=None):
+    """구멍 3개가 실제로 파인 볼. 주황 사선 무늬는 없앴다(2026-12-21). slash 인자는 예전 호출과 맞추려고 남겨 둠."""
+    import extras
+    return extras.ball_drilled(rgb, r)
 
 
 def pin(x, y, s=0.95, name="pin"):
@@ -246,12 +268,9 @@ def pin(x, y, s=0.95, name="pin"):
 
 
 def pin_set(x0, tag=""):
-    sp = 0.3048
-    out = []
-    for r, row in enumerate([[0], [-0.5, 0.5], [-1, 0, 1], [-1.5, -0.5, 0.5, 1.5]]):
-        for xx in row:
-            out.append(pin(x0 + xx * sp, L - 0.86 + r * sp * 0.866, name=f"pin{tag}{len(out)}"))
-    return out
+    """핀 10개. 2026-12-21 부터 매끈한 실제 비율 핀(detail.pin_hd)을 쓴다. 예전 통통한 핀은 pin() 으로 남아 있다."""
+    import detail
+    return detail.pin_set_hd(x0, tag=tag)
 
 
 # ---------------- 텍스처 (PIL) ----------------
@@ -324,8 +343,6 @@ def lane(x0, idx):
     for i in range(13):
         c = (238, 194, 132) if i % 2 else (228, 182, 120)
         box((x0 - LANE_W / 2 + LANE_W * (i + 0.5) / 13, L / 2, -0.03), (LANE_W / 13 * 0.985, L, 0.06), c, 0.003, 0.35)
-    box((x0, -2.6, -0.03), (LANE_W + 0.5, 5.2, 0.06), (226, 180, 118), 0.003, 0.35)   # 어프로치
-    box((x0, 0.0, 0.001), (LANE_W + 0.5, 0.03, 0.004), (40, 40, 44), 0)                 # 파울라인
     for k in (-1, 1):
         box((x0 + k * (LANE_W / 2 + 0.12), L / 2, -0.07), (0.24, L, 0.06), (170, 176, 196), 0.02)
     for k in range(7):     # 스팟 화살표
@@ -348,11 +365,18 @@ def alley(n=30, tex=True, npc=True, H=7.5, theme="white"):
         make_textures()
     xs = [(i - n // 2) * PITCH for i in range(n)]
     W = n * PITCH + 8
+    # 어프로치는 모든 레인이 한 장으로 이어진다 (2026-12-21 준서님: 레인마다 끊기면 안 됨). 파울라인도 한 줄.
+    box((0, -2.6, -0.03), (W, 5.2, 0.06), (226, 180, 118), 0.0, 0.35)
+    box((-PITCH / 2 if n % 2 == 0 else 0, 0.0, 0.001), (n * PITCH, 0.03, 0.004), (40, 40, 44), 0)
     panel_cols = [(60, 190, 150), (150, 120, 230), None, (255, 200, 50), (0, 170, 210)]
     if wh:
         panel_cols = [(236, 238, 242), (236, 238, 242), None, (236, 238, 242), (236, 238, 242)]
+    if wh:
+        import extras as X
     for i, x in enumerate(xs):
         lane(x, i)
+        if wh and abs(x) <= 5 * PITCH + 0.01:     # 가까운 레인만 (멀리는 화면에서 안 보이고, 물체가 많으면 장면 만들기가 느려진다)
+            X.lane_details(x)
         if panel_cols[i % 5] is None:
             box((x, L - 0.5, 1.5), (PITCH - 0.1, 0.12, 0.75), m=img_mat(os.path.join(TEX, "mask_enbowl.png"), 0.6), bevel=0.03)
         else:
@@ -363,7 +387,7 @@ def alley(n=30, tex=True, npc=True, H=7.5, theme="white"):
         box((x, L - 0.55, 1.05), (PITCH - 0.2, 0.3, 0.04), (255, 240, 200), 0, emit=1.2)      # 핀 조명
     for i in range(n + 1):           # 레인 사이 캐핑
         x = (i - n // 2 - 0.5) * PITCH
-        box((x, L / 2 - 1, 0.02), (PITCH - LANE_W - 0.48, L + 2, 0.08), (236, 238, 244), 0.02)
+        box((x, L / 2, 0.02), (PITCH - LANE_W - 0.48, L, 0.08), (236, 238, 244), 0.02)     # 파울라인부터 핀까지만 (어프로치는 안 끊는다)
     # 벽·천장
     box((0, L + 1.3, H), (W, 0.2, 2 * H), TH["backwall"], 0)
     if wh:   # 핀 쪽 벽 위 레인 번호 띠
@@ -387,13 +411,13 @@ def alley(n=30, tex=True, npc=True, H=7.5, theme="white"):
             t.data.font = bpy.data.fonts.load(os.path.join(ROOT, "fonts/Pretendard-Black.otf"))
             t.data.size = 0.55; t.data.align_x = "CENTER"; t.data.align_y = "CENTER"
             t.data.materials.append(mat((255, 255, 255), 0.4, emit=1.5))
-    box((0, 6, H), (W, 34, 0.2), TH["ceil"], 0)                                            # 천장
-    for y in range(-10, 18, 3):                                                                   # 천장 조명 줄
+    box((0, 6 - BACK / 2, H), (W, 34 + BACK, 0.2), TH["ceil"], 0)                                            # 천장
+    for y in range(-10 - 3 * int(BACK // 3), 18, 3):                                                                   # 천장 조명 줄
         for i in range(n + 1):
             x = (i - n // 2 - 0.5) * PITCH
             box((x, y, H - 0.15), (0.25, 2.2, 0.06), (255, 255, 252) if wh else (255, 248, 230), 0, emit=2.5)
     for k in (-1, 1):
-        box((k * W / 2, 4, H), (0.2, 34, 2 * H), TH["side"], 0)
+        box((k * W / 2, 4 - BACK / 2, H), (0.2, 34 + BACK, 2 * H), TH["side"], 0)
         # 옆벽 네온 줄
         box((k * (W / 2 - 0.12), 4, 3.2), (0.04, 30, 0.08), (255, 114, 0), 0, emit=5.0)
         box((k * (W / 2 - 0.12), 4, 2.9), (0.04, 30, 0.05), (60, 200, 255), 0, emit=5.0)
@@ -414,31 +438,42 @@ def alley(n=30, tex=True, npc=True, H=7.5, theme="white"):
               rot=(R(90), 0, 0))
         box((x, -0.6, 3.5 + (H - 3.5) / 2), (0.06, 0.06, H - 3.5), (30, 32, 40), 0)
     # 좌석 구역 (어프로치 뒤)
-    box((0, -8.5, -0.02), (W, 7, 0.04), m=_carpet(), bevel=0)
+    box((0, -8.5 - BACK / 2, -0.02), (W, 7 + BACK, 0.04), m=mat((16, 16, 18), 0.85) if wh else _carpet(), bevel=0)   # 하얀 볼링장은 검정 바닥
     box((0, -5.3, 0.06), (W, 0.25, 0.12), (220, 222, 230), 0.01)              # 단차
     for i, x in enumerate(xs):
         # 점수 입력 콘솔
         # 소파 (U자)
         sc_ = [(255, 114, 0), (60, 190, 150), (150, 120, 230), (255, 200, 50), (0, 170, 210)][i % 5]
-        box((x, -7.2, 0.22), (1.6, 0.6, 0.44), sc_, 0.08)
-        box((x, -7.5, 0.55), (1.6, 0.15, 0.5), sc_, 0.06)
-        box((x, -6.6, 0.3), (0.7, 0.45, 0.04), (245, 245, 250), 0.01)           # 작은 테이블
-        box((x, -6.6, 0.15), (0.08, 0.08, 0.3), (120, 120, 130), 0)
+        sy = SEAT_DY
+        box((x, -7.2 + sy, 0.22), (1.6, 0.6, 0.44), sc_, 0.08)
+        box((x, -7.5 + sy, 0.55), (1.6, 0.15, 0.5), sc_, 0.06)
+        box((x, -6.6 + sy, 0.3), (0.7, 0.45, 0.04), (245, 245, 250), 0.01)           # 작은 테이블
+        box((x, -6.6 + sy, 0.15), (0.08, 0.08, 0.3), (120, 120, 130), 0)
         for dx, c in ((-0.15, (255, 90, 90)), (0.12, (60, 190, 255))):          # 음료 컵
-            box((x + dx, -6.6, 0.38), (0.08, 0.08, 0.12), c, 0.01)
+            box((x + dx, -6.6 + sy, 0.38), (0.08, 0.08, 0.12), c, 0.01)
+        if wh and abs(x) <= 4 * PITCH + 0.01:
+            X.seat_props(x, sy)
     # 뒷벽 (카메라가 캐릭터를 정면에서 볼 때 보이는 배경)
-    box((0, -11.2, H), (W, 0.2, 2 * H), TH["rear"], 0)
+    box((0, -11.2 - BACK, H), (W, 0.2, 2 * H), TH["rear"], 0)
     for k, p in ((-3.2, "poster1"), (3.2, "poster2")):
-        plane((k, -11.08, 1.9), (1.0, 1.4), img_mat(os.path.join(TEX, p + ".png"), 0.15), rot=(R(90), 0, R(180)))
-    _neon("BOWLING", (0, -11.05, 2.9), 0.55)
-    box((0, -11.08, 2.9), (4.6, 0.04, 0.9), (40, 44, 70), 0.04)
+        plane((k, -11.08 - BACK, 1.9), (1.0, 1.4), img_mat(os.path.join(TEX, p + ".png"), 0.15), rot=(R(90), 0, R(180)))
+    _neon("BOWLING", (0, -11.05 - BACK, 2.9), 0.55)
+    box((0, -11.08 - BACK, 2.9), (4.6, 0.04, 0.9), (40, 44, 70), 0.04)
     for k in (-1, 1):   # 화분
         x = k * (W / 2 - 1.0)
-        box((x, -10.4, 0.25), (0.45, 0.45, 0.5), (220, 120, 80), 0.03)
+        box((x, -10.4 - BACK, 0.25), (0.45, 0.45, 0.5), (220, 120, 80), 0.03)
         for j, (dx, dz) in enumerate(((0, 0.75), (0.15, 0.62), (-0.14, 0.66), (0, 0.95))):
-            box((x + dx, -10.4, dz), (0.32, 0.32, 0.32), (70, 170, 90), 0.04, rot=(0, 0, R(j * 20)))
+            box((x + dx, -10.4 - BACK, dz), (0.32, 0.32, 0.32), (70, 170, 90), 0.04, rot=(0, 0, R(j * 20)))
     # 시계
-    sphere((-6.2 if n >= 5 else -4, -11.05, 3.6), 0.35, (250, 250, 250), 0.4, 0)
+    sphere((-6.2 if n >= 5 else -4, -11.05 - BACK, 3.6), 0.35, (250, 250, 250), 0.4, 0)
+    if wh:
+        # 볼 리턴기: 두 레인에 하나, 어프로치 뒤 검정 바닥 쪽 (가까운 레인만, 볼마다 구멍을 파서 무겁다)
+        import detail as _D
+        for i in range(0, n - 1, 2):
+            rx = xs[i] + PITCH / 2
+            if abs(rx) <= 7.01:
+                _D.ball_return((rx, -6.72, 0))
+        X.concourse(-11.2 - BACK)
     if npc:
         _npcs(xs)
     return xs
@@ -489,7 +524,7 @@ def _npcs(xs):
             b.location = (x + 0.3, 1.5, 0.17)
         # 좌석의 구경꾼
         if i == 0:
-            J2 = character((x - 0.4, -6.9, 0.3), 0, "happy", shirt=(90, 200, 120), hair="spike", scale=0.95)
+            J2 = character((x - 0.4, -6.9 + SEAT_DY, 0.3), 0, "happy", shirt=(90, 200, 120), hair="spike", scale=0.95)
             J2["shL"].rotation_euler = (0, R(-150), 0)
             J2["shR"].rotation_euler = (0, R(150), 0)
 
@@ -515,7 +550,7 @@ def lights_world(sun=2.0, sky=0.45, H=None, width=None, white=None):
     so = bpy.data.objects.new("sun", sd)
     so.rotation_euler = (R(40), R(-15), R(-30))
     coll().objects.link(so)
-    for y in (-7, -2, 4, 10, 16):     # 실내 보조광
+    for y in ((-7 - BACK, -7, -2, 4, 10, 16) if BACK else (-7, -2, 4, 10, 16)):     # 실내 보조광
         ld = bpy.data.lights.new("a", "AREA")
         ld.shape = "RECTANGLE"
         ld.size, ld.size_y = max(8, width), 5
