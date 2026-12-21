@@ -1,0 +1,57 @@
+{
+  "character": "Recurring cast, keep each person exactly as in the reference character sheets (face, hair, colors, outfit, proportions). THE AMATEUR BOWLER: Korean man mid 20s, messy black hair with one strand sticking up, mustard yellow short-sleeve bowling shirt with a white collar, light blue jeans with rolled cuffs, red and white bowling shoes, a mustard bowling ball. THE COACH: Korean man late 40s, gray hair on the sides, smile wrinkles at the eyes, slightly broad build, navy polo shirt, khaki trousers, a silver whistle on a red lanyard, dark shoes. THE RESEARCHER: Korean woman early 30s, dark brown low ponytail, round thin glasses, white lab coat over a teal t-shirt, dark gray trousers, white flat shoes, a tablet. Fictional characters only, no real people.",
+  "items": [
+    {
+      "out": "assets/gpt/ep23/01_cover.png",
+      "refs": [
+        "assets/characters/amateur.png",
+        "assets/characters/coach.png",
+        "assets/characters/researcher.png"
+      ],
+      "size": "1024x1536",
+      "quality": "medium",
+      "prompt": "Cover scene, simple hand-drawn bowling alley made of a few flat shapes: pale beige wood lane with a few thin board lines and a thin dark foul line across the floor, flat very light wall. On the left the amateur bowler holds his mustard ball at his chest and tilts his head with a curious questioning face. In the middle the coach stands with one open hand gesturing toward the lane, explaining with a friendly smile. On the right the researcher holds her tablet (blank screen) and looks at it with a focused small smile. All three full body, standing side by side. Characters fill the middle of the frame; keep the top fifth and the bottom third of the image plain (flat wall above, flat floor below) so text can be placed there later. Vertical portrait composition."
+    },
+    {
+      "out": "assets/gpt/ep23/02_amateur_think.png",
+      "refs": [
+        "assets/gpt/ep23/01_cover.png",
+        "assets/characters/amateur.png"
+      ],
+      "size": "1024x1024",
+      "quality": "medium",
+      "prompt": "Full body of the amateur bowler alone, holding his mustard ball low in his right hand, the other hand scratching the back of his head, looking up and to the side with a puzzled thinking face. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
+    },
+    {
+      "out": "assets/gpt/ep23/03_researcher_camera.png",
+      "refs": [
+        "assets/gpt/ep23/01_cover.png",
+        "assets/characters/researcher.png"
+      ],
+      "size": "1536x1024",
+      "quality": "medium",
+      "prompt": "The researcher stands on the right holding her tablet (blank screen) and smiling. On the left a simple black video camera sits on a tall three-legged tripod, pointing to the left side of the image. Only one person. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
+    },
+    {
+      "out": "assets/gpt/ep23/04_coach_explain.png",
+      "refs": [
+        "assets/gpt/ep23/01_cover.png",
+        "assets/characters/coach.png"
+      ],
+      "size": "1024x1024",
+      "quality": "medium",
+      "prompt": "Full body of the coach alone, facing slightly right, explaining with a warm smile, his right hand raised with the index finger up as if making a point, the left hand relaxed. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
+    },
+    {
+      "out": "assets/gpt/ep23/05_film_slide.png",
+      "refs": [
+        "assets/gpt/ep23/01_cover.png",
+        "assets/characters/amateur.png",
+        "assets/characters/coach.png"
+      ],
+      "size": "1536x1024",
+      "quality": "medium",
+      "prompt": "Side view scene on a plain white background. On the left the amateur bowler is in a finishing slide pose facing left: left foot sliding forward with the knee bent, right leg extended behind, right arm swung forward low after releasing the ball, the mustard ball rolling away to the far left near the floor. On the right the coach stands a few steps away holding a smartphone sideways with both hands, filming the bowler from the side, with a friendly focused face. A single thin straight dark horizontal line under their feet as the floor, nothing else. Keep generous empty white margin around the figures."
+    }
+  ]
+}
