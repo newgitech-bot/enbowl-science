@@ -10,7 +10,7 @@ from pathlib import Path
 
 POST = Path("posts/2026-12-25-EP24")
 NDIR = Path(sys.argv[1]) if len(sys.argv) > 1 else POST / "narration_clone"
-BASE = [("hook", 5.0), ("study", 4.4), ("task", 4.6), ("define", 6.0), ("result", 4.4), ("none", 4.8), ("caveat", 4.6),
+BASE = [("hook", 5.0), ("study", 4.4), ("task", 4.6), ("define", 6.0), ("result", 3.6), ("none", 4.8), ("caveat", 3.6),
         ("indiv", 4.8), ("interp", 4.8), ("limit", 4.2), ("tip", 5.4), ("summary", 6.5)]
 LEAD = 0.12
 if (NDIR / "durations.json").exists():
@@ -72,9 +72,9 @@ chips = [
     (at("study", 0.5), E("study"), "Chia et al. (2017), IJSEP", 1150),
     (frac("task", 0.45) + 0.1, E("task"), "핀 하나를 노리는 스페어 · 1인당 20구", 1150),
     (frac("define", 0.3), E("define"), "콰이어트 아이 = 팔이 나가기 전 마지막 시선", 1150),
-    (at("result", 0.6), E("result"), "1번 핀: 196 vs 165 ms · 10번 핀: 194 vs 149 ms", 1150),
+    (at("result", 0.6), E("result"), "1번 핀: 국가대표 196 ms · 초보 165 ms", 1150),
     (frac("none", 0.45) + 0.1, E("none"), "빨강 = 0.1초 넘게 머문 시선이 없던 공", 1150),
-    (frac("caveat", 0.3), E("caveat"), "11구를 빼면 p = .140 (빼지 않으면 p = .047)", 1150),
+    (frac("caveat", 0.3), E("caveat"), "빼지 않으면 p = .047 · 빼면 p = .140", 1150),
     (frac("indiv", 0.45) + 0.1, E("indiv"), "국가대표 2명: 약 190 · 195 ms", 1150),
     (frac("limit", 0.5) + 0.1, E("limit"), "시선이 머문 자리는 분석하지 않음", 1150),
 ]

@@ -1,0 +1,141 @@
+{
+ "format": "reel",
+ "style": "block-character",
+ "ep": 24,
+ "publish_date": "2026-12-25",
+ "kind": "논문 리뷰",
+ "thumb_offset_ms": 1500,
+ "overlay": {
+  "frames": 1530,
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 5.824,
+    "text": "스페어 직전\n*마지막 시선*"
+   },
+   {
+    "start": 5.824,
+    "end": 11.171,
+    "text": "국가대표 *6명*\n초보 *6명*"
+   },
+   {
+    "start": 11.171,
+    "end": 15.771,
+    "text": "*1번 핀* · *10번 핀*\n10번씩"
+   },
+   {
+    "start": 15.771,
+    "end": 23.04,
+    "text": "한 곳에 *0.1초* 넘게\n머문 마지막 시선"
+   },
+   {
+    "start": 23.04,
+    "end": 27.016,
+    "text": "국가대표\n*약 0.2초*"
+   },
+   {
+    "start": 27.016,
+    "end": 31.816,
+    "text": "*120구* 중 *11구*\n시선이 없었어요"
+   },
+   {
+    "start": 31.816,
+    "end": 36.068,
+    "text": "*11구*를 빼면\n차이가 *흐려져요*"
+   },
+   {
+    "start": 36.068,
+    "end": 42.145,
+    "text": "시선은 비슷한데\n*60%* vs *100%*"
+   },
+   {
+    "start": 42.145,
+    "end": 47.056,
+    "text": "사람마다\n*차이가 커요*"
+   },
+   {
+    "start": 47.056,
+    "end": 51.83,
+    "text": "그룹마다\n*6명*"
+   },
+   {
+    "start": 51.83,
+    "end": 57.23,
+    "text": "*한 곳*을 정하고\n팔이 나갈 때까지"
+   }
+  ],
+  "chips": [
+   {
+    "start": 6.324,
+    "end": 11.171,
+    "text": "Chia et al. (2017), IJSEP",
+    "y": 1150
+   },
+   {
+    "start": 13.341,
+    "end": 15.771,
+    "text": "핀 하나를 노리는 스페어 · 1인당 20구",
+    "y": 1150
+   },
+   {
+    "start": 17.952,
+    "end": 23.04,
+    "text": "콰이어트 아이 = 팔이 나가기 전 마지막 시선",
+    "y": 1150
+   },
+   {
+    "start": 23.64,
+    "end": 27.016,
+    "text": "1번 핀: 국가대표 196 ms · 초보 165 ms",
+    "y": 1150
+   },
+   {
+    "start": 29.276,
+    "end": 31.816,
+    "text": "빨강 = 0.1초 넘게 머문 시선이 없던 공",
+    "y": 1150
+   },
+   {
+    "start": 33.092,
+    "end": 36.068,
+    "text": "빼지 않으면 p = .047 · 빼면 p = .140",
+    "y": 1150
+   },
+   {
+    "start": 38.903,
+    "end": 42.145,
+    "text": "국가대표 2명: 약 190 · 195 ms",
+    "y": 1150
+   },
+   {
+    "start": 49.543,
+    "end": 51.83,
+    "text": "시선이 머문 자리는 분석하지 않음",
+    "y": 1150
+   }
+  ],
+  "summary": {
+   "start": 57.23,
+   "result": "국가대표는 스페어 직전\n*마지막 시선*이 조금 더 길었어요",
+   "tips_label": "다음 스페어에서",
+   "tips": [
+    "볼 곳을 *한 군데* 정하기",
+    "*팔이 나갈 때까지* 눈 떼지 않기",
+    "시선 길이는 *사람마다 달라요*"
+   ],
+   "note": "그룹마다 6명 · 시선이 없던 공을 빼면 차이는 의미 없음",
+   "source": "Chia et al. (2017), Int J Sport Exerc Psychol 15(3), 221-235"
+  },
+  "caption_style": "stroke",
+  "subtitles": "auto"
+ },
+ "source": {
+  "short": "Chia et al. (2017), Int J Sport Exerc Psychol",
+  "citation": "Chia, S. J., Chow, J. Y., Kawabata, M., Dicks, M., & Lee, M. (2017). An exploratory analysis of variations in quiet eye duration within and between levels of expertise. International Journal of Sport and Exercise Psychology, 15(3), 221-235.",
+  "url": "https://doi.org/10.1080/1612197X.2015.1114503"
+ },
+ "narration": {
+  "voice": "clone",
+  "dir": "narration_clone"
+ }
+}
