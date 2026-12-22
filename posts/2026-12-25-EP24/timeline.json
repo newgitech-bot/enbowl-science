@@ -1,0 +1,65 @@
+{
+ "shots": [
+  {
+   "name": "hook",
+   "start": 0.0,
+   "end": 5.824
+  },
+  {
+   "name": "study",
+   "start": 5.824,
+   "end": 11.171
+  },
+  {
+   "name": "task",
+   "start": 11.171,
+   "end": 15.771
+  },
+  {
+   "name": "define",
+   "start": 15.771,
+   "end": 23.04
+  },
+  {
+   "name": "result",
+   "start": 23.04,
+   "end": 27.016
+  },
+  {
+   "name": "none",
+   "start": 27.016,
+   "end": 31.816
+  },
+  {
+   "name": "caveat",
+   "start": 31.816,
+   "end": 36.068
+  },
+  {
+   "name": "indiv",
+   "start": 36.068,
+   "end": 42.145
+  },
+  {
+   "name": "interp",
+   "start": 42.145,
+   "end": 47.056
+  },
+  {
+   "name": "limit",
+   "start": 47.056,
+   "end": 51.83
+  },
+  {
+   "name": "tip",
+   "start": 51.83,
+   "end": 57.23
+  },
+  {
+   "name": "summary",
+   "start": 57.23,
+   "end": 63.73
+  }
+ ],
+ "total": 63.73
+}

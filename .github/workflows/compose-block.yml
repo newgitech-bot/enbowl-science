@@ -42,6 +42,7 @@ jobs:
           python scripts/character/sfx.py $POST/audio.json /tmp/audio.wav
           python -c "
           import json; c=json.load(open('$POST/content.json')); json.dump(c['overlay'], open('/tmp/spec.json','w'), ensure_ascii=False)"
+          python scripts/character/subtitles.py $POST /tmp/spec.json   # 나레이션 자막(D안): render-block.yml 과 같게
           python scripts/character/compose.py /tmp/spec.json frames $POST/reel.mp4 /tmp/audio.wav
           git config user.name "enbowl-bot"
           git config user.email "actions@users.noreply.github.com"
