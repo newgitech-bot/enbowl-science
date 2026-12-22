@@ -28,8 +28,14 @@ dur = {k: v["duration"] for k, v in info.items()}
 para = {k: v.get("para", i) for i, (k, v) in enumerate(info.items())}
 names = [n for n, _ in BASE]
 
+import os
+FIX = os.environ.get("FIX_TIMELINE") and (POST / "timeline.json").exists()   # 이미 렌더한 화면에 목소리만 다시 입힐 때
 shots, t = {}, 0.0
-for i, (name, base) in enumerate(BASE):
+if FIX:
+    for sh in json.load(open(POST / "timeline.json"))["shots"]:
+        shots[sh["name"]] = (sh["start"], sh["end"])
+    t = max(b for _, b in shots.values())
+for i, (name, base) in enumerate(BASE if not FIX else []):
     nxt = names[i + 1] if i + 1 < len(names) else None
     if name == "summary":
         ln = max(base, dur[name] + LEAD + 2.7)
@@ -56,33 +62,33 @@ S = lambda n: shots[n][0]  # noqa: E731
 E = lambda n: shots[n][1]  # noqa: E731
 
 captions = [
-    (S("hook"), E("hook"), "스페어 직전\n*마지막 시선*"),
+    (S("hook"), E("hook"), "스페어 직전\n*어디를* 볼까"),
     (S("study"), E("study"), "국가대표 *6명*\n초보 *6명*"),
     (S("task"), E("task"), "*1번 핀* · *10번 핀*\n10번씩"),
-    (S("define"), E("define"), "한 곳에 *0.1초* 넘게\n머문 마지막 시선"),
-    (S("result"), E("result"), "국가대표\n*약 0.2초*"),
-    (S("none"), E("none"), "*120구* 중 *11구*\n시선이 없었어요"),
+    (S("define"), E("define"), "한 곳에 *0.1초* 넘게\n눈을 고정한 시간"),
+    (S("result"), E("result"), "국가대표는 한 곳을\n*약 0.2초*"),
+    (S("none"), E("none"), "*120구* 중 *11구*는\n한 곳을 안 봤어요"),
     (S("caveat"), E("caveat"), "*11구*를 빼면\n차이가 *흐려져요*"),
-    (S("indiv"), E("indiv"), "시선은 비슷한데\n*60%* vs *100%*"),
+    (S("indiv"), E("indiv"), "본 시간은 비슷한데\n*60%* vs *100%*"),
     (S("interp"), E("interp"), "사람마다\n*차이가 커요*"),
     (S("limit"), E("limit"), "그룹마다\n*6명*"),
-    (S("tip"), E("tip"), "*한 곳*을 정하고\n팔이 나갈 때까지"),
+    (S("tip"), E("tip"), "*스팟*을 정하고\n팔이 나갈 때까지"),
 ]
 chips = [
     (at("study", 0.5), E("study"), "Chia et al. (2017), IJSEP", 1150),
     (frac("task", 0.45) + 0.1, E("task"), "핀 하나를 노리는 스페어 · 1인당 20구", 1150),
-    (frac("define", 0.3), E("define"), "콰이어트 아이 = 팔이 나가기 전 마지막 시선", 1150),
+    (frac("define", 0.3), E("define"), "콰이어트 아이 = 팔이 나가기 전 한 곳을 본 시간", 1150),
     (at("result", 0.6), E("result"), "1번 핀: 국가대표 196 ms · 초보 165 ms", 1150),
-    (frac("none", 0.45) + 0.1, E("none"), "빨강 = 0.1초 넘게 머문 시선이 없던 공", 1150),
+    (frac("none", 0.45) + 0.1, E("none"), "빨강 = 한 곳을 0.1초도 안 보고 던진 공", 1150),
     (frac("caveat", 0.3), E("caveat"), "빼지 않으면 p = .047 · 빼면 p = .140", 1150),
     (frac("indiv", 0.45) + 0.1, E("indiv"), "국가대표 2명: 약 190 · 195 ms", 1150),
-    (frac("limit", 0.5) + 0.1, E("limit"), "시선이 머문 자리는 분석하지 않음", 1150),
+    (frac("limit", 0.5) + 0.1, E("limit"), "어디를 봤는지는 분석하지 않음", 1150),
 ]
 summary = {
     "start": S("summary"),
-    "result": "국가대표는 스페어 직전\n*마지막 시선*이 조금 더 길었어요",
+    "result": "국가대표는 팔이 나갈 때까지\n*한 곳*을 조금 더 오래 봤어요",
     "tips_label": "다음 스페어에서",
-    "tips": ["볼 곳을 *한 군데* 정하기", "*팔이 나갈 때까지* 눈 떼지 않기", "시선 길이는 *사람마다 달라요*"],
+    "tips": ["*스팟*을 한 군데 정하기", "*팔이 나갈 때까지* 눈 떼지 않기", "본 시간은 *사람마다 달라요*"],
     "note": "그룹마다 6명 · 시선이 없던 공을 빼면 차이는 의미 없음",
     "source": "Chia et al. (2017), Int J Sport Exerc Psychol 15(3), 221-235",
 }
@@ -144,8 +150,15 @@ ev += [["heartbeat", at("tip", 0.3), 0.5], ["rise", at("tip", 0.4), 0.5], ["whoo
 if tg + TA * REL + TRAVEL < E("tip"):
     ev.append(["pin_crash", round(tg + TA * REL + TRAVEL, 3), 0.8])
 ev.append(["chime", S("summary"), 1.0])
+prev_end, prev_para = -9.0, None
 for name in names:
-    ev.append(["voice", round(S(name) + LEAD, 3), str(NDIR / info[name]["file"])])
+    st = S(name) + LEAD
+    if FIX:   # 화면 길이는 그대로라서, 앞 줄이 넘치면 다음 줄을 조금 늦춘다
+        st = max(st, prev_end + (0.25 if para[name] == prev_para else 0.5))
+        if st + dur[name] > E(name) + 0.05 and name != names[-1]:
+            print("경고: 다음 장면으로 넘침", name, round(st + dur[name] - E(name), 2))
+    prev_end, prev_para = st + dur[name], para[name]
+    ev.append(["voice", round(st, 3), str(NDIR / info[name]["file"])])
 json.dump({"duration": TOTAL, "bgm_style": "synthwave", "bgm_seed": 24, "events": ev},
           open(POST / "audio.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 json.dump({"shots": [{"name": n, "start": shots[n][0], "end": shots[n][1]} for n in names], "total": TOTAL},

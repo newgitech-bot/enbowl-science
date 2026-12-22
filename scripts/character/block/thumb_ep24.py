@@ -44,7 +44,7 @@ def stroke_text(xy, parts, size, anchor_center=True):
 
 stroke_text((0, 290), [("스페어 치기 직전", WHITE)], 84)
 stroke_text((0, 400), [("눈은 ", WHITE), ("어디에", YEL), (" 둘까요?", WHITE)], 112)
-stroke_text((0, 550), [("국가대표 마지막 시선 ", WHITE), ("약 0.2초", YEL)], 80)
+stroke_text((0, 550), [("국가대표는 ", WHITE), ("한 곳", YEL), ("을 더 오래 봤어요", WHITE)], 70)
 
 # 칩
 chips = [("논문 리뷰", (96, 100, 120)), ("콰이어트 아이", ORANGE)]
@@ -56,7 +56,7 @@ for t, c in chips:
     d.rounded_rectangle((x, y, x + w, y + 92), radius=46, fill=c, outline=WHITE, width=5)
     d.text((x + 32, y + 18), t, font=f, fill=WHITE)
     x += w + 18
-d.text((72, 1585), "볼 곳 한 군데, 팔이 나갈 때까지", font=font("Bold", 46), fill=WHITE, stroke_width=5, stroke_fill=NAVY)
+d.text((72, 1585), "스팟 한 군데, 팔이 나갈 때까지", font=font("Bold", 46), fill=WHITE, stroke_width=5, stroke_fill=NAVY)
 
 # 놀란 앤볼 (오른쪽 아래)
 fc = Image.open(mat / "face.png").convert("RGBA")
