@@ -1,7 +1,8 @@
 """EP.24 스페어 직전 마지막 시선 (Chia et al. 2017, 콰이어트 아이) 릴스 애니메이션. 샷 타이밍은 timeline.json(초)을 따른다.
 사용법: python anim_ep24.py TIMELINE.json OUT_DIR FRAMES   (FRAMES 예: 0,5,10 또는 0-100 또는 thumb)
 환경변수: RW, RH (해상도), SPP (샘플 수)
-장소: 볼링장 world.alley() 기본(하얀 톤·레인 30개, 레인 x=0) · 연구실 sets.lab(90) · 코스믹 sets.cosmic(-70)
+장소: 볼링장 world.alley() 기본(하얀 톤·레인 30개, 레인 x=0, 옆 레인 x=-20·-16·-12) · 연구실 sets.lab(90)
+(2026-12-22 준서님: 어두운 볼링장(코스믹)은 쓰지 않는다. rev 2 에서 none·indiv 장면을 하얀 볼링장으로 옮김)
 등장인물: 앤볼(enbowl) · 프로(pro, 국가대표 역, 2명) · 루키(rookie, 초보 역) · 연구원(researcher)
 시선 표현: 눈에서 나가는 빛줄기 + 끝점 + 머무는 동안 차오르는 고리(코드로 만든 그림, 원문 그림 아님)
 샷: hook(바닥 광각 뒤: 앤볼 시선이 이리저리 → 얼굴 망원 → 옆 레인 프로 시선 고정, 고리가 참)
@@ -9,9 +10,9 @@
     task(핀 덱 낮은 망원: 1번 핀 하나 → 옆에서 10번 핀으로 굴러가는 볼)
     define(옆 망원: 프로 시선이 화살표에 고정, 고리 → 팔이 앞으로 나가며 시선 꺼짐)
     result(연구실 바닥 광각: 빛 막대 두 개가 올라옴 → 수직 부감)
-    none(코스믹: 루키 시선이 흩어짐 → 120개 점 중 11개 빨강 수직 부감)
+    none(볼링장 옆 레인: 루키 시선이 흩어짐 → 120개 점 중 11개 빨강 수직 부감)
     caveat(연구실: 빨간 11개를 빼자 루키 막대가 올라와 비슷해짐, 망원 → 돌리 줌)
-    indiv(코스믹: 프로 두 명 같은 길이 시선 → 머리 위 10칸 표시 6/10 · 10/10 망원)
+    indiv(볼링장 옆 레인: 프로 두 명 같은 길이 시선 → 머리 위 10칸 표시 6/10 · 10/10 망원)
     interp(연구실: 세 사람 시선 길이가 제각각 수직 부감 → 연구원 망원)
     limit(홀로그램 테이블 위 작은 사람 6+6 크레인 → 낮은 각)
     tip(볼링장: 앤볼이 화살표 한 곳에 시선 고정 → 수직 부감 → 10번 핀 망원)
@@ -48,10 +49,9 @@ xs = W.alley()
 PINS = W.pin_set(LX, "m")
 PINS2 = W.pin_set(LX2, "n")
 P0 = {p.name: p.location.copy() for p in PINS + PINS2}
-LABX, CX = 90.0, -70.0
+LABX, CX = 90.0, -14.0       # CX: 국가대표 두 명 비교 장면의 가운데 (레인 -16 · -12)
 LAB = S.lab(LABX)
-COS = S.cosmic(CX)
-CL = COS["lanes"]             # [-72, -70, -68]
+CL = [-16.0, -20.0, -12.0]   # [국가대표 A, 초보, 국가대표 B] 레인 (옆 레인 NPC 가 없는 곳)
 CPINS = {x: W.pin_set(x, f"c{i}") for i, x in enumerate(CL)}
 for ps in CPINS.values():
     for p in ps:
@@ -162,12 +162,12 @@ GRID = []
 random.seed(24)
 red_ids = set(random.sample(range(120), 11))
 for i in range(120):
-    r_, c_ = divmod(i, 12)
-    x = CX - 1.65 + c_ * 0.3
-    y = -3.2 - r_ * 0.3
+    r_, c_ = divmod(i, 10)
+    x = CL[1] - 1.26 + c_ * 0.28
+    y = -0.85 - r_ * 0.28
     red = i in red_ids
-    o = W.sphere(HIDE, 0.09, (255, 60, 60) if red else (120, 200, 255), 0.4, 0.0, seg=12)
-    o.data.materials[0] = emit_mat((255, 60, 60) if red else (120, 200, 255), 6.0 if red else 2.0)
+    o = W.sphere(HIDE, 0.09, (230, 30, 40) if red else (70, 110, 170), 0.4, 0.0, seg=12)
+    o.data.materials[0] = emit_mat((230, 30, 40) if red else (70, 110, 170), 1.2 if red else 0.15)
     GRID.append((o, Vector((x, y, 0.1)), red))
 
 # ---------------- 성공 표시 10칸 × 2 ----------------
@@ -176,7 +176,7 @@ for key, hits in (("A", 6), ("B", 10)):
     row = []
     for i in range(10):
         ok = (i % 5 != 2) and (i % 5 != 4) if hits == 6 else True   # 6/10: 10칸 중 4칸 회색
-        o = W.box(HIDE, (0.12, 0.04, 0.12), (60, 224, 122) if ok else (90, 92, 104), 0.01,
+        o = W.box(HIDE, (0.16, 0.04, 0.16), (60, 224, 122) if ok else (90, 92, 104), 0.01,
                   emit=5.0 if ok else 0.0)
         row.append((o, ok))
     MARK[key] = row
@@ -197,8 +197,6 @@ for o in bpy.data.objects:          # 볼링장 노출 낮추기 (하얀 톤은 
         o.data.energy *= 0.8
 sc_world = bpy.context.scene.world
 sc_world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.36
-ld = bpy.data.lights.new("cosfill", "AREA"); ld.size = 6; ld.energy = 900; ld.color = (0.85, 0.8, 1.0)
-COSFILL = bpy.data.objects.new("cosfill", ld); COSFILL.location = (CX, -4.0, 3.9); W.coll().objects.link(COSFILL)
 cam = W.camera()
 sc = W.setup_render(int(os.environ.get("RW", 1080)), int(os.environ.get("RH", 1920)), int(os.environ.get("SPP", 32)))
 
@@ -531,7 +529,7 @@ def frame(f):
     elif name == "none":
         c, tc = cut(t, [dur * 0.45])
         x = CL[1]
-        if c == 0:   # 코스믹: 루키 시선이 흩어짐
+        if c == 0:   # 옆 레인: 루키 시선이 흩어짐
             only_pin(CPINS[x], 9)
             stance(K, x + 0.3, -3.2); face("K", "nervous")
             tgt = dart(t, (x, 9.0, 0.0), (0.5, 8.0), 7, hop=0.22)
@@ -541,11 +539,11 @@ def frame(f):
             look2((x - 1.4 + 0.4 * u, -7.4, 2.2), (x + 0.3, 1.5, 0.5), 20, roll=10 - 4 * u)
         else:        # 120개 점, 11개 빨강
             for i, (o, p, red) in enumerate(GRID):
-                kk = smooth((tc - 0.02 * (i % 12) - 0.01 * (i // 12)) / 0.3)
+                kk = smooth((tc - 0.02 * (i % 10) - 0.01 * (i // 10)) / 0.3)
                 o.location = p + Vector((0, 0, 0.0))
                 s_ = max(0.001, kk) * (1.25 if red and tc > 0.9 else 1.0)
                 o.scale = (s_, s_, s_)
-            look2((CX + 0.0, -4.55, 3.95 - 0.2 * smooth(tc / 2)), (CX + 0.0, -4.54, 0.0), 22, roll=whip(tc, -20))
+            top_down((CL[1] + 0.0, -2.35, 3.4 - 0.2 * smooth(tc / 2)), 18, whip(tc, -20))
     elif name == "caveat":
         kk = smooth((t - dur * 0.25) / (dur * 0.45))
         bar("P", VAL["P"])
@@ -575,12 +573,12 @@ def frame(f):
             for i, (o, ok) in enumerate(MARK[key]):
                 kk = smooth((t - 0.4 - 0.12 * i) / 0.2)
                 if kk > 0.01:
-                    o.location = (x + 0.3 - 0.36 + 0.18 * (i % 5), -3.2, 1.95 - 0.18 * (i // 5))
+                    o.location = (x + 0.3 - 0.44 + 0.22 * (i % 5), -3.2, 2.05 - 0.22 * (i // 5))
                     o.scale = (kk, kk, kk)
         c, tc = cut(t, [dur * 0.45])
         if c == 0:   # 뒤 낮은 광각: 두 프로
             u = smooth(tc / (dur * 0.45))
-            look2((CX + 0.3, -9.6 + 0.6 * u, 0.7), (CX + 0.3, 0.5, 1.3), 16, roll=-5 + 3 * u)
+            look2((CX + 0.3, -7.2 + 0.4 * u, 2.6), (CX + 0.3, 0.5, 0.6), 16, roll=-5 + 3 * u)
         else:        # 앞에서: 두 사람 머리 위 10칸
             look2((CX + 0.3, 3.6, 1.7), (CX + 0.3, -3.2, 1.4), 24, roll=whip(tc, 14))
     elif name == "interp":
