@@ -1,0 +1,12 @@
+{
+  "character": "the amateur bowler from the reference sheet: man in his mid-20s, messy black hair with one cowlick, mustard yellow short-sleeve bowling shirt with white collar, light blue jeans with rolled cuffs, red and white bowling shoes, mustard yellow bowling ball",
+  "items": [
+    {
+      "out": "assets/gpt/sun06/cute.png",
+      "refs": ["assets/characters/amateur.png"],
+      "prompt": "Pure white background (#FFFFFF), no floor, no shadow, no scenery. The image is split into clearly separated areas with a lot of empty white space between everything; nothing touches or overlaps. LEFT AREA (left 50% of the image): the amateur bowler character from the reference, full body, standing upright and facing the viewer at a slight three-quarter angle, holding his mustard bowling ball with both hands in front of his chest, natural relaxed posture, both feet flat on the ground. He squints with a focused, slightly puzzled face, eyebrows raised, looking toward the right side as if checking a tricky spare, one small question-mark-free sweat drop near his temple. RIGHT AREA (right 40% of the image): two separate objects side by side with a big white gap between them, both standing on the same invisible baseline: (1) ONE classic white tenpin bowling pin, perfectly upright, straight front view, symmetrical, with two thin red stripes around the neck, no logo, no writing; (2) ONE plain mustard yellow bowling ball seen straight from the front, a perfect circle, with three small finger holes, no logo. All items drawn in the same cute hand-inked style as the character. No text, no letters, no numbers, no logos anywhere.",
+      "size": "1536x1024",
+      "quality": "high"
+    }
+  ]
+}
