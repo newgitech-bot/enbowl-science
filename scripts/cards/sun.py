@@ -27,6 +27,7 @@
 큰 숫자 + 비교 막대 (kind "calorie", SUN04): GPT 실루엣 띠 그림 + 큰 숫자 + 계산식 + 가로 막대. 형식은 make_calorie 설명 참고.
 흰 바탕 칼로리 카드 (kind "snack", SUN04): 형식은 make_snack 설명 참고.
 흰 바탕 시간표 카드 (kind "meal", SUN05): 캐릭터 + 큰 숫자 + '몇 시간 전' 가로 막대 + 피할 것 카드. 형식은 make_meal 설명 참고.
+실제 크기 도식 카드 (kind "gap", SUN06): 캐릭터 + 큰 숫자 + 정면에서 본 핀 두 개와 볼(실제 비율) + 비교 카드. 형식은 make_gap 설명 참고.
 kind 가 없으면 예전 형식(SUN01):
   {"type": "공감 한 컷", "headline": "*10번 핀* 하나\\n남았을 때", "sub": "...", "art": "assets/gpt/sun01/main.png",
    "palette": {"main": [R,G,B], "mark": [R,G,B]}}
@@ -954,8 +955,180 @@ def make_meal(spec, root):
     return img
 
 
+def _key_white(im):
+    """테두리와 이어진 흰 배경만 투명하게 하고, 그림 테두리에 맞춰 자른다(ep12.key_white 와 같은 방식)."""
+    import numpy as np
+    from scipy import ndimage
+    from PIL import ImageFilter
+    a = np.asarray(im.convert("RGBA")).astype(np.int16)
+    rgb = a[..., :3]
+    white = (rgb.min(axis=2) > 236) & ((rgb.max(axis=2) - rgb.min(axis=2)) < 14)
+    lab, _ = ndimage.label(white)
+    edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    alpha = np.where(np.isin(lab, list(edge)), 0, 255).astype(np.uint8)
+    alpha = np.asarray(Image.fromarray(alpha).filter(ImageFilter.GaussianBlur(0.8)))
+    out = Image.fromarray(np.dstack([a[..., :3].astype(np.uint8), alpha]), "RGBA")
+    bb = out.getchannel("A").point(lambda v: 255 if v > 20 else 0).getbbox()
+    return out.crop(bb) if bb else out
+
+
+def make_gap(spec, root):
+    """흰 바탕 실제 크기 도식 카드 (kind "gap", SUN06): 캐릭터 그림 + 큰 숫자 + 정면에서 본 핀 두 개와 볼(실제 비율)
+    + 치수 화살표 + 오른쪽 비교 카드(보드·동전) + 할 일.
+    핀·볼 그림은 art 에서 잘라(pin_crop, ball_crop) 실제 크기(cm × scale px)로 맞춘다.
+    {"kind": "gap", "tag": "...", "lead": "...", "big_pre": "약", "big": "3.5", "unit": "cm", "big_note": "줄1\\n줄2",
+     "art": "...", "hero": [x0,y0,x1,y1], "hero_box": [x, y, w], "diagram_title": "...", "scale": 9,
+     "pin_crop": [...], "ball_crop": [...], "pin_spacing_cm": 30.48, "pin_w_cm": 12.11, "pin_h_cm": 38.1,
+     "ball_d_cm": 21.83, "gap_label": "핀 사이 틈 18.4cm", "ball_label": "볼 지름 21.8cm", "over_label": "...",
+     "cards": [{"draw": "boards"|"coin", "title": "...", "sub": "..."}], "card_cm_px": 28, "window_cm": 3.45,
+     "todo": "줄1\\n줄2", "source": "줄1\\n줄2"}"""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from brand import ORANGE, INK as BINK, GRAY as BGRAY, LINE, LIGHT
+    import numpy as np
+    WH = (255, 255, 255)
+    PALE = (255, 222, 196)
+    img = Image.new("RGB", (W, H), WH)
+    src = Image.open(root / spec["art"]).convert("RGB")
+    a = np.array(src)
+    a[(a >= 246).all(axis=2)] = 255
+    art = Image.fromarray(a)
+    hx, hy, hw = spec["hero_box"]
+    hero = art.crop(tuple(spec["hero"]))
+    hero = hero.resize((hw, int(hero.height * hw / hero.width)), Image.LANCZOS)
+    img.paste(hero, (hx, hy))
+    d = ImageDraw.Draw(img)
+    if spec.get("tag"):
+        d.text((72, 70), spec["tag"], font=font("SemiBold", 26), fill=BGRAY)
+    flead = font("ExtraBold", spec.get("lead_size", 56))
+    d.text((72, 128), spec["lead"], font=flead, fill=BINK)
+    assert 72 + d.textlength(spec["lead"], font=flead) < hx + 10, "리드가 그림과 겹쳐요"
+    fb = font("ExtraBold", spec.get("big_size", 150))
+    fp = font("ExtraBold", 44)
+    x, y = 72, 196
+    if spec.get("big_pre"):
+        d.text((x, y + 92), spec["big_pre"], font=fp, fill=ORANGE)
+        x += d.textlength(spec["big_pre"], font=fp) + 10
+    d.text((x, y), spec["big"], font=fb, fill=ORANGE)
+    x += d.textlength(spec["big"], font=fb) + 10
+    d.text((x, y + 92), spec["unit"], font=fp, fill=ORANGE)
+    assert x + d.textlength(spec["unit"], font=fp) < hx + 10, "큰 숫자가 그림과 겹쳐요"
+    ny = y + 180
+    for line in spec.get("big_note", "").split("\n"):
+        d.text((72, ny), line, font=font("SemiBold", 25), fill=BGRAY)
+        ny += 36
+    y = max(ny, hy + hero.height) + 18
+    d.line((72, y, W - 72, y), fill=LINE, width=2)
+    y += 22
+    d.text((72, y), spec["diagram_title"], font=font("ExtraBold", 30), fill=BINK)
+    y += spec.get("diagram_pad", 66)
+
+    # 도식: 정면에서 본 나란히 선 핀 두 개 + 가운데 볼 (실제 비율)
+    s = spec.get("scale", 9)
+    cx = spec.get("diagram_cx", 330)
+    sp, pw, ph, bd = spec["pin_spacing_cm"], spec["pin_w_cm"], spec["pin_h_cm"], spec["ball_d_cm"]
+    gy = y + ph * s                                  # 바닥선
+    pin = _key_white(src.crop(tuple(spec["pin_crop"]))).resize((int(pw * s), int(ph * s)), Image.LANCZOS)
+    for sx in (-1, 1):
+        px0 = cx + sx * sp / 2 * s - pin.width / 2
+        img.paste(pin, (int(px0), int(gy - pin.height)), pin)
+    ball = _key_white(src.crop(tuple(spec["ball_crop"]))).resize((int(bd * s), int(bd * s)), Image.LANCZOS)
+    img.paste(ball, (int(cx - ball.width / 2), int(gy - ball.height)), ball)
+    d.line((cx - (sp / 2 + pw / 2) * s - 30, gy, cx + (sp / 2 + pw / 2) * s + 30, gy), fill=LINE, width=3)
+
+    def harrow(x0, x1, yy, col, w=3):
+        d.line((x0, yy, x1, yy), fill=col, width=w)
+        for xx, dirn in ((x0, 1), (x1, -1)):
+            d.polygon([(xx, yy), (xx + dirn * 12, yy - 7), (xx + dirn * 12, yy + 7)], fill=col)
+            d.line((xx, yy - 12, xx, yy + 12), fill=col, width=2)
+
+    def ctext(t, cxx, yy, fnt, col):
+        d.text((cxx - d.textlength(t, font=fnt) / 2, yy), t, font=fnt, fill=col)
+
+    gl, gr = cx - (sp / 2 - pw / 2) * s, cx + (sp / 2 - pw / 2) * s
+    bl, br = cx - bd / 2 * s, cx + bd / 2 * s
+    # 틈과 볼 가장자리 세로 점선
+    for xx, col in ((gl, BGRAY), (gr, BGRAY)):
+        for yy in range(int(gy - pin.height * 0.32), int(gy + 40), 10):
+            d.line((xx, yy, xx, yy + 5), fill=col, width=2)
+    y1 = gy + 34
+    harrow(gl, gr, y1, BGRAY)
+    ctext(spec["gap_label"], cx, y1 + 14, font("Bold", 24), BGRAY)
+    y2 = y1 + 70
+    harrow(bl, br, y2, BINK)
+    d.line((bl, y2, gl, y2), fill=ORANGE, width=7)
+    d.line((gr, y2, br, y2), fill=ORANGE, width=7)
+    ctext(spec["ball_label"], cx, y2 + 14, font("Bold", 24), BINK)
+    if spec.get("over_label"):
+        ctext(spec["over_label"], cx, y2 + 50, font("ExtraBold", 24), ORANGE)
+        yend = y2 + 50 + 34
+    else:
+        yend = y2 + 44
+    assert bl > 60 and cx + (sp / 2 + pw / 2) * s < spec.get("cards_x", 640) - 10, "도식이 카드와 겹쳐요"
+
+    # 오른쪽 비교 카드
+    cards = spec.get("cards", [])
+    kx0, kx1 = spec.get("cards_x", 640), W - 72
+    ktop = y - 6
+    kh = (yend - ktop - 20 * (len(cards) - 1)) / max(1, len(cards))
+    cm = spec.get("card_cm_px", 28)
+    win = spec.get("window_cm", 3.45) * cm
+    for i, c in enumerate(cards):
+        ky = ktop + i * (kh + 20)
+        d.rounded_rectangle((kx0, ky, kx1, ky + kh), radius=24, fill=WH, outline=LINE, width=3)
+        kcx = (kx0 + kx1) / 2
+        gy0 = ky + 26
+        gh = kh - 140
+        if c["draw"] == "boards":
+            n = c.get("n", 4)
+            bw = c.get("board_cm", 2.70) * cm
+            bx = kcx - n * bw / 2
+            for j in range(n):
+                d.rectangle((bx + j * bw, gy0, bx + (j + 1) * bw, gy0 + gh), fill=LIGHT if j % 2 == 0 else (236, 236, 232))
+                d.line((bx + j * bw, gy0, bx + j * bw, gy0 + gh), fill=(205, 205, 200), width=2)
+            d.line((bx + n * bw, gy0, bx + n * bw, gy0 + gh), fill=(205, 205, 200), width=2)
+            wx = bx + bw * c.get("win_from", 1)
+            d.rounded_rectangle((wx, gy0 + gh / 2 - 13, wx + win, gy0 + gh / 2 + 13), radius=13, fill=ORANGE)
+        else:  # coin
+            r = c.get("coin_cm", 2.65) * cm / 2
+            tot = 2 * r + 34 + win
+            ox = kcx - tot / 2
+            ccy = gy0 + gh / 2
+            d.ellipse((ox, ccy - r, ox + 2 * r, ccy + r), fill=(232, 232, 228), outline=(190, 190, 186), width=3)
+            d.ellipse((ox + 7, ccy - r + 7, ox + 2 * r - 7, ccy + r - 7), outline=(205, 205, 200), width=2)
+            wx = ox + 2 * r + 34
+            d.rounded_rectangle((wx, ccy - 13, wx + win, ccy + 13), radius=13, fill=ORANGE)
+        if c.get("bar_label"):              # 주황 막대 옆에 막대 길이 표시
+            fbl = font("ExtraBold", 22)
+            byc = gy0 + gh / 2
+            assert wx + win + 12 + d.textlength(c["bar_label"], font=fbl) < kx1 - 16, "막대 글자가 카드를 넘어요"
+            d.text((wx + win + 12, byc - 14), c["bar_label"], font=fbl, fill=ORANGE)
+        ft = font("ExtraBold", 27)
+        assert d.textlength(c["title"], font=ft) < kx1 - kx0 - 30, f"카드 제목이 넘쳐요: {c['title']}"
+        ctext(c["title"], kcx, ky + kh - 100, ft, BINK)
+        fs = font("Medium", 21)
+        for k, line in enumerate(c.get("sub", "").split("\n")):
+            assert d.textlength(line, font=fs) < kx1 - kx0 - 30, f"카드 설명이 넘쳐요: {line}"
+            ctext(line, kcx, ky + kh - 60 + k * 30, fs, BGRAY)
+    y = yend + 26
+    if spec.get("todo"):
+        for line in spec["todo"].split("\n"):
+            assert d.textlength(line, font=font("Medium", 26)) < W - 144, f"할 일이 넘쳐요: {line}"
+            d.text((72, y), line, font=font("Medium", 26), fill=(80, 80, 86))
+            y += 37
+    yy = H - 100 - 30 * (len(spec["source"].split("\n")) - 1)
+    assert y < yy - 8, f"글이 출처와 겹쳐요 (y={y})"
+    for line in spec["source"].split("\n"):
+        assert d.textlength(line, font=font("Medium", 19)) < W - 144, f"출처가 넘쳐요: {line}"
+        d.text((72, yy), line, font=font("Medium", 19), fill=BGRAY)
+        yy += 30
+    d.text((72, H - 64), "@enbowl_korea", font=font("SemiBold", 22), fill=BGRAY)
+    return img
+
+
 def make(spec, root):
     pal = spec.get("palette", {})
+    if spec.get("kind") == "gap":
+        return make_gap(spec, root)
     if spec.get("kind") == "meal":
         return make_meal(spec, root)
     if spec.get("kind") == "snack":
