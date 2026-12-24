@@ -1,0 +1,74 @@
+{
+  "format": "image",
+  "series": "BOWLING SUNDAY",
+  "sun": {
+    "kind": "gap",
+    "no": 6,
+    "type": "지도서 한 장",
+    "tag": "지도서 한 장 · No.06",
+    "lead": "두 핀을 한 번에 맞히는 폭",
+    "big_pre": "약",
+    "big": "3.5",
+    "unit": "cm",
+    "big_note": "4-5번, 8-9번처럼 나란히 선 두 핀이 남았을 때\n볼 가운데가 두 핀 사이 한가운데에서\n좌우 1.7cm 안을 지나가야 둘 다 맞아요",
+    "art": "assets/gpt/sun06/cute.png",
+    "hero": [
+      235,
+      55,
+      552,
+      940
+    ],
+    "hero_box": [
+      850,
+      60,
+      150
+    ],
+    "diagram_title": "볼은 두 핀 사이로 빠져나가지 못해요",
+    "scale": 8,
+    "diagram_pad": 54,
+    "diagram_cx": 320,
+    "pin_crop": [
+      848,
+      365,
+      1016,
+      838
+    ],
+    "ball_crop": [
+      1080,
+      580,
+      1337,
+      840
+    ],
+    "pin_spacing_cm": 30.48,
+    "pin_w_cm": 12.11,
+    "pin_h_cm": 38.1,
+    "ball_d_cm": 21.83,
+    "gap_label": "핀 사이 틈 18.4cm",
+    "ball_label": "볼 지름 21.8cm",
+    "over_label": "양쪽으로 1.7cm씩 걸쳐요",
+    "cards_x": 590,
+    "card_cm_px": 28,
+    "window_cm": 3.46,
+    "cards": [
+      {
+        "draw": "boards",
+        "n": 4,
+        "board_cm": 2.7,
+        "win_from": 1,
+        "title": "레인 보드 약 1.3칸",
+        "sub": "보드 한 칸 약 2.7cm\n(레인 폭을 39칸으로 나눈 값)",
+        "bar_label": "3.5cm"
+      },
+      {
+        "draw": "coin",
+        "coin_cm": 2.65,
+        "title": "500원 동전보다 0.8cm 넓어요",
+        "sub": "500원 동전 지름 2.65cm",
+        "bar_label": "3.5cm"
+      }
+    ],
+    "todo": "나란히 선 두 핀이 남으면 두 핀 사이 한가운데를 겨눠 보세요.\n교재는 보드 한 칸을 반으로 나눠 겨눌 수 있게 연습하라고 해요.",
+    "source": "출처: 김창균 외 (2010). 체육지도자 훈련지도서: 볼링. 국민체육진흥공단 체육과학연구원, 12·110쪽\n규격: USBC 장비 규격집(2026), 볼 지름 최대 8.595in · 핀 지름 4.766in · 핀 간격 12in · 레인 폭 41.5in\n동전: 한국은행 주화 규격, 500원 지름 26.50mm"
+  },
+  "publish_date": "2026-12-27"
+}
