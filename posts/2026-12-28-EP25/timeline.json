@@ -1,0 +1,75 @@
+{
+ "shots": [
+  {
+   "name": "hook",
+   "start": 0.0,
+   "end": 5.6
+  },
+  {
+   "name": "four",
+   "start": 5.6,
+   "end": 9.2
+  },
+  {
+   "name": "path",
+   "start": 9.2,
+   "end": 13.807
+  },
+  {
+   "name": "chain",
+   "start": 13.807,
+   "end": 19.272
+  },
+  {
+   "name": "chain2",
+   "start": 19.272,
+   "end": 24.375
+  },
+  {
+   "name": "spot",
+   "start": 24.375,
+   "end": 31.19
+  },
+  {
+   "name": "wide",
+   "start": 31.19,
+   "end": 37.959
+  },
+  {
+   "name": "narrow",
+   "start": 37.959,
+   "end": 41.666
+  },
+  {
+   "name": "ten",
+   "start": 41.666,
+   "end": 48.698
+  },
+  {
+   "name": "spin",
+   "start": 48.698,
+   "end": 54.757
+  },
+  {
+   "name": "lefty",
+   "start": 54.757,
+   "end": 58.948
+  },
+  {
+   "name": "tip",
+   "start": 58.948,
+   "end": 64.638
+  },
+  {
+   "name": "limit",
+   "start": 64.638,
+   "end": 70.021
+  },
+  {
+   "name": "summary",
+   "start": 70.021,
+   "end": 75.621
+  }
+ ],
+ "total": 75.62
+}
