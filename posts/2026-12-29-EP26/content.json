@@ -1,0 +1,34 @@
+{
+  "format": "carousel",
+  "ep": 26,
+  "publish_date": "2026-12-29",
+  "kind": "연구 리뷰",
+  "topic": "볼·레인·장비 · USBC Bowling Technology Study 오일 흡수 연구: 볼 500개 넘게 흡수 시간 측정(10분 미만 29%·10~19분 49%·21분 이상 22%), 5인조 리그 시뮬레이션(에버리지 190 이상 10명, 사흘)에서 빨리 먹는 볼이 가장 많이 휘고 가장 많이 옮김, 2020.8.1 2:15 하한 규정",
+  "cover": {
+    "hook": "오일을 빨리 먹는 볼,\n자리를 *더 많이* 옮기게 할까요?",
+    "sub": "USBC 5인조 리그 실험 · 볼러 10명 · 사흘"
+  },
+  "character": "사람 4인방 중 동호인(질문·기록)·프로(이동·마른 수건 시범) + 볼 캐릭터 둘(손가락 구멍 3개가 눈·입: 오일을 빨리 먹는 볼 = 플럼 마젠타, 급하고 성급한 성격 / 천천히 먹는 볼 = 틸, 차분한 성격). 화풍: 손그림 잉크. 설정 시트 assets/characters/amateur.png · pro.png 를 refs 로 넣고, 본문은 표지를 refs 로 넣음. 동호인: 20대 중반 남성, 부스스한 검은 머리(삐친 머리 하나), 머스터드 노랑 반팔 볼링 셔츠(흰 깃), 연청 청바지 밑단 접음, 빨강·흰 볼링화, 머스터드 볼. 프로: 20대 후반 여성, 높은 포니테일 + 와인 헤어밴드, 와인 반팔 저지(소매 하늘색 줄), 검정 바지, 오른손 검정 손목 보호대, 검정·흰 볼링화, 남색 볼.",
+  "palette": {
+    "main": "#6A2C70",
+    "mark": "#FFF0A0",
+    "note": "플럼 + 레몬 (EP23 브론즈 + 연하늘과 다르게). 빨리 먹는 볼 = #9B2D6B, 천천히 먹는 볼 = #2E8C88"
+  },
+  "images": {
+    "generator": "GPT Image (image-gen.yml)",
+    "count": 6,
+    "dir": "assets/gpt/ep26",
+    "note": "표지 1장 → 본문 5장(옮겨 서는 동호인, 오일 먹는 두 볼, 옮겨 서는 프로, 마른 수건 프로, 기록하는 동호인). 재생성 없음."
+  },
+  "source": {
+    "citation": "USBC (2018). Bowling Technology Study Conclusion: Research Summary and Specification Updates. / USBC. Bowling Technology Study: Continued Research, Section II Five-Person League Simulation.",
+    "links": [
+      "https://images.bowl.com/bowl/media/legacy/internap/bowl/equipandspecs/pdfs/TechnologyStudy/2018BTSConclusion.pdf",
+      "https://images.bowl.com/bowl/media/legacy/internap/bowl/equipandspecs/pdfs/TechnologyStudy/BTS-ContinuedResearch.pdf",
+      "https://images.bowl.com/bowl/media/assets/usbc/equipment%20specs/26_231-26-march-es-manual.pdf"
+    ]
+  },
+  "caption": "BOWLING SCIENCE EP.26 | 연구 리뷰\n리그 후반에 자꾸 안쪽으로 옮겨 서게 될 때, 볼이 오일을 얼마나 빨리 빨아들이는지 알아 두세요\n\n리그 게임을 치다 보면 점점 안쪽으로 옮겨 서게 되는 경우가 있어요. 레인이 변해서일까요, 내 볼 때문일까요?\n\n오늘은 왜 이렇게 많이 옮겨야 하는지 헷갈리죠.\n\n미국볼링협회(USBC) 실험에서는 오일을 빨리 빨아들이는 볼을 쓴 날, 볼이 가장 많이 휘었고 볼러들도 가장 많이 옮겨 섰어요.\n\n볼 겉면(커버스톡)은 레인에 깔린 오일을 조금씩 빨아들여요. USBC는 볼이 오일을 빨아들이는 데 걸리는 시간(오일 흡수 시간)을 정해 둔 절차로 재요. 500개가 넘는 볼을 재 보니 29%는 10분이 안 걸렸고, 49%는 10~19분, 22%는 21분 이상 걸렸어요.\n\nUSBC는 에버리지 190 이상인 볼러 10명에게 5인조 팀 리그 방식으로 사흘 동안 게임을 치게 했어요. 첫날은 오일을 천천히 먹는 볼, 둘째 날은 빨리 먹는 볼, 셋째 날은 천천히 먹는 볼을 오일 양을 80%로 줄인 레인에서 썼어요.\n\n볼러마다 지공 배치는 같게 맞췄어요. 빨리 먹는 볼은 오일 흡수 시간이 4분 13초~10분 58초, 천천히 먹는 볼은 15분 7초~50분 37초였어요.\n\n빨리 먹는 볼이 가장 많이 휘었고, 볼러들이 가장 많이 옮겨 서야 했고, 레인 더 안쪽의 오일까지 줄어들었어요.\n\n사흘 평균으로 볼러들은 발 위치를 6보드 안쪽으로, 스폿(레인 위 화살표)은 약 4보드 왼쪽으로 옮겼어요(오른손 볼러 기준). 빨리 먹는 볼을 쓴 날은 발을 한 보드 더 안쪽으로 옮겼어요. 이 실험에서는 오일을 빨리 먹는 볼일수록 서는 자리가 더 안쪽으로 밀렸다는 뜻이에요.\n\nUSBC는 레인 오일 양이 40년 동안 거의 세 배로 늘었다고 짚었어요. 그리고 오일을 빨리 먹는 볼 때문에 패턴이 대회 내내 설계대로 버티기 어렵다고 봤어요.\n\n그래서 2020년 8월 1일부터 오일 흡수 시간이 2분 15초보다 짧은 볼은 USBC 승인을 받을 수 없어요. 이미 나온 볼은 계속 쓸 수 있어요. 2019년 8월 1일부터는 USBC 공인 시합 중에 마른 수건으로만 볼을 닦을 수 있어요.\n\nUSBC는 이 규정으로 볼러들이 몇 보드 더 바깥에서 시작하고 패턴이 조금 더 오래 버틸 거라고 봤어요.\n\n그러니 리그에서 게임마다 발 위치와 스폿을 몇 보드 옮겼는지 적어 보세요. 볼을 바꾼 날과 비교하면 볼에 따라 옮기는 폭이 보여요. 시합 중에는 액체 클리너 대신 마른 수건으로 닦고, 클리너는 시합 전이나 후에 쓰면 돼요.\n\n다만 볼러 10명, 모두 에버리지 190 이상이었어요. 볼을 날마다 바꿔서 날짜에 따른 차이가 섞였을 수 있고, 보고서에 통계 검정 결과는 없어요. 모든 볼은 정적 무게(볼 무게가 한쪽으로 쏠린 정도)를 늘린 상태였어요. 흡수 시간을 재는 자세한 절차는 보고서와 규격집에 나와 있지 않아요.\n\n출처: USBC (2018). Bowling Technology Study Conclusion: Research Summary and Specification Updates. / USBC. Bowling Technology Study: Continued Research, Section II Five-Person League Simulation.\n\n#볼링 #볼링사이언스 #볼링공 #오일패턴 #레인오일 #USBC #볼링규정 #볼링레슨 #앤볼 #Enbowl\n",
+  "style": "card-v2-2d",
+  "note": "카드 9장. scripts/cards/ep26.py 로 생성."
+}
