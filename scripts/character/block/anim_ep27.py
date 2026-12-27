@@ -38,7 +38,13 @@ def back(x):
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-W.alley()
+SET = os.environ.get("SET") or tl.get("set", "white")      # white(기본 볼링장) / hall(대청마루) / yard(한옥 마당)
+if SET == "white":
+    W.alley()
+    HK = None
+else:
+    import hanok
+    HK = hanok.hanok(SET)
 
 
 def _cover():
@@ -53,7 +59,7 @@ def _cover():
     return out
 
 
-COVER = _cover()
+COVER = HK["cover"] if HK else _cover()
 for dx in (-2, 2):
     D.pin_set_hd(dx * 1.0, tag=f"n{dx}")
 PF = [F.PinFolk(i) for i in range(10)]
@@ -86,9 +92,12 @@ rnd = random.Random(5); CONF = []
 for i in range(130):
     c = rnd.choice([(255, 90, 90), (255, 214, 60), (90, 200, 130), (90, 160, 255), (255, 140, 40), (230, 110, 200)])
     o = W.box(HIDE, (.030, .018, .002), c, 0, .6); CONF.append((o, [rnd.uniform(-1, 1) for _ in range(8)]))
-W.lights_world()
+if not HK:
+    W.lights_world()
 key = bpy.data.lights.new("pinkey", "AREA"); key.size = 1.6; key.energy = 26; key.color = (1, .95, .86)
 KEY = bpy.data.objects.new("pinkey", key); W.coll().objects.link(KEY)
+if HK:
+    key.energy = HK["key"]
 KEY.location = (.7, L - 3.2, 2.3); KEY.rotation_mode = "QUATERNION"; KEY.rotation_quaternion = (Vector((CX, CY, .2)) - KEY.location).to_track_quat("-Z", "Y")
 sc = W.setup_render(int(os.environ.get("RW", 1080)), int(os.environ.get("RH", 1920)), int(os.environ.get("SPP", 20)))
 CAM = W.camera(35); CAM.data.clip_start = .02

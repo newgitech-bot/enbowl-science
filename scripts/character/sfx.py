@@ -307,6 +307,17 @@ def shuffle():
         out[a:a + m] += s[:len(out) - a] * rng.uniform(.15, .28)
     return out
 
+def strike9():
+    """와장창 (10번 핀만 남음): pinsound.py 의 물리 기반 합성"""
+    import pinsound; return pinsound.strike(3, True) * .95
+
+def strike10():
+    import pinsound; return pinsound.strike(3) * .95
+
+def topple():
+    """핀 하나가 콰당 넘어져 구르는 소리"""
+    import pinsound; return pinsound.topple() * .85
+
 DUR_KINDS = ("slide", "dryer", "gutter", "crowd", "clap", "cheer")
 
 def load_voice(path):

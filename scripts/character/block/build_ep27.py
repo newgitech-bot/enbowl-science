@@ -38,9 +38,9 @@ for a, b, tx, x, y, tail, vo, kd in talk:
 ev += [["gong", V + .02, .8], ["whoosh", V + 2.55, .5], ["whoosh", V + 4.2, .6], ["thud", V + 4.82, .5], ["thud", V + 5.32, .5],
        ["whoosh", O, .5], ["sparkle", O + 1.5, .6], ["whoosh", O + 2.0, .4], ["drip", O + 2.15, .9], ["drip", O + 3.2, .7], ["whoosh", O + 3.95, .5], ["chime", O + 5.4, .35],
        ["thud", H + .15, .35], ["thud", H + .48, .35], ["thud", H + .80, .4], ["whoosh", H + 1.0, .5], ["roll", H + 1.35, 1.75, 1.0], ["heartbeat", H + 1.65, .7], ["heartbeat", H + 2.35, .8],
-       ["pin_crash", H + 3.10, 1.0], ["boing", H + 3.75, .7], ["boing", H + 4.15, .5],
+       ["strike9", H + 3.10, 1.1], ["boing", H + 3.75, .7], ["boing", H + 4.15, .5],
        ["cricket", A + .05, .8], ["boing", A + .35, .35],
-       ["shuffle", B + .05, .9], ["thud", B + .98, .7], ["gong", B + 1.0, .9], ["drip", B + 2.3, .9], ["pyong", B + 3.2, .6], ["slide", B + 4.18, .25, .8], ["thud", B + 4.42, .9], ["clack", B + 4.42, .9],
+       ["shuffle", B + .05, .9], ["thud", B + .98, .7], ["gong", B + 1.0, .9], ["drip", B + 2.3, .9], ["pyong", B + 3.2, .6], ["slide", B + 4.18, .25, .8], ["topple", B + 4.42, 1.1],
        ["pop", B + 4.70, .5], ["cheer", B + 4.72, 2.4, .9], ["sparkle", B + 4.8, .8], ["whoosh", E, .5], ["gong", E + .95, .8], ["pop", E + 1.1, .4], ["chime", E + 1.95, .6], ["clap", E + 3.9, 1.9, .55], ["sparkle", E + 3.9, .7]]
 ev = [[e[0], round(e[1], 3)] + e[2:] for e in ev]
 
