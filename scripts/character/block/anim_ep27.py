@@ -237,7 +237,7 @@ def frame(f):
             BALL.location = hd if t < .94 else (hd0(t))
             for p in PF:
                 p.set_face("wow")
-            look((1.15, -4.6 + 1.2 * u, .38), (.12, -1.3 + 1.9 * u, .62), 24, roll=7 + whip(tc, -14))
+            look((1.45, -5.3 + 1.7 * u, .40), (.10 + .10 * u, -3.0 + 3.3 * u, .70), 25, roll=7 + whip(tc, -14))
         elif c == 1:                                # 볼 뒤를 따라감, 비명
             u = tc / 1.75; y = 7.5 + (L - .86 - .20 - 7.5) * u; x = .30 * math.sin(math.pi * min(1, u * .92 + .02)) * 1.0 + .06
             BALL.location = (x, y, .15); BALL.rotation_euler = (-(y / .15), .5, 0)
@@ -265,9 +265,9 @@ def frame(f):
             else:
                 u = smooth((t - .30 - .03 * i) / .36); p.reset((x0 + (x1 - x0) * (.5 + .5 * u), L - .86 + y0 + (y1 - y0) * (.5 + .5 * u), .03 * abs(math.sin(t * 30 + i)) * (u < 1)))
                 b = smooth((t - .74) / .26); nod = .10 * math.sin(math.pi * min(1, max(0, (t - 2.0) / .5))) ; p.bow(max(0, b - nod)); p.set_face("happy")
-                if t > 4.55:                         # 스트라이크! 모두 벌떡 만세
-                    g = back((t - 4.55 - .02 * i) / .3); p.bow(max(0, 1 - g)); j = abs(math.sin((t - 4.6) * 9 + i * .5)); p.root.location.z = .11 * j * (t > 4.7); 
-                    if t > 4.72:
+                if t > 4.72:                         # 스트라이크! 모두 벌떡 만세
+                    g = back((t - 4.74 - .02 * i) / .3); p.bow(max(0, 1 - g)); j = abs(math.sin((t - 4.6) * 9 + i * .5)); p.root.location.z = .11 * j * (t > 4.90)
+                    if t > 4.92 + .02 * i:
                         p.reset(p.root.location.copy()); p.arms(130, 130); p.set_face("happy")
         p = PF[9]; p.reset(TEN); p.arms(8, 8)
         if t < 3.1:
@@ -275,22 +275,22 @@ def frame(f):
             p.set_face("wow" if 1.0 < t < 1.5 else "nerv"); p.root.rotation_euler = (0, 0, R(lk)); p.squash(1 + .12 * math.exp(-max(0, t - 1.0) * 7) * (t > 1.0))
         elif t < 3.9:
             p.set_face("wow" if t < 3.75 else "happy"); p.root.location.z = .10 * math.sin(math.pi * min(1, (t - 3.15) / .28)) if t > 3.15 else 0; p.arms(60, 60)
-        elif t < 4.55:                               # 꾸벅 … 하다가 콰당
-            u = (t - 3.92) / .50; k = .22 * smooth(u / .45) if u < .45 else .22 + .78 * min(1, ((u - .45) / .55)) ** 2.4
+        elif t < 4.72:                               # 꾸벅 … 하다가 콰당
+            u = (t - 3.86) / .56; k = .34 * smooth(u / .42) if u < .60 else .34 + .66 * min(1, ((u - .60) / .40)) ** 2.0
             p.bow(max(0, k)); p.set_face("happy" if u < .5 else "wow")
             if u > 1:
-                p.squash(1); p.root.location.z = .03 * abs(math.sin((t - 4.42) * 24)) * math.exp(-(t - 4.42) * 14)
+                p.squash(1); p.root.location.z = .05 * abs(math.sin((t - 4.42) * 22)) * math.exp(-(t - 4.42) * 9)
         else:
-            g = back((t - 4.6) / .3); p.bow(max(0, 1 - g))
-            if t > 4.78:
+            g = back((t - 4.78) / .3); p.bow(max(0, 1 - g))
+            if t > 4.96:
                 p.reset(TEN); p.root.location.z = .13 * abs(math.sin((t - 4.6) * 9)); p.arms(130, 130); p.set_face("happy")
-        if t > 4.42:
-            confetti(t - 4.42, (.05, L - .75), .85, 1.15)
-        c, tc = cut(t, [3.08, 4.42])
+        if t > 4.70:
+            confetti(t - 4.70, (.05, L - .75), .85, 1.15)
+        c, tc = cut(t, [3.08, 4.70])
         if c == 0:
             u = smooth(t / 3.0); look((-.25 + .2 * u, L - 3.55, 1.38 - .1 * u), (.04, L - .86, .10), 41, roll=whip(tc, -6))
         elif c == 1:
-            look((.72, L - 2.35, .50), (.30, L - .55, .22), 42, roll=3 + whip(tc, 10))
+            look((.80, L - 2.35, .52), (.36, L - .60, .20), 46, roll=3 + whip(tc, 10))
         else:
             look((.05, L - 3.45, .75), (.04, L - .62, .36), 42, roll=whip(tc, -8))
     else:                                            # 다 같이 세배

@@ -23,15 +23,15 @@
   {
    "name": "bow",
    "start": 18.9,
-   "end": 24.5
+   "end": 24.9
   },
   {
    "name": "summary",
-   "start": 24.5,
-   "end": 30.1
+   "start": 24.9,
+   "end": 30.5
   }
  ],
- "total": 30.1,
+ "total": 30.5,
  "talk": [
   {
    "start": 0.55,

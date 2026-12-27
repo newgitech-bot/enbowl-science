@@ -6,7 +6,7 @@ from pathlib import Path
 
 P = Path(sys.argv[1] if len(sys.argv) > 1 else "posts/2026-12-30-EP27")
 CPS = 13.0
-shots = [("vow", 5.7), ("omen", 5.8), ("throw", 4.6), ("alone", 2.8), ("bow", 5.6), ("summary", 5.6)]
+shots = [("vow", 5.7), ("omen", 5.8), ("throw", 4.6), ("alone", 2.8), ("bow", 6.0), ("summary", 5.6)]
 t = 0; TL = []
 for n, d in shots:
     TL.append(dict(name=n, start=round(t, 3), end=round(t + d, 3))); t += d
@@ -40,8 +40,8 @@ ev += [["gong", V + .02, .8], ["whoosh", V + 2.55, .5], ["whoosh", V + 4.2, .6],
        ["thud", H + .15, .35], ["thud", H + .48, .35], ["thud", H + .80, .4], ["whoosh", H + 1.0, .5], ["roll", H + 1.35, 1.75, 1.0], ["heartbeat", H + 1.65, .7], ["heartbeat", H + 2.35, .8],
        ["pin_crash", H + 3.10, 1.0], ["boing", H + 3.75, .7], ["boing", H + 4.15, .5],
        ["cricket", A + .05, .8], ["boing", A + .35, .35],
-       ["shuffle", B + .05, .9], ["thud", B + .98, .7], ["gong", B + 1.0, .9], ["drip", B + 2.3, .9], ["pyong", B + 3.2, .6], ["slide", B + 3.95, .5, .8], ["thud", B + 4.42, .9], ["clack", B + 4.42, .9],
-       ["cheer", B + 4.55, 2.4, .9], ["sparkle", B + 4.6, .8], ["whoosh", E, .5], ["gong", E + .95, .8], ["pop", E + 1.1, .4], ["chime", E + 1.95, .6], ["clap", E + 3.9, 1.9, .55], ["sparkle", E + 3.9, .7]]
+       ["shuffle", B + .05, .9], ["thud", B + .98, .7], ["gong", B + 1.0, .9], ["drip", B + 2.3, .9], ["pyong", B + 3.2, .6], ["slide", B + 4.18, .25, .8], ["thud", B + 4.42, .9], ["clack", B + 4.42, .9],
+       ["pop", B + 4.70, .5], ["cheer", B + 4.72, 2.4, .9], ["sparkle", B + 4.8, .8], ["whoosh", E, .5], ["gong", E + .95, .8], ["pop", E + 1.1, .4], ["chime", E + 1.95, .6], ["clap", E + 3.9, 1.9, .55], ["sparkle", E + 3.9, .7]]
 ev = [[e[0], round(e[1], 3)] + e[2:] for e in ev]
 
 
@@ -52,14 +52,14 @@ def dump(name, x):
 dump("timeline.json", {"shots": TL, "total": TOTAL,
                        "talk": [dict(start=a, end=round(a + .08 + len(clean(tx)) / CPS, 3), who=vo) for a, b, tx, x, y, tl, vo, kd in talk]})
 dump("audio.json", {"duration": TOTAL, "bgm_style": "gugak", "bgm_seed": 27, "bgm_db": -9, "gain_db": 4.5,
-                    "bgm_cuts": [[round(H + 1.35, 3), round(H + 3.05, 3)], [round(H + 3.2, 3), round(B + .95, 3)], [round(B + 2.95, 3), round(B + 4.42, 3)]], "events": ev})
+                    "bgm_cuts": [[round(H + 1.35, 3), round(H + 3.05, 3)], [round(H + 3.2, 3), round(B + .95, 3)], [round(B + 2.95, 3), round(B + 4.70, 3)]], "events": ev})
 dump("content.json", {
     "format": "reel", "style": "block-character", "ep": 27, "publish_date": "2026-12-30", "kind": "새해 인사", "thumb_offset_ms": int((B + 2.4) * 1000),
     "overlay": {"frames": round(TOTAL * 24), "caption_style": "stroke", "subtitles": [], "cover_t": B + 2.4,
-                "captions": [{"start": V + .1, "end": V + 2.5, "text": "새해 첫날, *핀들의 다짐*"}, {"start": B + 4.45, "end": E, "text": "*스트라이크!*"}],
+                "captions": [{"start": V + .1, "end": V + 2.5, "text": "새해 첫날, *핀들의 다짐*"}, {"start": B + 4.72, "end": E, "text": "*스트라이크!*"}],
                 "thoughts": [dict(start=round(a, 3), end=round(b, 3), text=tx, x=x, y=y, kind=kd, tail=tl, type=CPS, px=6 if len(clean(tx)) < 13 else 5)
                              for a, b, tx, x, y, tl, vo, kd in talk],
-                "sparkles": [{"start": round(B + 4.6, 3), "x": 540, "y": 700}, {"start": round(E + 3.9, 3), "x": 540, "y": 800}],
+                "sparkles": [{"start": round(B + 4.8, 3), "x": 540, "y": 700}, {"start": round(E + 3.9, 3), "x": 540, "y": 800}],
                 "greet": [{"start": round(E + 1.1, 3), "text": "2026년도 수고 많으셨어요", "size": 58, "y": 245},
                           {"start": round(E + 1.95, 3), "text": "*2027*년 새해 복 많이 받으세요", "size": 80, "y": 332}]}})
 print(TOTAL, S)
