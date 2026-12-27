@@ -18,5 +18,5 @@ dump("audio.json", {"track": "epic", "duration": TOTAL, "crest": CREST, "hit": H
 dump("content.json", {
     "format": "reel", "style": "sunrise-ball", "ep": 27, "publish_date": "2026-12-30", "kind": "새해 인사", "thumb_offset_ms": 15800,
     "overlay": {"frames": round(TOTAL * 24), "caption_style": "stroke", "captions": [], "subtitles": [], "cover_t": 15.8,
-                "greet": [{"start": 17.9, "text": "2026년도 수고 많으셨어요", "size": 58, "y": 215},
+                "greet": [{"start": 18.33, "text": "2026년도 수고 많으셨어요", "size": 58, "y": 215},
                           {"start": HIT + 6.667, "text": "*2027*년 새해 복 많이 받으세요", "size": 80, "y": 312}]}})

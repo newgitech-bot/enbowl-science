@@ -410,13 +410,13 @@ def shot_state(t):
         k = tt / (T_CREST - s["start"])                       # 1 = 꼭대기
         y0 = YC - 395
         y = y0 + (YC - y0) * (k * .82 + .18 * k * k if k < 1 else 1 + (k - 1) * 1.18)
-        z = float(np.interp(y, PYS, PENV)) + 13 + 16 * smooth((k - .8) / .5) + 10 * smooth((k - 1) / .3)
+        z = float(np.interp(min(y, YC), PYS, PENV)) + 13 + 16 * smooth((k - .8) / .5) + 10 * smooth((k - 1) / .3)
         z = max(z, 8)
         x = 10 * math.sin(tt * .5)
         pit = 25 - 6 * smooth(k / .6) - 25 * smooth((k - .74) / .42)      # 처음엔 벽을 올려다보다가 넘으며 수평으로
         cam = (x, y, z); tgt = (x * .4, y + 300, z + 300 * math.tan(R(pit))); lens = 21 + 5 * smooth((k - .9) / .4)
         roll = 5 * math.sin(tt * .6)
-        ang = math.atan2(PCOL.max() - z - 4, max(YC - y, 60.0))             # 능선 바로 뒤에서 빛이 새어 나오게
+        ang = math.atan2(PCOL.max() - z - 4, max(YC - y, 60.0)) if y < YC else 0.0             # 능선 바로 뒤에서 빛이 새어 나오게
         sun = A([.06, 1, max(.045, math.tan(max(0, ang)) + .02)])
         L["world"] = L["world"] * 2.0; L["glow"] = L["glow"] * 1.25
         cl.update(S=230.0, zt=44.0, zb=-50, sig=.05)
@@ -432,12 +432,14 @@ def shot_state(t):
         sun = A([10, D, zc + 40]) - A(cam)
         cl.update(S=210.0, zt=62.0, zb=-70, sig=.05); L["haze"] = .00011; L["exp"] *= .80; L["cloudk"] = .42
     else:
-        k = smoother(tt / (dur * .80)) * .94 + .06 * u                      # 뒤로, 위로
+        x = min(1.0, (tt + .25) / (dur * .82)); k = (1 - (1 - x) ** 2.6) * .95 + .05 * u                      # 뒤로, 위로
         back = 5.5 + 23.5 * k; up = 2.0 + 5.0 * k
         cam = (SPX + 1.3 + 1.6 * k, SPY - back, SPZ + up)
         lens = 80 - 45 * k
         D = 9000.0; r = D * .168; zc = SPZ + D * math.tan(R(5.0 + 1.7 * smooth(u)))
-        aim = R(6.2 - 4.6 * k)
+        # 볼 윗선이 화면 y 330 → 500 으로 내려오게 (위쪽은 인사 문구 자리)
+        ytop = 330 + 170 * k
+        aim = math.atan2(zc - cam[2], D) + math.asin(.168) - math.atan((960 - ytop) / 960 * 18 / lens)
         tgt = (cam[0] + (-.030 - .035 * k) * 100 * 1.0 + 3.2, cam[1] + 100, cam[2] + 100 * math.tan(aim)); roll = 0
         set_ball((-60, D, zc), r, 2 + 2.0 * tt, 5, .98, 0, zc - r * 1.02, zc - r * .25, L)
         sun = A([-60, D, zc + r * .3]) - A(cam)
