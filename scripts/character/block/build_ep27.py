@@ -1,5 +1,5 @@
 """EP.27 새해 인사 '핀들의 세배': timeline.json · content.json · audio.json.
-목소리 없음. 말풍선은 한 글자씩 나오고(compose 의 type), 글자마다 옹알이 소리(sfx 의 babble)가 난다."""
+목소리 없음. 말풍선은 한 글자씩 나오고(compose 의 type), 꼬마 말투 옹알이(babble.py)가 같이 난다."""
 import json
 import sys
 from pathlib import Path
@@ -33,8 +33,8 @@ def clean(s):
 
 
 ev = []
-for a, b, tx, x, y, tail, vo, kd in talk:
-    ev.append(["babble", round(a + .08, 3), clean(tx), vo, CPS])
+for i, (a, b, tx, x, y, tail, vo, kd) in enumerate(talk):      # B안 꼬마 말투 (scripts/character/babble.py 로 만든 소리, 2026-12-28 준서님 선택)
+    ev.append(["voice", round(a + .08, 3), f"{P.as_posix()}/babble/{i:02d}.wav"])
 ev += [["gong", V + .02, .8], ["whoosh", V + 2.55, .5], ["whoosh", V + 4.2, .6], ["thud", V + 4.82, .5], ["thud", V + 5.32, .5],
        ["whoosh", O, .5], ["sparkle", O + 1.5, .6], ["whoosh", O + 2.0, .4], ["drip", O + 2.15, .9], ["drip", O + 3.2, .7], ["whoosh", O + 3.95, .5], ["chime", O + 5.4, .35],
        ["thud", H + .15, .35], ["thud", H + .48, .35], ["thud", H + .80, .4], ["whoosh", H + 1.0, .5], ["roll", H + 1.35, 1.75, 1.0], ["heartbeat", H + 1.65, .7], ["heartbeat", H + 2.35, .8],

@@ -39,10 +39,13 @@ def segments(x, sr, gap=.09, th=.035):
     return [(a, b) for a, b in o if b - a > sr * .05]
 
 
-def bank(root, voice="neural"):
+def bank(root, voice="neural", only=None):
     out = {}
     for f in sorted(glob.glob(f"{root}/babble-{voice}/narration/*syl_*.wav")):
-        x, sr = rd(f); chars = f.split("syl_")[1][:-4]; seg = segments(x, sr)
+        chars = f.split("syl_")[1][:-4]
+        if only and only not in chars:
+            continue
+        x, sr = rd(f); seg = segments(x, sr)
         assert len(seg) == len(chars), (f, len(seg))
         for c, (a, b) in zip(chars, seg):
             out[c] = x[max(0, a - int(.004 * sr)):b]
@@ -116,15 +119,33 @@ def say_A(text, who, cps, bk, sr, r):
     return out
 
 
+def tidy(x, sr, gap=.14):
+    """앞뒤의 숨소리·빈틈을 자르고, 문장 중간의 긴 쉼은 gap 초로 줄인다."""
+    seg = segments(x, sr, .06, .09); out = []
+    for k, (a, b) in enumerate(seg):
+        a = max(0, a - int(.012 * sr)); b = min(len(x), b + int(.025 * sr))
+        if k:
+            out.append(np.zeros(int(min(gap, max(0, (a - prev) / sr)) * sr)))
+        out.append(x[a:b]); prev = b
+    return np.concatenate(out)
+
+
+def line_voice(root, v, idx, text):
+    """문장 음성. 너무 짧은 감탄사(...아!)는 합성이 비어 나올 때가 있어 글자별 음성에서 가져온다."""
+    if len([c for c in text if "가" <= c <= "힣"]) == 1:
+        bk, sr = bank(root, v, only=text.strip(".!~ ")); return bk[text.strip(".!~ ")], sr
+    x, sr = rd(glob.glob(f"{root}/babble-{v}/narration/*line{idx}.wav")[0]); return tidy(x, sr), sr
+
+
 def say_B(idx, text, who, cps, root, r):
-    base, fs, wob, vo = CAST[who]; lim = max(.55, len(text) / cps * 1.32); out = np.zeros(int(SR * (lim + .5)))
-    for v, det, k, dl, g in (((vo, 0, 1, 0, 1.0),) if who != "crowd" else (("leda", 0, 1, 0, .8), ("aoede", -3, .94, .018, .6), ("puck", 3, 1.08, .030, .5))):
-        x, sr = rd(glob.glob(f"{root}/babble-{v}/narration/*line{idx}.wav")[0]); s = segments(x, sr, .5, .03); x = x[s[0][0]:s[-1][1]]; f0, sp, ap = world(x, sr)
-        n = int(min(lim, len(x) / sr) / .002); q = np.linspace(0, len(f0) - 1, n).astype(int); vv = f0[f0 > 0]
-        if len(vv) < 8:                       # 너무 짧은 감탄사는 유성음을 못 찾으니 통째로 울림 처리
-            f0 = np.full(len(f0), 220.0); vv = f0
-        m = np.exp(np.log(vv).mean())
-        t = hz(base + det + 1); g0 = np.where(f0[q] > 0, t * (np.maximum(f0[q], 1) / m) ** 1.35, 0) * (1 + wob * np.sin(np.arange(n) * .002 * 2 * np.pi * 9))
+    base, fs, wob, vo = CAST[who]; lim = max(.42, len(text) / cps * 1.32); out = np.zeros(int(SR * (lim + .5))); cast = ((vo, 0, 1, 0, 1.0),) if who != "crowd" else (("leda", 0, 1, 0, .8), ("aoede", -3, .94, .018, .6), ("puck", 3, 1.08, .030, .5))
+    T = None
+    for v, det, k, dl, g in cast:
+        x, sr = line_voice(root, v, idx, text); f0, sp, ap = world(x, sr); T = T or min(lim, len(x) / sr)      # 합창은 길이를 맞춘다
+        n = int(T / .002); q = np.linspace(0, len(f0) - 1, n).astype(int); vv = f0[f0 > 0]; assert len(vv) > 20, (text, v, "목소리가 비어 있음")
+        m = np.exp(np.log(vv).mean()); t = hz(base + det + 1); g0 = np.where(f0[q] > 0, t * (np.maximum(f0[q], 1) / m) ** 1.35, 0) * (1 + wob * np.sin(np.arange(n) * .002 * 2 * np.pi * 9))
+        if n * .002 < .45:                        # 감탄사는 끝을 올려 깜짝 놀라게
+            g0 = g0 * 2 ** (np.linspace(-1, 4, n) / 12)
         y = synth(np.clip(g0, 0, 1050), warp(sp[q], fs * k), warp(ap[q], fs * k), sr); y = y / np.sqrt((y ** 2).mean()) * .15; a = int(SR * dl); out[a:a + len(y)] += y[:len(out) - a] * g
     return out
 

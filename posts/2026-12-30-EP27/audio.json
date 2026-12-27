@@ -21,74 +21,54 @@
  ],
  "events": [
   [
-   "babble",
+   "voice",
    0.63,
-   "올해 우리의 목표는!",
-   "leader",
-   13.0
+   "posts/2026-12-30-EP27/babble/00.wav"
   ],
   [
-   "babble",
+   "voice",
    2.78,
-   "올해는 절대...",
-   "leader",
-   13.0
+   "posts/2026-12-30-EP27/babble/01.wav"
   ],
   [
-   "babble",
+   "voice",
    4.43,
-   "안 넘어진다!!",
-   "crowd",
-   13.0
+   "posts/2026-12-30-EP27/babble/02.wav"
   ],
   [
-   "babble",
+   "voice",
    6.08,
-   "새해 첫 볼링이다~!",
-   "enbowl",
-   13.0
+   "posts/2026-12-30-EP27/babble/03.wav"
   ],
   [
-   "babble",
+   "voice",
    7.88,
-   "어... 저분 오늘 쳐요?",
-   "nerv",
-   13.0
+   "posts/2026-12-30-EP27/babble/04.wav"
   ],
   [
-   "babble",
+   "voice",
    9.83,
-   "난 원래 잘 안 넘어짐ㅎㅎ",
-   "smug",
-   13.0
+   "posts/2026-12-30-EP27/babble/05.wav"
   ],
   [
-   "babble",
+   "voice",
    13.33,
-   "잠깐만요오오!!",
-   "crowd",
-   13.0
+   "posts/2026-12-30-EP27/babble/06.wav"
   ],
   [
-   "babble",
+   "voice",
    16.88,
-   "봤지? 난 안 넘어...",
-   "smug",
-   13.0
+   "posts/2026-12-30-EP27/babble/07.wav"
   ],
   [
-   "babble",
+   "voice",
    20.13,
-   "새해 복 많이 받으세요~!",
-   "crowd",
-   13.0
+   "posts/2026-12-30-EP27/babble/08.wav"
   ],
   [
-   "babble",
+   "voice",
    22.13,
-   "...아!",
-   "smug",
-   13.0
+   "posts/2026-12-30-EP27/babble/09.wav"
   ],
   [
    "gong",
