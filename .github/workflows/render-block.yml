@@ -55,7 +55,8 @@ jobs:
           tl=json.load(open('$POST/timeline.json'))
           n=round(tl['total']*24)
           s0=round([s for s in tl['shots'] if s['name']=='summary'][0]['start']*24)
-          fr=[f for f in range(n) if f<s0 or (f-s0)%2==0]
+          full=json.load(open('$POST/render.json')).get('full_fps')   # 정리 카드가 아닌 마지막 장면은 24fps 그대로
+          fr=[f for f in range(n) if full or f<s0 or (f-s0)%2==0]
           print(','.join(map(str,fr[${{ matrix.part }}::20])))")
           python scripts/character/block/${{ needs.find.outputs.anim }} $POST/timeline.json frames "$FR"
       - uses: actions/upload-artifact@v4

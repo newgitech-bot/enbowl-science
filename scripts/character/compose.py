@@ -1,7 +1,7 @@
 """3D 프레임 위에 자막·그래픽을 얹어 릴스 mp4 로 합성."""
 import json, sys, subprocess, math
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from brand import font, ORANGE, WHITE, DARK, PEACH
 
@@ -112,7 +112,7 @@ def sub_y(spec, s, e, h):
 PIX_FONT = str(Path(__file__).resolve().parents[2] / "fonts" / "Galmuri11-Bold.ttf")
 
 
-def thought(text, size=50, kind="think", tail="left", px=5):
+def thought(text, size=50, kind="think", tail="left", px=5, vis=None):
     """픽셀 말풍선 (2026-12-06 준서님: 생각·대사 모두 픽셀 말풍선).
     kind: think(생각: 꼬리가 작은 네모 2개) / say(대사: 계단식 삼각 꼬리). tail: left / right (꼬리 방향).
     작은 캔버스에 갈무리11(픽셀 글꼴, OFL) 로 그린 뒤 px 배 최근접 확대. *강조* 는 주황."""
@@ -161,6 +161,8 @@ def thought(text, size=50, kind="think", tail="left", px=5):
                     px_(x0 + xx, y0 + yy, INK if edge else FILL)
     x = 7
     for p_, hl in segs:
+        if vis is not None:                   # 한 글자씩 나오는 말풍선: vis 글자까지만
+            p_, vis = p_[:max(0, vis)], vis - len(p_)
         d.text((x, 3), p_, font=f, fill=(255, 114, 0, 255) if hl else INK)
         x += d.textlength(p_, font=f)
     return im.resize((cw * px, ch * px), Image.NEAREST)
@@ -223,6 +225,25 @@ def stage_pill(text, size=32):
     d.rounded_rectangle((0, 0, img.width - 1, img.height - 1), img.height // 2, fill=(16, 18, 30, 150))
     d.text((24, img.height / 2), text, font=f, fill=WHITE, anchor="lm")
     return img
+
+def greet_line(text, size, maxw=940):
+    """인사 문구 한 줄: 흰 글자 + 남색 테두리 + 부드러운 그림자, *강조* 는 노랑 (EP.27 새해 인사)."""
+    tmp = ImageDraw.Draw(Image.new("RGB", (1, 1))); segs = rich_lines(text)[0]
+    while True:
+        f = font("Black", size); w = sum(tmp.textlength(p, font=f) for p, _ in segs)
+        if w <= maxw: break
+        size -= 1
+    sw = max(5, int(size * 0.11)); pad = 40
+    im = Image.new("RGBA", (int(w) + pad * 2, int(size * 1.3) + pad * 2), (0, 0, 0, 0))
+    sh = Image.new("RGBA", im.size, (20, 16, 44, 0))
+    for lay, off in ((sh, 6), (im, 0)):
+        d = ImageDraw.Draw(lay); x = pad
+        for p, hl in segs:
+            c = (20, 16, 44, 150) if lay is sh else (255, 214, 60) if hl else WHITE
+            d.text((x, pad + off), p, font=f, fill=c, stroke_width=sw, stroke_fill=(20, 16, 44, 150) if lay is sh else (32, 30, 58))
+            x += d.textlength(p, font=f)
+        if lay is sh: sh = sh.filter(ImageFilter.GaussianBlur(9))
+    return Image.alpha_composite(sh, im)
 
 def chip(text, size=46, bg=ORANGE, fg=WHITE):
     f = font("Bold", size)
@@ -327,12 +348,18 @@ def render(spec, frames_dir, out):
     thoughts = [(c["start"], c["end"], thought(c["text"], kind=c.get("kind", "think"), tail=c.get("tail", "left"),
                                                 px=c.get("px", 5)), c.get("x", W / 2), c.get("y", 1150))
                 for c in spec.get("thoughts", [])]
+    typed = {}                              # "type": 초당 글자 수 → 글자 수별 그림을 미리 만든다
+    for j, c in enumerate(spec.get("thoughts", [])):
+        if c.get("type"):
+            typed[j] = (c["type"], [thought(c["text"], kind=c.get("kind", "think"), tail=c.get("tail", "left"), px=c.get("px", 5), vis=v)
+                                    for v in range(len(c["text"].replace("*", "")) + 1)])
     stages = [(c["start"], c["end"], stage_pill(c["text"], c.get("size", 32))) for c in spec.get("stage", [])]
+    greets = [(c["start"], greet_line(c["text"], c.get("size", 80)), c["y"]) for c in spec.get("greet", [])]   # 끝까지 남는 인사 문구
     n = spec["frames"]
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
            "-r", str(FPS), "-i", "-", "-i", AUDIO, "-shortest",
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p",
-           "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out]
+           "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for i in range(n):
         t = i / FPS
@@ -347,12 +374,18 @@ def render(spec, frames_dir, out):
             if s <= t < e:
                 k = min(ease((t - s) / 0.25), ease((e - t) / 0.2))
                 paste(fr, im, (W - im.width) / 2, 270, k, rise=0)
+        for s, im, y in greets:      # 천천히 떠오르며 또렷해짐
+            if t >= s:
+                k = min(1.0, (t - s) / 0.9); k = k * k * (3 - 2 * k)
+                paste(fr, im, (W - im.width) / 2, y - 40, k, rise=26)
         for s, e, im in stages:
             if s <= t < e:
                 k = min(ease((t - s) / 0.25), ease((e - t) / 0.2))
                 paste(fr, im, (W - im.width) / 2, spec.get("stage_y", 390), k, rise=0)
-        for s, e, im, x, y in thoughts:
+        for j, (s, e, im, x, y) in enumerate(thoughts):
             if s <= t < e:
+                if j in typed:
+                    im = typed[j][1][max(0, min(len(typed[j][1]) - 1, int((t - s - 0.08) * typed[j][0]) + 1))]
                 a = (t - s) / 0.18
                 sc = 1.0 if a >= 1 else max(0.05, 0.6 + 0.55 * a - 0.15 * a * a)   # 뿅 (살짝 커졌다 돌아옴)
                 k = min(1.0, ease(a * 1.5), ease((e - t) / 0.15))
@@ -387,7 +420,7 @@ def render(spec, frames_dir, out):
             paste(fr, lay, 0, 0, a, rise=0)
         if t >= summ["start"]:
             summary_card(fr, summ, t - summ["start"])
-        if i == int(1.5 * FPS):
+        if i == int(spec.get("cover_t", 1.5) * FPS):
             fr.convert("RGB").save(Path(out).with_name("cover.jpg"), quality=92)
         if t < summ["start"]:
             for s, e, im, sy in subs:

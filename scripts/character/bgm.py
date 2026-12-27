@@ -6,6 +6,7 @@ seed 를 바꾸면 같은 장르라도 멜로디·리듬 변주가 달라진다.
   funk       112 BPM 슬랩 베이스·클라비넷·브라스 스탭
   synthwave  100 BPM 80년대 신스 패드·아르페지오·게이트 스네어
   chiptune   140 BPM 8비트 사각파·삼각파 베이스·노이즈 드럼
+  gugak      126 BPM 가야금·장구·꽹과리·피리, 통통 튀는 자진모리 (EP27 새해 인사)
   bossa      132 BPM 나일론 기타 보사 리듬·브러시·업라이트 베이스
 """
 import numpy as np, sys, wave
@@ -170,6 +171,55 @@ def _scale_line(rs, scale, nbars, beat, seed_shift, density):
     return out
 
 
+def make_gugak(total, seed=0, bpm=126):
+    """통통 튀는 국악풍: 가야금 뜯기(평조 다섯 음)·장구·꽹과리·소고, 피리 한 가락. 12/8 자진모리."""
+    rs = np.random.default_rng(seed); beat = 60 / bpm; e8 = beat / 3; bar = 4 * beat
+    L = int((total + 2) * SR); mel, dr, lo, pi = (np.zeros(L) for _ in range(4))
+    def put(buf, sig, t, g=1.0):
+        s = int(t * SR); e = min(L, s + len(sig))
+        if 0 <= s < L: buf[s:e] += sig[:e - s] * g
+    def gaya(m, d):            # 가야금: 튕긴 뒤 음이 살짝 휘어 올랐다 떨림(농현)
+        n = int(d * SR); t = t_(n); f = mtof(m) * (1 + .018 * np.exp(-t / .03) + .006 * np.sin(2 * np.pi * 5.5 * t) * np.clip((t - .12) / .1, 0, 1)); ph = 2 * np.pi * np.cumsum(f) / SR; x = np.zeros(n)
+        for h in range(1, 12):
+            if mtof(m) * h > 9000: break
+            x += np.sin(h * ph + h * .7) / h ** 1.05 * np.exp(-t * h ** .85 / .28)
+        return x * env_ad(n, .0015, 9) * (1 - np.clip((t - d + .03) / .03, 0, 1))
+    def kung():                # 장구 북편 '쿵'
+        n = int(.35 * SR); t = t_(n); f = 95 + 60 * np.exp(-t / .02)
+        return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / .11) + lp_fast(rng.standard_normal(n), 900) * np.exp(-t / .015) * .8
+    def tak():                 # 채편 '덕'
+        n = int(.12 * SR); t = t_(n)
+        return np.sin(2 * np.pi * 620 * t) * np.exp(-t / .022) + noise_hit(.12, 1800, .012) * .7
+    def kkwaeng():             # 꽹과리
+        n = int(.22 * SR); t = t_(n)
+        return sum(np.sin(2 * np.pi * f * t + i) for i, f in enumerate((1180, 1730, 2390, 3310, 4120))) * np.exp(-t / .045) / 5
+    def piri(m, d):            # 피리풍
+        n = int(d * SR); t = t_(n); f = mtof(m) * (1 - .05 * np.exp(-t / .035) + .010 * np.sin(2 * np.pi * 5.2 * t) * np.clip((t - .15) / .15, 0, 1)); ph = 2 * np.pi * np.cumsum(f) / SR
+        x = sum(np.sin(h * ph) / h ** (.9 if h % 2 else 1.5) for h in range(1, 9))
+        return x * np.minimum(1, t / .025) * np.clip((d - t) / .06, 0, 1) * .4
+    # 솔 음계(평조): D E G A B
+    tune = [[(0, 74, 2), (2, 71, 1), (3, 69, 2), (5, 71, 1), (6, 74, 1), (7, 76, 1), (8, 74, 1), (9, 71, 3)], [(0, 69, 1), (1, 71, 1), (2, 69, 1), (3, 67, 2), (5, 64, 1), (6, 67, 3), (9, 62, 2)],
+            [(0, 74, 1), (1, 76, 1), (2, 79, 1), (3, 76, 2), (5, 74, 1), (6, 76, 1), (7, 74, 1), (8, 71, 1), (9, 69, 3)], [(0, 71, 2), (2, 69, 1), (3, 67, 2), (5, 69, 1), (6, 67, 2), (8, 64, 1), (9, 67, 3)]]
+    root = [43, 40, 43, 38]
+    for b in range(int(np.ceil(total / bar)) + 1):
+        t0 = b * bar; k = b % 4
+        for st, m, d in tune[k]:
+            put(mel, gaya(m, max(.35, d * e8 + .25)), t0 + st * e8 + rs.uniform(0, .006), .50)
+            if d >= 2 and rs.random() < .6: put(mel, gaya(m - 12, .4), t0 + (st + 1) * e8, .22)
+        for st, dm in ((0, 0), (3, 7), (6, 12), (9, 7)):
+            put(lo, bass(root[k] + dm - (12 if root[k] + dm > 50 else 0), e8 * 2.2), t0 + st * e8, .42)
+        for st, kind, g_ in ((0, "k", 1), (0, "t", .5), (2, "t", .45), (3, "k", .7), (5, "t", .7), (6, "k", .85), (6, "t", .4), (8, "t", .7), (9, "k", .5), (9, "t", .4), (10, "t", .4), (11, "t", .6)):
+            put(dr, kung() if kind == "k" else tak(), t0 + st * e8, g_ * (.55 if kind == "k" else .30))
+        for st, g_ in ((0, 1), (3, .5), (5, .5), (6, .8), (9, .5), (11, .5)): put(dr, kkwaeng(), t0 + st * e8, .16 * g_)
+        if b % 4 in (2, 3) or b >= 10:
+            for st, m, d in tune[k]:
+                if d >= 2: put(pi, piri(m + (0 if m > 70 else 12), d * e8 * .95), t0 + st * e8, .20)
+    mix = reverb(mel, 1.1, .22) + lo * .75 + reverb(dr, .8, .14) + reverb(pi, 1.3, .3)
+    mix = np.tanh(mix * 1.1)[:int(total * SR)]
+    fo = int(.7 * SR); mix[-fo:] *= np.linspace(1, 0, fo)
+    return mix / np.abs(mix).max() * .9
+
+
 def make_style(total, style, seed=0):
     rs = np.random.default_rng(seed + 101)
     cfg = {
@@ -274,12 +324,14 @@ def make_style(total, style, seed=0):
     return mix / (np.abs(mix).max() + 1e-9) * 0.9
 
 
-STYLES = ["lofi", "pizzicato", "funk", "synthwave", "chiptune", "bossa"]
+STYLES = ["lofi", "pizzicato", "funk", "synthwave", "chiptune", "bossa", "gugak"]
 
 
 def make(total, style="lofi", seed=0):
     if style == "lofi":
         return make_lofi(total)
+    if style == "gugak":
+        return make_gugak(total, seed)
     return make_style(total, style, seed)
 
 
