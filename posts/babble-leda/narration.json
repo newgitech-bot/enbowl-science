@@ -1,0 +1,78 @@
+{
+ "voice": "google:ko-KR-Chirp3-HD-Leda",
+ "speed": 1.0,
+ "lines": [
+  {
+   "scene": "line0",
+   "text": "올해 우리의 목표는!"
+  },
+  {
+   "scene": "line1",
+   "text": "올해는 절대!"
+  },
+  {
+   "scene": "line2",
+   "text": "안 넘어진다!!"
+  },
+  {
+   "scene": "line3",
+   "text": "새해 첫 볼링이다!"
+  },
+  {
+   "scene": "line4",
+   "text": "어, 저분 오늘 쳐요?"
+  },
+  {
+   "scene": "line5",
+   "text": "난 원래 잘 안 넘어짐, 히히."
+  },
+  {
+   "scene": "line6",
+   "text": "잠깐만요오!!"
+  },
+  {
+   "scene": "line7",
+   "text": "봤지? 난 안 넘어..."
+  },
+  {
+   "scene": "line8",
+   "text": "새해 복 많이 받으세요!"
+  },
+  {
+   "scene": "line9",
+   "text": "아!"
+  },
+  {
+   "scene": "syl_올해우리의목",
+   "text": "올. 해. 우. 리. 의. 목."
+  },
+  {
+   "scene": "syl_표는절대안넘",
+   "text": "표. 는. 절. 대. 안. 넘."
+  },
+  {
+   "scene": "syl_어진다새첫볼",
+   "text": "어. 진. 다. 새. 첫. 볼."
+  },
+  {
+   "scene": "syl_링이저분오늘",
+   "text": "링. 이. 저. 분. 오. 늘."
+  },
+  {
+   "scene": "syl_쳐요난원래잘",
+   "text": "쳐. 요. 난. 원. 래. 잘."
+  },
+  {
+   "scene": "syl_짐잠깐만봤지",
+   "text": "짐. 잠. 깐. 만. 봤. 지."
+  },
+  {
+   "scene": "syl_복많받으세아",
+   "text": "복. 많. 받. 으. 세. 아."
+  },
+  {
+   "scene": "syl_히흐",
+   "text": "히. 흐."
+  }
+ ]
+}
