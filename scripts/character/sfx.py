@@ -235,6 +235,78 @@ def giggle():
         st = int(SR * st_); out[st:st + m] += x / np.abs(x).max() * 0.16
     return out
 
+# ---- 핀들의 세배(EP.27)용 (2026-12-27 준서님: 말풍선에 옹알이 효과음) ----
+# 한글 모음마다 입 모양(공명 주파수)을 달리한 짧은 소리를 글자마다 하나씩 낸다. 녹음·외부 음원 없이 합성.
+_VOW = {"ㅏ": (850, 1400), "ㅐ": (600, 2000), "ㅓ": (620, 1050), "ㅔ": (560, 2050), "ㅗ": (450, 850), "ㅚ": (480, 1800), "ㅜ": (370, 900), "ㅟ": (330, 2000),
+        "ㅡ": (380, 1450), "ㅣ": (320, 2500), "ㅢ": (350, 1900)}
+_JUNG = ["ㅏ", "ㅐ", "ㅏ", "ㅐ", "ㅓ", "ㅔ", "ㅓ", "ㅔ", "ㅗ", "ㅏ", "ㅐ", "ㅚ", "ㅗ", "ㅜ", "ㅓ", "ㅔ", "ㅟ", "ㅜ", "ㅡ", "ㅢ", "ㅣ"]
+_SOFT = {2, 3, 5, 6, 11}                    # ㄴ ㄷ ㄹ ㅁ ㅇ: 부드럽게 시작
+_HISS = {9, 10, 12, 13, 14, 18}             # ㅅ ㅆ ㅈ ㅉ ㅊ ㅎ: 바람 소리로 시작
+# 목소리: (기본 높이 Hz, 입 크기 배율, 높낮이 흔들림(반음))
+BABBLE = {"leader": (330, 1.18, 2.0), "nerv": (470, 1.32, 3.0), "smug": (262, 1.10, 2.4), "enbowl": (392, 1.22, 2.6), "crowd": (400, 1.26, 2.4)}
+
+def _syll(code, f0, fs, dur, r):
+    cho, jung = code // 588, (code % 588) // 28
+    n = int(SR * dur * 1.35); t = np.arange(n) / SR
+    f = f0 * (1 + .05 * np.exp(-t / .012) - .05 * t / dur)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    F1, F2 = (x * fs for x in _VOW[_JUNG[jung]]); x = np.zeros(n)
+    for k in range(1, int(7500 / f0) + 1):
+        h = k * f0
+        a = np.exp(-((h - F1) / 190) ** 2) + .62 * np.exp(-((h - F2) / 260) ** 2) + .16 * np.exp(-((h - 3300 * fs) / 420) ** 2) + .05 / k
+        x += a * np.sin(k * ph)
+    e = np.minimum(1, t / (.010 if cho in _SOFT else .004)) * np.where(t < dur * .72, 1, np.exp(-(t - dur * .72) / (dur * .11)))
+    x = np.tanh(x * 1.3) * e
+    if cho in _HISS:
+        x += bp(r.normal(size=n), 3000, 9000) * np.exp(-t / .014) * .55
+    return x
+
+def babble(text, who="crowd", cps=13.0):
+    """말풍선 옹알이: 글자마다 짧은 소리 하나. 물음표는 끝을 올리고, 느낌표는 높고 크게. crowd 는 셋이 합창."""
+    f0, fs, wob = BABBLE[who]; r = np.random.default_rng(sum(map(ord, text)) + len(who))
+    out = np.zeros(int(SR * (len(text) / cps + .5)))
+    N = len(text); q, ex = "?" in text, "!" in text
+    for p, det, dl, g in (((0, 0, 0, 1),) if who != "crowd" else ((0, 0, 0, .8), (1, 4.1, .012, .6), (2, -4.9, .020, .65))):
+        for i, ch in enumerate(text):
+            if not "가" <= ch <= "힣":
+                continue
+            st = r.uniform(-wob, wob) + det + (1.5 if ex else 0) + (5 * max(0, i / N - .6) / .4 if q else 0)
+            s = _syll(ord(ch) - 0xAC00, f0 * 2 ** (st / 12), fs * (1 + .05 * p), 1 / cps, r)
+            a = int(SR * (i / cps + dl)); out[a:a + len(s)] += s[:len(out) - a] * g * (1.15 if ex else 1)
+    return out / (np.abs(out).max() + 1e-9) * (.50 if who == "crowd" else .42)
+
+def gong():
+    """징: 낮고 길게 울리는 쇳소리"""
+    n = int(SR * 2.6); t = np.arange(n) / SR
+    x = sum(a * np.sin(2 * np.pi * f * (1 + .006 * np.exp(-t / .25)) * t + a * 9) * np.exp(-t / d) for f, a, d in
+            ((146, 1, 1.1), (219, .6, .9), (297, .7, .8), (412, .5, .6), (561, .4, .45), (733, .3, .35), (1010, .22, .2), (1490, .15, .12)))
+    return x * np.minimum(1, t / .004) * (1 + .25 * np.sin(2 * np.pi * 4.5 * t)) / 3.2 * .75
+
+def boing():
+    """휘청 '띠용'"""
+    n = int(SR * .55); t = np.arange(n) / SR
+    f = 230 + 120 * np.exp(-t / .22) * np.sin(2 * np.pi * 13 * t)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    return (np.sin(ph) + .4 * np.sin(2 * ph) + .2 * np.sin(3 * ph)) * env(n, .002, .20) * .38
+
+def cricket():
+    """정적: 귀뚜라미 두 번 + 휑한 바람"""
+    n = int(SR * 2.6); t = np.arange(n) / SR; x = bp(rng.normal(size=n), 250, 700); x = x / np.abs(x).max() * .05 * np.sin(np.pi * t / 2.6)
+    for s in (.10, 1.70):
+        for k in range(3):
+            m = int(SR * .055); tt = np.arange(m) / SR; a = int(SR * (s + k * .085))
+            x[a:a + m] += np.sin(2 * np.pi * 4300 * tt) * np.sin(np.pi * tt / .055) * (.6 + .4 * np.sin(2 * np.pi * 70 * tt)) * .16
+    return x
+
+def shuffle():
+    """총총총 종종걸음"""
+    out = np.zeros(int(SR * .95))
+    for k in range(17):
+        m = int(SR * .05); tt = np.arange(m) / SR; f = rng.uniform(700, 1250); a = int(SR * (.02 + k * .050 + rng.uniform(0, .012)))
+        s = (np.sin(2 * np.pi * f * tt) + bp(rng.normal(size=m), 600, 3000) * .5) * env(m, .001, .010)
+        out[a:a + m] += s[:len(out) - a] * rng.uniform(.15, .28)
+    return out
+
 DUR_KINDS = ("slide", "dryer", "gutter", "crowd", "clap", "cheer")
 
 def load_voice(path):
@@ -252,6 +324,7 @@ def build(spec, out_path):
         kind, t = ev[0], ev[1]
         g = ev[2] if len(ev) > 2 and not isinstance(ev[2], str) else 1.0
         if kind == "voice": put(load_voice(ev[2]), t, 1.0)
+        elif kind == "babble": put(babble(ev[2], ev[3], ev[4]), t, 1.0)
         elif kind == "roll": put(roll(ev[2]), t, ev[3] if len(ev) > 3 else 1.0)
         elif kind in DUR_KINDS: put(globals()[kind](ev[2]), t, ev[3] if len(ev) > 3 else 1.0)
         else: put(globals()[kind](), t, g)
@@ -270,6 +343,10 @@ def add_bgm(spec, path):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import bgm
     x = bgm.make(spec["duration"], spec.get("bgm_style", "lofi"), spec.get("bgm_seed", 0))
+    cuts = np.ones(len(x)); tt = np.arange(len(x)) / bgm.SR      # "bgm_cuts": [[시작, 끝]] 동안 뚝 끊음 (개그의 정적)
+    for a, b_ in spec.get("bgm_cuts", []):
+        cuts *= 1 - np.clip((tt - a) / .05, 0, 1) * np.clip((b_ - tt) / .02, 0, 1)
+    x = x * cuts
     tmp = tempfile.mkdtemp(); b, v = f"{tmp}/bgm.wav", f"{tmp}/voice.wav"
     os.replace(path, v)
     with wave.open(b, "wb") as w:
@@ -277,16 +354,11 @@ def add_bgm(spec, path):
     db = spec.get("bgm_db", -11)
     fc = (f"[1:a]volume={db}dB[b];[0:a]asplit=2[v][k];"
           "[b][k]sidechaincompress=threshold=0.06:ratio=2.5:attack=20:release=500[bd];"
-          "[v][bd]amix=inputs=2:normalize=0,alimiter=limit=0.95[o]")
+          "[v][bd]amix=inputs=2:normalize=0," + (f"volume={spec['gain_db']}dB," if spec.get("gain_db") else "") + "alimiter=limit=0.95[o]")
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", v, "-i", b, "-filter_complex", fc,
                     "-map", "[o]", "-ac", "1", "-ar", str(SR), path], check=True)
 
 if __name__ == "__main__":
     spec = json.load(open(sys.argv[1]))
-    if spec.get("track") == "epic":      # 영화 예고편풍 전용 곡 (EP.27 새해 인사): 효과음·배경음을 한 번에, 스테레오
-        import os
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        import epic
-        epic.write(spec, sys.argv[2]); sys.exit(0)
     build(spec, sys.argv[2])
     add_bgm(spec, sys.argv[2])

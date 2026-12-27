@@ -112,7 +112,7 @@ def sub_y(spec, s, e, h):
 PIX_FONT = str(Path(__file__).resolve().parents[2] / "fonts" / "Galmuri11-Bold.ttf")
 
 
-def thought(text, size=50, kind="think", tail="left", px=5):
+def thought(text, size=50, kind="think", tail="left", px=5, vis=None):
     """픽셀 말풍선 (2026-12-06 준서님: 생각·대사 모두 픽셀 말풍선).
     kind: think(생각: 꼬리가 작은 네모 2개) / say(대사: 계단식 삼각 꼬리). tail: left / right (꼬리 방향).
     작은 캔버스에 갈무리11(픽셀 글꼴, OFL) 로 그린 뒤 px 배 최근접 확대. *강조* 는 주황."""
@@ -161,6 +161,8 @@ def thought(text, size=50, kind="think", tail="left", px=5):
                     px_(x0 + xx, y0 + yy, INK if edge else FILL)
     x = 7
     for p_, hl in segs:
+        if vis is not None:                   # 한 글자씩 나오는 말풍선: vis 글자까지만
+            p_, vis = p_[:max(0, vis)], vis - len(p_)
         d.text((x, 3), p_, font=f, fill=(255, 114, 0, 255) if hl else INK)
         x += d.textlength(p_, font=f)
     return im.resize((cw * px, ch * px), Image.NEAREST)
@@ -346,6 +348,11 @@ def render(spec, frames_dir, out):
     thoughts = [(c["start"], c["end"], thought(c["text"], kind=c.get("kind", "think"), tail=c.get("tail", "left"),
                                                 px=c.get("px", 5)), c.get("x", W / 2), c.get("y", 1150))
                 for c in spec.get("thoughts", [])]
+    typed = {}                              # "type": 초당 글자 수 → 글자 수별 그림을 미리 만든다
+    for j, c in enumerate(spec.get("thoughts", [])):
+        if c.get("type"):
+            typed[j] = (c["type"], [thought(c["text"], kind=c.get("kind", "think"), tail=c.get("tail", "left"), px=c.get("px", 5), vis=v)
+                                    for v in range(len(c["text"].replace("*", "")) + 1)])
     stages = [(c["start"], c["end"], stage_pill(c["text"], c.get("size", 32))) for c in spec.get("stage", [])]
     greets = [(c["start"], greet_line(c["text"], c.get("size", 80)), c["y"]) for c in spec.get("greet", [])]   # 끝까지 남는 인사 문구
     n = spec["frames"]
@@ -375,8 +382,10 @@ def render(spec, frames_dir, out):
             if s <= t < e:
                 k = min(ease((t - s) / 0.25), ease((e - t) / 0.2))
                 paste(fr, im, (W - im.width) / 2, spec.get("stage_y", 390), k, rise=0)
-        for s, e, im, x, y in thoughts:
+        for j, (s, e, im, x, y) in enumerate(thoughts):
             if s <= t < e:
+                if j in typed:
+                    im = typed[j][1][max(0, min(len(typed[j][1]) - 1, int((t - s - 0.08) * typed[j][0]) + 1))]
                 a = (t - s) / 0.18
                 sc = 1.0 if a >= 1 else max(0.05, 0.6 + 0.55 * a - 0.15 * a * a)   # 뿅 (살짝 커졌다 돌아옴)
                 k = min(1.0, ease(a * 1.5), ease((e - t) / 0.15))
