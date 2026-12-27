@@ -1,4 +1,5 @@
 {
+ "set": "yard",
  "shots": [
   {
    "name": "vow",
@@ -28,10 +29,10 @@
   {
    "name": "summary",
    "start": 24.9,
-   "end": 30.5
+   "end": 31.5
   }
  ],
- "total": 30.5,
+ "total": 31.5,
  "talk": [
   {
    "start": 0.55,

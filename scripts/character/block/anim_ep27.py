@@ -38,7 +38,13 @@ def back(x):
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-W.alley()
+SET = os.environ.get("SET") or tl.get("set", "white")      # white(기본 볼링장) / hall(대청마루) / yard(한옥 마당)
+if SET == "white":
+    W.alley()
+    HK = None
+else:
+    import hanok
+    HK = hanok.hanok(SET)
 
 
 def _cover():
@@ -53,7 +59,7 @@ def _cover():
     return out
 
 
-COVER = _cover()
+COVER = HK["cover"] if HK else _cover()
 for dx in (-2, 2):
     D.pin_set_hd(dx * 1.0, tag=f"n{dx}")
 PF = [F.PinFolk(i) for i in range(10)]
@@ -86,9 +92,12 @@ rnd = random.Random(5); CONF = []
 for i in range(130):
     c = rnd.choice([(255, 90, 90), (255, 214, 60), (90, 200, 130), (90, 160, 255), (255, 140, 40), (230, 110, 200)])
     o = W.box(HIDE, (.030, .018, .002), c, 0, .6); CONF.append((o, [rnd.uniform(-1, 1) for _ in range(8)]))
-W.lights_world()
+if not HK:
+    W.lights_world()
 key = bpy.data.lights.new("pinkey", "AREA"); key.size = 1.6; key.energy = 26; key.color = (1, .95, .86)
 KEY = bpy.data.objects.new("pinkey", key); W.coll().objects.link(KEY)
+if HK:
+    key.energy = HK["key"]
 KEY.location = (.7, L - 3.2, 2.3); KEY.rotation_mode = "QUATERNION"; KEY.rotation_quaternion = (Vector((CX, CY, .2)) - KEY.location).to_track_quat("-Z", "Y")
 sc = W.setup_render(int(os.environ.get("RW", 1080)), int(os.environ.get("RH", 1920)), int(os.environ.get("SPP", 20)))
 CAM = W.camera(35); CAM.data.clip_start = .02
@@ -143,6 +152,25 @@ def confetti(t, center, spread, top, seed=0):
         o.location = (x, center[1] + q[1] * spread * .7, max(.006, z)); o.rotation_euler = ((q[5] * 6 + tt * 7 * q[6], q[7] * 6 + tt * 5, q[2] * 6) if z > .006 else (0, 0, q[2] * 6))
 
 
+FLAKE = []
+if SET == "yard":                                    # 마당에 드문드문 날리는 눈 (정자 안에는 안 내림)
+    fr = random.Random(8); fm = W.mat((255, 255, 255), .8, emit=.55)
+    for i in range(110):
+        o = W.sphere(HIDE, fr.uniform(.005, .010), (255, 255, 255), .8, 0, seg=12); o.data.materials[0] = fm; FLAKE.append((o, [fr.random() for _ in range(6)]))
+
+
+def snow(T, name):
+    # 장면마다 눈이 내릴 구역(y): 카메라와 피사체 사이의 바깥쪽
+    if name not in ("summary", "omen", "throw"):
+        for o, q in FLAKE:
+            o.location = HIDE
+        return
+    y0, y1 = {"summary": (-4.6, 9), "omen": (-3, 15.0), "throw": (-4, 15.5)}[name]; w_ = 2.8
+    for o, q in FLAKE:
+        z = (q[2] * 2.9 - T * (.26 + .20 * q[3])) % 2.9
+        o.location = (-w_ + 2 * w_ * q[0] + .10 * math.sin(T * (1 + q[4]) + q[5] * 6), y0 + (y1 - y0) * q[1], .02 + z)
+
+
 # ---------------- 와장창: 핀마다 맞는 시각과 날아가는 방향 ----------------
 KN = {0: (0.0, (-.5, 1.7, 1.5)), 2: (.05, (1.3, 1.2, 1.3)), 4: (.10, (.1, 1.6, 2.1)), 1: (.06, (-1.3, 1.3, 1.6)), 3: (.12, (-1.7, .9, 1.9)), 5: (.13, (1.7, .8, 1.0)),
       6: (.18, (-1.9, .6, 1.4)), 7: (.17, (-.5, 1.2, 2.3)), 8: (.15, (.5, 1.1, 1.9))}
@@ -189,6 +217,9 @@ def frame(f):
     for o, q in CONF:
         o.location = HIDE
     cover(False)
+    if HK and "sky" in HK and name != "summary":
+        HK["sky"]()
+    snow(T, name)
     if name == "vow":
         stand_all(); c, tc = cut(t, [2.55, 4.2])
         for i, p in enumerate(PF):
@@ -295,20 +326,31 @@ def frame(f):
             look((.05, L - 3.45, .75), (.04, L - .62, .36), 42, roll=whip(tc, -8))
     else:                                            # 다 같이 세배
         cover(True); Y = -1.5; eface("happy")
-        k = smooth((t - .55) / .45) * (1 - back((t - 3.35) / .4)); k = max(0, k); EN["root"].rotation_euler = (0, 0, 0)
+        UP = 4.05 if SET == "yard" else 3.35                # 절에서 일어나는 시각
+        k = smooth((t - .55) / .45) * (1 - back((t - UP) / .4)); k = max(0, k); EN["root"].rotation_euler = (0, 0, 0)
         EN["root"].location = (0, Y, -.15 * k); EN["hips"].rotation_euler = (R(36 * k), 0, 0); EN["head"].rotation_euler = (R(12 * k), 0, 0)
         EN["legL"].rotation_euler = EN["legR"].rotation_euler = (R(82 * k), 0, 0)
-        up = smooth((t - 3.6) / .3); wv = 14 * math.sin(T * 11)
+        up = smooth((t - UP - .25) / .3); wv = 14 * math.sin(T * 11)
         EN["shR"].rotation_euler = (R(-100 * k), R(150 * up + wv * up), 0); EN["shL"].rotation_euler = (R(-100 * k), R(-150 * up + wv * up), 0)
         pos = [(-.62, -.10), (.62, -.10), (-.98, .02), (.98, .02), (-.80, .48), (.80, .48), (-1.18, .52), (1.18, .52), (-.44, .75), (.46, .75)]
         for i, p in enumerate(PF):
-            x, y = pos[i]; tt = t - .03 * (i % 5); j = .12 * abs(math.sin((t - 3.7) * 8 + i)) * smooth((t - 3.7) / .1); p.reset((x, Y + y, 0), scale=1.45)
-            b = smooth((tt - .58) / .4) * (1 - back((tt - 3.35) / .35)); p.bow(max(0, b)); p.set_face("happy")
-            if tt > 3.72:
+            x, y = pos[i]; tt = t - .03 * (i % 5); j = .12 * abs(math.sin((t - UP - .35) * 8 + i)) * smooth((t - UP - .35) / .1); p.reset((x, Y + y, 0), scale=1.45)
+            b = smooth((tt - .58) / .4) * (1 - back((tt - UP) / .35)); p.bow(max(0, b)); p.set_face("happy")
+            if tt > UP + .37:
                 p.reset((x, Y + y, j), scale=1.45); p.arms(130, 130); p.set_face("happy")
-        if t > 3.7:
-            confetti(t - 3.7, (0, Y + .2), 1.6, 2.3)
-        u = smooth(t / dur); look((0, Y - 3.7 - .15 * u, 1.12), (0, Y, .74), 31)
+        if t > UP + .35:
+            confetti(t - UP - .35, (0, Y + .2), 1.6, 2.3)
+        u = smooth(t / dur)
+        if SET == "yard":                            # 절하는 동안 정자 지붕 뒤로 새해 해가 떠오름
+            q = min(1, max(0, (t - .95) / (UP + .15 - .95))); ri = 1 - (1 - q) ** 1.7; ri += .035 * math.sin(max(0, t - UP - .15) * 9) * math.exp(-max(0, t - UP - .15) * 3) * (t > UP + .15)
+            HK["sky"]("dawn", "gold", smooth(q), ri, t * 7)
+            look((0, Y - 3.7 - .15 * u, 1.12), (0, Y, float(os.environ.get("TZ_", 1.02))), 31)
+        else:
+            look((0, Y - 3.7 - .15 * u, 1.12), (0, Y, .74), 31)
+    cl = Vector(CAM.location)                        # 카메라 코앞의 눈송이는 치운다
+    for o, q in FLAKE:
+        if (o.location - cl).length < 1.5 or o.location.y > L - 1.7:
+            o.location = HIDE
     sc.render.filepath = os.path.join(OUT, f"{f:04d}.png")
     bpy.ops.render.render(write_still=True)
 
