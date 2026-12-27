@@ -1,0 +1,27 @@
+{
+ "shots": [
+  {
+   "name": "fly",
+   "start": 0.0,
+   "end": 6.667
+  },
+  {
+   "name": "climb",
+   "start": 6.667,
+   "end": 11.0
+  },
+  {
+   "name": "rise",
+   "start": 11.0,
+   "end": 16.667
+  },
+  {
+   "name": "summary",
+   "start": 16.667,
+   "end": 27.3
+  }
+ ],
+ "total": 27.3,
+ "crest": 10.0,
+ "hit": 13.333
+}

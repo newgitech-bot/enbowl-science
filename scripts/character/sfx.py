@@ -283,5 +283,10 @@ def add_bgm(spec, path):
 
 if __name__ == "__main__":
     spec = json.load(open(sys.argv[1]))
+    if spec.get("track") == "epic":      # 영화 예고편풍 전용 곡 (EP.27 새해 인사): 효과음·배경음을 한 번에, 스테레오
+        import os
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import epic
+        epic.write(spec, sys.argv[2]); sys.exit(0)
     build(spec, sys.argv[2])
     add_bgm(spec, sys.argv[2])

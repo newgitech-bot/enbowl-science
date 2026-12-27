@@ -1,7 +1,7 @@
 """3D 프레임 위에 자막·그래픽을 얹어 릴스 mp4 로 합성."""
 import json, sys, subprocess, math
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from brand import font, ORANGE, WHITE, DARK, PEACH
 
@@ -224,6 +224,25 @@ def stage_pill(text, size=32):
     d.text((24, img.height / 2), text, font=f, fill=WHITE, anchor="lm")
     return img
 
+def greet_line(text, size, maxw=940):
+    """인사 문구 한 줄: 흰 글자 + 남색 테두리 + 부드러운 그림자, *강조* 는 노랑 (EP.27 새해 인사)."""
+    tmp = ImageDraw.Draw(Image.new("RGB", (1, 1))); segs = rich_lines(text)[0]
+    while True:
+        f = font("Black", size); w = sum(tmp.textlength(p, font=f) for p, _ in segs)
+        if w <= maxw: break
+        size -= 1
+    sw = max(5, int(size * 0.11)); pad = 40
+    im = Image.new("RGBA", (int(w) + pad * 2, int(size * 1.3) + pad * 2), (0, 0, 0, 0))
+    sh = Image.new("RGBA", im.size, (20, 16, 44, 0))
+    for lay, off in ((sh, 6), (im, 0)):
+        d = ImageDraw.Draw(lay); x = pad
+        for p, hl in segs:
+            c = (20, 16, 44, 150) if lay is sh else (255, 214, 60) if hl else WHITE
+            d.text((x, pad + off), p, font=f, fill=c, stroke_width=sw, stroke_fill=(20, 16, 44, 150) if lay is sh else (32, 30, 58))
+            x += d.textlength(p, font=f)
+        if lay is sh: sh = sh.filter(ImageFilter.GaussianBlur(9))
+    return Image.alpha_composite(sh, im)
+
 def chip(text, size=46, bg=ORANGE, fg=WHITE):
     f = font("Bold", size)
     tw = ImageDraw.Draw(Image.new("RGB", (1, 1))).textlength(text, font=f)
@@ -328,11 +347,12 @@ def render(spec, frames_dir, out):
                                                 px=c.get("px", 5)), c.get("x", W / 2), c.get("y", 1150))
                 for c in spec.get("thoughts", [])]
     stages = [(c["start"], c["end"], stage_pill(c["text"], c.get("size", 32))) for c in spec.get("stage", [])]
+    greets = [(c["start"], greet_line(c["text"], c.get("size", 80)), c["y"]) for c in spec.get("greet", [])]   # 끝까지 남는 인사 문구
     n = spec["frames"]
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
            "-r", str(FPS), "-i", "-", "-i", AUDIO, "-shortest",
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p",
-           "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out]
+           "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for i in range(n):
         t = i / FPS
@@ -347,6 +367,10 @@ def render(spec, frames_dir, out):
             if s <= t < e:
                 k = min(ease((t - s) / 0.25), ease((e - t) / 0.2))
                 paste(fr, im, (W - im.width) / 2, 270, k, rise=0)
+        for s, im, y in greets:      # 천천히 떠오르며 또렷해짐
+            if t >= s:
+                k = min(1.0, (t - s) / 0.9); k = k * k * (3 - 2 * k)
+                paste(fr, im, (W - im.width) / 2, y - 40, k, rise=26)
         for s, e, im in stages:
             if s <= t < e:
                 k = min(ease((t - s) / 0.25), ease((e - t) / 0.2))
@@ -387,7 +411,7 @@ def render(spec, frames_dir, out):
             paste(fr, lay, 0, 0, a, rise=0)
         if t >= summ["start"]:
             summary_card(fr, summ, t - summ["start"])
-        if i == int(1.5 * FPS):
+        if i == int(spec.get("cover_t", 1.5) * FPS):
             fr.convert("RGB").save(Path(out).with_name("cover.jpg"), quality=92)
         if t < summ["start"]:
             for s, e, im, sy in subs:
