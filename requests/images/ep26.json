@@ -1,0 +1,64 @@
+{
+  "character": "Recurring cast, keep each person exactly as in the reference character sheets (face, hair, colors, outfit, proportions). THE AMATEUR BOWLER: Korean man mid 20s, messy black hair with one strand sticking up, mustard yellow short-sleeve bowling shirt with a white collar, light blue jeans with rolled cuffs, red and white bowling shoes, a mustard bowling ball. THE PRO: Korean woman late 20s, high ponytail with a wine-red headband, wine-red short-sleeve jersey with light sky-blue stripes on the sleeves, black trousers, a black wrist support on the right hand, black and white bowling shoes, a navy bowling ball. TWO BALL CHARACTERS (bowling balls with faces, no arms or legs, about knee height): the three finger holes form the face, two holes are the eyes and the thumb hole is the mouth. THE FAST BALL is a plum-magenta reactive ball with a few lighter magenta swirls, an eager hurried impatient personality, eyebrows raised, mouth open wide. THE SLOW BALL is a muted teal ball with a few lighter teal swirls, a calm relaxed patient personality, half-closed content eyes, small mouth. Lane oil is drawn as small flat pale amber droplets. Fictional characters only, no real people.",
+  "items": [
+    {
+      "out": "assets/gpt/ep26/01_cover.png",
+      "refs": [
+        "assets/characters/amateur.png",
+        "assets/characters/pro.png"
+      ],
+      "size": "1024x1536",
+      "quality": "medium",
+      "prompt": "Cover scene, simple hand-drawn bowling alley made of a few flat shapes: pale beige wood lane floor with a few thin board lines, flat very light wall. A scattering of small pale amber oil droplets on the floor in the middle. In the middle-front the two ball characters sit on the floor side by side: the plum-magenta FAST BALL on the left eagerly gulping up oil droplets, droplets flying toward its open mouth, with a hurried excited face; the teal SLOW BALL on the right calmly sipping one single droplet with a relaxed content face. Behind them on the left the amateur bowler crouches slightly with hands on knees, looking at the balls with a curious surprised face. Behind them on the right the pro stands holding her navy ball at her hip, smiling knowingly. Characters fill the middle of the frame; keep the top fifth and the bottom third of the image plain (flat wall above, flat floor below) so text can be placed there later. Vertical portrait composition."
+    },
+    {
+      "out": "assets/gpt/ep26/02_amateur_move.png",
+      "refs": [
+        "assets/gpt/ep26/01_cover.png",
+        "assets/characters/amateur.png"
+      ],
+      "size": "1024x1024",
+      "quality": "medium",
+      "prompt": "Full body of the amateur bowler alone, holding his mustard ball at his chest, taking a small side step to the left, looking down at his own feet with a puzzled troubled face, one eyebrow raised. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
+    },
+    {
+      "out": "assets/gpt/ep26/03_balls_drink.png",
+      "refs": [
+        "assets/gpt/ep26/01_cover.png"
+      ],
+      "size": "1536x1024",
+      "quality": "medium",
+      "prompt": "Only the two ball characters, no people. On the left the plum-magenta FAST BALL greedily gulps many small pale amber oil droplets that fly into its open mouth, with a hurried eager face and small speed lines. On the right, well separated with a wide empty gap between them, the teal SLOW BALL calmly sips one single droplet with half-closed relaxed eyes. A few droplets lie on the ground near each ball. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
+    },
+    {
+      "out": "assets/gpt/ep26/04_pro_step.png",
+      "refs": [
+        "assets/gpt/ep26/01_cover.png",
+        "assets/characters/pro.png"
+      ],
+      "size": "1024x1024",
+      "quality": "medium",
+      "prompt": "Full body of the pro alone, standing holding her navy ball at her chest with both hands, taking a confident side step to the left, looking down at her feet with a calm focused face. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
+    },
+    {
+      "out": "assets/gpt/ep26/05_pro_towel.png",
+      "refs": [
+        "assets/gpt/ep26/01_cover.png",
+        "assets/characters/pro.png"
+      ],
+      "size": "1024x1024",
+      "quality": "medium",
+      "prompt": "Upper body and waist of the pro alone, holding her navy ball in her left hand and wiping its surface with a plain dry light gray towel in her right hand, smiling calmly. No bottles, no spray. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
+    },
+    {
+      "out": "assets/gpt/ep26/06_amateur_note.png",
+      "refs": [
+        "assets/gpt/ep26/01_cover.png",
+        "assets/characters/amateur.png"
+      ],
+      "size": "1024x1024",
+      "quality": "medium",
+      "prompt": "Full body of the amateur bowler alone, sitting on a simple round stool, writing in a small notebook with a pencil, with a determined small smile. His mustard ball sits on the floor next to the stool. The notebook page is blank or shows only simple scribble lines, no letters. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
+    }
+  ]
+}
