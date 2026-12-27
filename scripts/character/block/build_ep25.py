@@ -1,6 +1,6 @@
 """EP.25 (스트라이크 핀 연쇄와 들어가는 각도) 타임라인·오버레이·오디오를 나레이션 길이에 맞춰 만든다.
 사용법: python scripts/character/block/build_ep25.py [NARRATION_DIR]
-결과: posts/2026-12-28-EP25/timeline.json, content.json(overlay), audio.json
+결과: posts/2027-01-04-EP25/timeline.json, content.json(overlay), audio.json
 같은 문단(durations.json 의 para) 안의 다음 줄은 0.3초 뒤에 이어지고, 문단 사이는 0.65초 쉰다.
 durations.json 이 아직 없으면 글자 수로 어림한 길이로 만든다(저해상도 검수용).
 """
@@ -8,7 +8,7 @@ import json
 import sys
 from pathlib import Path
 
-POST = Path("posts/2026-12-28-EP25")
+POST = Path("posts/2027-01-04-EP25")
 NDIR = Path(sys.argv[1]) if len(sys.argv) > 1 else POST / "narration_clone"
 BASE = [("hook", 5.6), ("four", 3.6), ("path", 3.6), ("chain", 4.2), ("chain2", 4.2), ("spot", 4.4), ("wide", 4.4),
         ("narrow", 3.4), ("ten", 4.6), ("spin", 4.8), ("lefty", 3.8), ("tip", 5.4), ("limit", 4.0), ("summary", 5.6)]
