@@ -341,7 +341,7 @@ def frame(f):
         if t > UP + .35:
             confetti(t - UP - .35, (0, Y + .2), 1.6, 2.3)
         u = smooth(t / dur)
-        if SET == "yard":                            # 절하는 동안 정자 지붕 뒤로 볼링공 해가 떠오름
+        if SET == "yard":                            # 절하는 동안 정자 지붕 뒤로 새해 해가 떠오름
             q = min(1, max(0, (t - .95) / (UP + .15 - .95))); ri = 1 - (1 - q) ** 1.7; ri += .035 * math.sin(max(0, t - UP - .15) * 9) * math.exp(-max(0, t - UP - .15) * 3) * (t > UP + .15)
             HK["sky"]("dawn", "gold", smooth(q), ri, t * 7)
             look((0, Y - 3.7 - .15 * u, 1.12), (0, Y, float(os.environ.get("TZ_", 1.02))), 31)

@@ -523,21 +523,21 @@ def yard():
     SKY = {"day": ((255, 232, 208), (206, 226, 244), (112, 172, 232), 1.0), "dawn": ((255, 196, 160), (240, 204, 214), (132, 152, 206), .80), "gold": ((255, 206, 112), (255, 226, 178), (146, 190, 234), 1.08)}
     rim = bpy.data.lights.new("rim", "SUN"); rim.angle = R(6); rim.color = (1, .74, .36); rim.energy = 0
     ro = bpy.data.objects.new("rim", rim); ro.rotation_mode = "QUATERNION"; ro.rotation_quaternion = Vector((.10, .90, .42)).to_track_quat("Z", "Y"); W.coll().objects.link(ro); ro.visible_glossy = False
-    sun_ball = ball_sun()
+    sun_put = new_sun()
 
     def sky(a="day", b="day", k=0.0, rise=None, spin=0.0):
-        """하늘색을 a → b 로 k 만큼 섞고, rise(0~1) 만큼 볼링공 해를 띄운다. rise=None 이면 해 없음."""
+        """하늘색을 a → b 로 k 만큼 섞고, rise(0~1) 만큼 새해 해를 띄운다. rise=None 이면 해 없음."""
         A, B_ = SKY[a], SKY[b]
         for el, i in ((e0, 0), (e1, 1), (e2, 2)):
             p, q_ = W.srgb(A[i]), W.srgb(B_[i]); el.color = tuple(p[j] * (1 - k) + q_[j] * k for j in range(4))
         bg.inputs[1].default_value = A[3] * (1 - k) + B_[3] * k
         g_ = 0 if rise is None else max(0.0, min(1.0, rise)); rim.energy = 2.6 * g_; s.energy = 3.3 - .9 * (0 if rise is None else 1 - g_)
-        s.color = (1, .90 - .06 * g_, .76 - .16 * g_); sun_ball(rise, spin)
+        s.color = (1, .90 - .06 * g_, .76 - .16 * g_); sun_put(rise, spin)
     return {"cover": cover, "key": 50, "sky": sky}
 
 
-def ball_sun():
-    """새해 해 = 볼링공. 스스로 빛나는 주황·금색 소용돌이 공(특정 제품 무늬 아님) + 부드러운 빛무리 + 천천히 도는 햇살."""
+def new_sun():
+    """새해 첫 해: 매끈한 주홍·금빛 둥근 해 + 부드러운 빛무리 + 천천히 도는 햇살. (2026-12-28 준서님: 볼링공 모양으로 하지 않는다)"""
     from PIL import Image
     import detail as D
     n = 900; y, x = np.mgrid[0:n, 0:n]; dx, dy = (x - n / 2) / (n / 2), (y - n / 2) / (n / 2); r = np.hypot(dx, dy); a = np.arctan2(dy, dx)
@@ -545,24 +545,18 @@ def ball_sun():
     w_ = .5 + .5 * np.cos(a * 14); ray = (1 / (1 + np.exp(-(w_ - .5) * 16))) * np.clip((r - .24) / .08, 0, 1) * np.clip(1 - r, 0, 1) ** 1.15 * .62
     for name, al, col in (("hk_halo", halo, (255, 226, 140)), ("hk_rays", ray, (255, 236, 176))):
         im = np.zeros((n, n, 4), "uint8"); im[..., :3] = col; im[..., 3] = (np.clip(al, 0, 1) * 255).astype("uint8"); Image.fromarray(im).save(os.path.join(W.TEX, name + ".png"))
-    E = W.empty("ballsun", (0, 100, -30)); bpy.ops.mesh.primitive_uv_sphere_add(segments=128, ring_count=64, radius=1); b = bpy.context.object
+    E = W.empty("newsun", (0, 100, -30)); bpy.ops.mesh.primitive_uv_sphere_add(segments=128, ring_count=64, radius=1); b = bpy.context.object
     for p in b.data.polygons:
         p.use_smooth = True
-    m = bpy.data.materials.new("ballsun"); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N = nt.nodes.new; ln = nt.links.new
-    tc = N("ShaderNodeTexCoord"); nz = N("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 1.05; nz.inputs["Detail"].default_value = 3; nz.inputs["Distortion"].default_value = 2.2
-    rp = N("ShaderNodeValToRGB"); rp.color_ramp.elements[0].position = .32; rp.color_ramp.elements[0].color = W.srgb((255, 96, 24)); rp.color_ramp.elements[1].position = .68; rp.color_ramp.elements[1].color = W.srgb((255, 132, 28))
-    for q, cc in ((.44, (255, 140, 30)), (.52, (255, 206, 84)), (.58, (255, 156, 38))):
-        rp.color_ramp.elements.new(q).color = W.srgb(cc)
-    lw = N("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .35; mx = N("ShaderNodeMix"); mx.data_type = "RGBA"; mx.inputs[7].default_value = W.srgb((255, 236, 150))
-    em = N("ShaderNodeEmission"); em.inputs[1].default_value = 1.12; ot = N("ShaderNodeOutputMaterial")
-    ln(tc.outputs["Object"], nz.inputs["Vector"]); ln(nz.outputs[0], rp.inputs[0]); ln(lw.outputs["Facing"], mx.inputs[0]); ln(rp.outputs[0], mx.inputs[6]); ln(mx.outputs[2], em.inputs[0]); ln(em.outputs[0], ot.inputs[0])
+    m = bpy.data.materials.new("newsun"); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N = nt.nodes.new; ln = nt.links.new
+    # 무늬 없이 위는 금빛, 아래는 주홍으로 물드는 해. 가장자리만 살짝 밝다.
+    tc = N("ShaderNodeTexCoord"); sp = N("ShaderNodeSeparateXYZ"); mr = N("ShaderNodeMapRange"); mr.inputs[1].default_value = -1; mr.inputs[2].default_value = 1
+    rp = N("ShaderNodeValToRGB"); rp.color_ramp.elements[0].position = .10; rp.color_ramp.elements[0].color = W.srgb((255, 84, 38)); rp.color_ramp.elements[1].position = .92; rp.color_ramp.elements[1].color = W.srgb((255, 176, 58))
+    lw = N("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .22; mx = N("ShaderNodeMix"); mx.data_type = "RGBA"; mx.inputs[7].default_value = W.srgb((255, 226, 130))
+    em = N("ShaderNodeEmission"); em.inputs[1].default_value = 1.08; ot = N("ShaderNodeOutputMaterial")
+    ln(tc.outputs["Object"], sp.inputs[0]); ln(sp.outputs[2], mr.inputs[0]); ln(mr.outputs[0], rp.inputs[0]); ln(lw.outputs["Facing"], mx.inputs[0]); ln(rp.outputs[0], mx.inputs[6]); ln(mx.outputs[2], em.inputs[0]); ln(em.outputs[0], ot.inputs[0])
     b.data.materials.append(m); b.parent = E
     from mathutils import Vector
-    ca, sa = math.cos(R(24)), math.sin(R(24)); hole = W.mat((92, 26, 8), .9, emit=.35)
-    for hx, hz, hr in ((-.155, .40, .115), (.155, .40, .115), (0, -.34, .135)):
-        hx, hz = hx * ca + hz * sa, -hx * sa + hz * ca; d = Vector((hx, -math.sqrt(1 - hx * hx - hz * hz), hz))
-        bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=hr, depth=.02, location=d * (1 - hr * hr / 2 + .006)); h = bpy.context.object
-        h.rotation_mode = "QUATERNION"; h.rotation_quaternion = d.to_track_quat("Z", "Y"); h.data.materials.append(hole); h.parent = b
     ha = W.plane((0, 0, 0), (2, 2), D.alpha_img_mat(os.path.join(W.TEX, "hk_halo.png"), 1.25), rot=(R(90), 0, 0)); ry = W.plane((0, 0, 0), (2, 2), D.alpha_img_mat(os.path.join(W.TEX, "hk_rays.png"), 1.2), rot=(R(90), 0, 0))
     objs = [b] + list(b.children) + [ha, ry]; RS = 12.0
 
@@ -571,7 +565,7 @@ def ball_sun():
             o.hide_render = rise is None
         if rise is None:
             return
-        el = R(-3.6 + 13.1 * rise); c = Vector((0, 100, 1.12 + 105.3 * math.tan(el))); E.location = c; b.scale = (RS,) * 3; b.rotation_euler = (0, 0, R(-16 + 14 * rise))
+        el = R(-3.6 + 13.1 * rise); c = Vector((0, 100, 1.12 + 105.3 * math.tan(el))); E.location = c; b.scale = (RS,) * 3
         ha.location = c + Vector((0, 3, 0)); ha.scale = (RS * 3.0, RS * 3.0, 1); ry.location = c + Vector((0, 4, 0)); q = .55 + .45 * rise; ry.scale = (RS * 4.4 * q, RS * 4.4 * q, 1); ry.rotation_euler = (R(90), R(spin), 0)
     put(None)
     return put
