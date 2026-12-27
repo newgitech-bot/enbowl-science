@@ -51,7 +51,7 @@ def dump(name, x):
 
 dump("timeline.json", {"set": "yard", "shots": TL, "total": TOTAL,
                        "talk": [dict(start=a, end=round(a + .08 + len(clean(tx)) / CPS, 3), who=vo) for a, b, tx, x, y, tl, vo, kd in talk]})
-dump("audio.json", {"duration": TOTAL, "bgm_style": "gugak", "bgm_seed": 27, "bgm_db": -9, "gain_db": 4.5,
+dump("audio.json", {"duration": TOTAL, "bgm_style": "gugak", "bgm_seed": 27, "bgm_db": -9, "gain_db": 4.5, "limit": 0.8,
                     "bgm_cuts": [[round(H + 1.35, 3), round(H + 3.05, 3)], [round(H + 3.2, 3), round(B + .95, 3)], [round(B + 2.95, 3), round(B + 4.70, 3)]], "events": ev})
 dump("content.json", {
     "format": "reel", "style": "block-character", "ep": 27, "publish_date": "2026-12-30", "kind": "새해 인사", "thumb_offset_ms": int((B + 2.4) * 1000),

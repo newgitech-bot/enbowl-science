@@ -4,6 +4,7 @@
  "bgm_seed": 27,
  "bgm_db": -9,
  "gain_db": 4.5,
+ "limit": 0.8,
  "bgm_cuts": [
   [
    12.85,

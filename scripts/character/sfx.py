@@ -379,7 +379,7 @@ def add_bgm(spec, path):
     db = spec.get("bgm_db", -11)
     fc = (f"[1:a]volume={db}dB[b];[0:a]asplit=2[v][k];"
           "[b][k]sidechaincompress=threshold=0.06:ratio=2.5:attack=20:release=500[bd];"
-          "[v][bd]amix=inputs=2:normalize=0," + (f"volume={spec['gain_db']}dB," if spec.get("gain_db") else "") + "alimiter=limit=0.95[o]")
+          "[v][bd]amix=inputs=2:normalize=0," + (f"volume={spec['gain_db']}dB," if spec.get("gain_db") else "") + (f"alimiter=limit={spec['limit']}:level=false[o]" if spec.get("limit") else "alimiter=limit=0.95[o]"))
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", v, "-i", b, "-filter_complex", fc,
                     "-map", "[o]", "-ac", "1", "-ar", str(SR), path], check=True)
 
