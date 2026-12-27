@@ -1,0 +1,14 @@
+{
+ "voice": "google:ko-KR-Chirp3-HD-Aoede",
+ "speed": 1.0,
+ "lines": [
+  {
+   "scene": "line9",
+   "text": "우리가 막는다!"
+  },
+  {
+   "scene": "line10",
+   "text": "안 막아져어어!!"
+  }
+ ]
+}
