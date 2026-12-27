@@ -6,7 +6,7 @@
  "kind": "새해 인사",
  "thumb_offset_ms": 21299,
  "overlay": {
-  "frames": 732,
+  "frames": 756,
   "caption_style": "stroke",
   "subtitles": [],
   "cover_t": 21.299999999999997,
@@ -61,7 +61,7 @@
     "end": 7.65,
     "text": "새해 *첫 볼링*이다~!",
     "x": 560,
-    "y": 560,
+    "y": 430,
     "kind": "say",
     "tail": "left",
     "type": 13.0,
@@ -141,9 +141,9 @@
     "y": 700
    },
    {
-    "start": 28.8,
+    "start": 29.2,
     "x": 540,
-    "y": 800
+    "y": 640
    }
   ],
   "greet": [

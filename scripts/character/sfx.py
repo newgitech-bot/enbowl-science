@@ -307,6 +307,20 @@ def shuffle():
         out[a:a + m] += s[:len(out) - a] * rng.uniform(.15, .28)
     return out
 
+def dawn(dur=3.2):
+    """해가 떠오르는 소리: 낮은 화음이 차오르며 밝아지는 반짝임 (솔·레·솔·시·레)"""
+    n = int(SR * dur); t = np.arange(n) / SR; u = t / dur; x = np.zeros(n)
+    for i, f in enumerate((98, 146.8, 196, 246.9, 293.7, 392, 587.3)):
+        a = np.clip(u * 7 - i * .75, 0, 1)
+        for d in (-.004, .003):
+            ph = 2 * np.pi * f * (1 + d) * t
+            x += a * sum(np.sin(h * ph + i) / h ** 1.5 * np.clip(u * 5 - h * .5, 0, 1) for h in range(1, 7)) * (.8 if i < 3 else .55)
+    x = x / np.abs(x).max() * (u ** 1.1) * np.minimum(1, (dur - t) / .25)
+    for k in range(10):
+        m = int(SR * .5); tt = np.arange(m) / SR; f = (784, 987.8, 1174.7, 1568, 1975.5)[k % 5] * (1 + (k > 5)); a = int(SR * dur * (.35 + .055 * k)); s = np.sin(2 * np.pi * f * tt) * env(m, .002, .14) * .10
+        x[a:a + m] += s[:max(0, n - a)]
+    return x * .42
+
 def strike9():
     """와장창 (10번 핀만 남음): pinsound.py 의 물리 기반 합성"""
     import pinsound; return pinsound.strike(3, True) * .95
@@ -318,7 +332,7 @@ def topple():
     """핀 하나가 콰당 넘어져 구르는 소리"""
     import pinsound; return pinsound.topple() * .85
 
-DUR_KINDS = ("slide", "dryer", "gutter", "crowd", "clap", "cheer")
+DUR_KINDS = ("slide", "dawn", "dryer", "gutter", "crowd", "clap", "cheer")
 
 def load_voice(path):
     raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"],

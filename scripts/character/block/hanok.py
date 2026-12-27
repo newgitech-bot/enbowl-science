@@ -492,7 +492,7 @@ def yard():
         r2 = np.random.default_rng(20 + i); X = np.linspace(-60, 60, 161); z = np.zeros(161)
         for f_, a_ in ((.05, 1), (.11, .55), (.23, .28), (.5, .13), (1.1, .06)):
             z += a_ * np.sin(X * f_ * 2 + r2.uniform(0, 6))
-        z = top * (.62 + .30 * z); v = [(x, y, -1) for x in X] + [(x, y, q) for x, q in zip(X, z)]
+        z = top * (.62 + .30 * z) * (.34 + .66 * np.clip(np.abs(X - 1.5) / (9 + 5 * i), 0, 1) ** 1.2); v = [(x, y, -1) for x in X] + [(x, y, q) for x, q in zip(X, z)]
         g.add(v, [(j, j + 1, 161 + j + 1, 161 + j) for j in range(160)], W.mat(col, .95, emit=.25))
     for k in (-1, 1):                             # 초롱 줄
         P = [(k * (3.02 if j % 2 else 3.02), -4.6 + j * 3.6) for j in range(6)]
@@ -503,6 +503,7 @@ def yard():
             x, y = k * (3.75 + dx * .7), -6.6 + dy; j = W.mat((92, 52, 38), .22, .6)
             g.ball((x, y, s * 1.02), (s, s, s * 1.05), j, 20); g.cyl((x, y, s * 1.9), (x, y, s * 2.02), s * .62, j, seg=18); g.cyl((x, y, s * 2.02), (x, y, s * 2.12), s * .74, snowy((92, 52, 38), .8), r2=s * .30, seg=18)
     g.done("hk_yard")
+    sign(c, "hk_sign", (0, -8.2 + .26, 2.78), 1.05, 180, 8)
     # 정자 지붕 (핀을 내려다볼 때도 카메라보다 높아서 그대로 둔다)
     r = M(); ym = (yf + yb) / 2; giwa(r, c, -3.75, 3.75, ym, 3.55, yf - .75, PZ + .34, st, snowy((70, 74, 82), .45), lift=.34, sp=.19, r=.058, seg=9); giwa(r, c, -3.75, 3.75, ym, 3.55, yb + .75, PZ + .34, st, snowy((70, 74, 82), .45), lift=.34, sp=.19, r=.058, seg=6)
     ridge(r, c, -3.55, 3.55, ym, 3.53, .30, snowy((58, 62, 70), .8), .24, .18); n = 32
@@ -518,7 +519,62 @@ def yard():
     s = bpy.data.lights.new("sun", "SUN"); s.energy = 3.3; s.angle = R(4); s.color = (1, .90, .76); so = bpy.data.objects.new("sun", s); so.rotation_mode = "QUATERNION"; from mathutils import Vector; so.rotation_quaternion = Vector((-.62, -.24, .74)).to_track_quat("Z", "Y"); W.coll().objects.link(so)
     area((2.5, 1.5, 5.5), (0, -8.2, 1.6), 5.0, 420, (1, .93, .82))
     area((0, L - 1.2, 1.95), (0, L - .2, 0), 2.6, 26, (1, .93, .84), 1.2)
-    return {"cover": cover, "key": 34}
+    e0, e1, e2 = rp.color_ramp.elements[0], rp.color_ramp.elements[1], rp.color_ramp.elements[2]
+    SKY = {"day": ((255, 232, 208), (206, 226, 244), (112, 172, 232), 1.0), "dawn": ((255, 196, 160), (240, 204, 214), (132, 152, 206), .80), "gold": ((255, 206, 112), (255, 226, 178), (146, 190, 234), 1.08)}
+    rim = bpy.data.lights.new("rim", "SUN"); rim.angle = R(6); rim.color = (1, .74, .36); rim.energy = 0
+    ro = bpy.data.objects.new("rim", rim); ro.rotation_mode = "QUATERNION"; ro.rotation_quaternion = Vector((.10, .90, .42)).to_track_quat("Z", "Y"); W.coll().objects.link(ro); ro.visible_glossy = False
+    sun_ball = ball_sun()
+
+    def sky(a="day", b="day", k=0.0, rise=None, spin=0.0):
+        """하늘색을 a → b 로 k 만큼 섞고, rise(0~1) 만큼 볼링공 해를 띄운다. rise=None 이면 해 없음."""
+        A, B_ = SKY[a], SKY[b]
+        for el, i in ((e0, 0), (e1, 1), (e2, 2)):
+            p, q_ = W.srgb(A[i]), W.srgb(B_[i]); el.color = tuple(p[j] * (1 - k) + q_[j] * k for j in range(4))
+        bg.inputs[1].default_value = A[3] * (1 - k) + B_[3] * k
+        g_ = 0 if rise is None else max(0.0, min(1.0, rise)); rim.energy = 2.6 * g_; s.energy = 3.3 - .9 * (0 if rise is None else 1 - g_)
+        s.color = (1, .90 - .06 * g_, .76 - .16 * g_); sun_ball(rise, spin)
+    return {"cover": cover, "key": 50, "sky": sky}
+
+
+def ball_sun():
+    """새해 해 = 볼링공. 스스로 빛나는 주황·금색 소용돌이 공(특정 제품 무늬 아님) + 부드러운 빛무리 + 천천히 도는 햇살."""
+    from PIL import Image
+    import detail as D
+    n = 900; y, x = np.mgrid[0:n, 0:n]; dx, dy = (x - n / 2) / (n / 2), (y - n / 2) / (n / 2); r = np.hypot(dx, dy); a = np.arctan2(dy, dx)
+    halo = np.clip(np.exp(-((r - .30) / .20) ** 2 * (r > .30)) * .85 + .25 * np.exp(-r * 3.2), 0, 1) * np.clip((1 - r) / .25, 0, 1)
+    w_ = .5 + .5 * np.cos(a * 14); ray = (1 / (1 + np.exp(-(w_ - .5) * 16))) * np.clip((r - .24) / .08, 0, 1) * np.clip(1 - r, 0, 1) ** 1.15 * .62
+    for name, al, col in (("hk_halo", halo, (255, 226, 140)), ("hk_rays", ray, (255, 236, 176))):
+        im = np.zeros((n, n, 4), "uint8"); im[..., :3] = col; im[..., 3] = (np.clip(al, 0, 1) * 255).astype("uint8"); Image.fromarray(im).save(os.path.join(W.TEX, name + ".png"))
+    E = W.empty("ballsun", (0, 100, -30)); bpy.ops.mesh.primitive_uv_sphere_add(segments=128, ring_count=64, radius=1); b = bpy.context.object
+    for p in b.data.polygons:
+        p.use_smooth = True
+    m = bpy.data.materials.new("ballsun"); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N = nt.nodes.new; ln = nt.links.new
+    tc = N("ShaderNodeTexCoord"); nz = N("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 1.05; nz.inputs["Detail"].default_value = 3; nz.inputs["Distortion"].default_value = 2.2
+    rp = N("ShaderNodeValToRGB"); rp.color_ramp.elements[0].position = .32; rp.color_ramp.elements[0].color = W.srgb((255, 96, 24)); rp.color_ramp.elements[1].position = .68; rp.color_ramp.elements[1].color = W.srgb((255, 132, 28))
+    for q, cc in ((.44, (255, 140, 30)), (.52, (255, 206, 84)), (.58, (255, 156, 38))):
+        rp.color_ramp.elements.new(q).color = W.srgb(cc)
+    lw = N("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .35; mx = N("ShaderNodeMix"); mx.data_type = "RGBA"; mx.inputs[7].default_value = W.srgb((255, 236, 150))
+    em = N("ShaderNodeEmission"); em.inputs[1].default_value = 1.12; ot = N("ShaderNodeOutputMaterial")
+    ln(tc.outputs["Object"], nz.inputs["Vector"]); ln(nz.outputs[0], rp.inputs[0]); ln(lw.outputs["Facing"], mx.inputs[0]); ln(rp.outputs[0], mx.inputs[6]); ln(mx.outputs[2], em.inputs[0]); ln(em.outputs[0], ot.inputs[0])
+    b.data.materials.append(m); b.parent = E
+    from mathutils import Vector
+    ca, sa = math.cos(R(24)), math.sin(R(24)); hole = W.mat((92, 26, 8), .9, emit=.35)
+    for hx, hz, hr in ((-.155, .40, .115), (.155, .40, .115), (0, -.34, .135)):
+        hx, hz = hx * ca + hz * sa, -hx * sa + hz * ca; d = Vector((hx, -math.sqrt(1 - hx * hx - hz * hz), hz))
+        bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=hr, depth=.02, location=d * (1 - hr * hr / 2 + .006)); h = bpy.context.object
+        h.rotation_mode = "QUATERNION"; h.rotation_quaternion = d.to_track_quat("Z", "Y"); h.data.materials.append(hole); h.parent = b
+    ha = W.plane((0, 0, 0), (2, 2), D.alpha_img_mat(os.path.join(W.TEX, "hk_halo.png"), 1.25), rot=(R(90), 0, 0)); ry = W.plane((0, 0, 0), (2, 2), D.alpha_img_mat(os.path.join(W.TEX, "hk_rays.png"), 1.2), rot=(R(90), 0, 0))
+    objs = [b] + list(b.children) + [ha, ry]; RS = 12.0
+
+    def put(rise, spin=0.0):
+        for o in objs:
+            o.hide_render = rise is None
+        if rise is None:
+            return
+        el = R(-3.6 + 13.1 * rise); c = Vector((0, 100, 1.12 + 105.3 * math.tan(el))); E.location = c; b.scale = (RS,) * 3; b.rotation_euler = (0, 0, R(-16 + 14 * rise))
+        ha.location = c + Vector((0, 3, 0)); ha.scale = (RS * 3.0, RS * 3.0, 1); ry.location = c + Vector((0, 4, 0)); q = .55 + .45 * rise; ry.scale = (RS * 4.4 * q, RS * 4.4 * q, 1); ry.rotation_euler = (R(90), R(spin), 0)
+    put(None)
+    return put
 
 
 def hanok(kind="hall"):
