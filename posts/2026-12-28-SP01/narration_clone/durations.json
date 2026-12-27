@@ -1,0 +1,18 @@
+[
+  {
+    "scene": "mine",
+    "text": "어? 내 공 나왔다.",
+    "bubble": "어, *내 공* 나왔다",
+    "file": "00_mine.wav",
+    "duration": 1.111,
+    "para": 0
+  },
+  {
+    "scene": "go",
+    "text": "자, 이번엔 스트라이크다.",
+    "bubble": "이번엔 *스트라이크*다",
+    "file": "01_go.wav",
+    "duration": 1.092,
+    "para": 1
+  }
+]
