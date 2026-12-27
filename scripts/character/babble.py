@@ -18,7 +18,7 @@ import numpy as np
 SR = 44100
 SCALE = np.array([2, 4, 7, 9, 11])            # D E G A B
 # 목소리: (중심 음, 입 크기 배율(클수록 작은 몸), 흔들림, 문장용 화자)
-CAST = {"leader": (67, 1.30, 0, "aoede"), "nerv": (76, 1.52, .035, "leda"), "smug": (62, 1.20, 0, "puck"), "enbowl": (71, 1.40, 0, "leda"), "crowd": (71, 1.42, 0, "leda")}
+CAST = {"leader": (67, 1.30, 0, "aoede"), "nerv": (76, 1.52, .035, "leda"), "smug": (62, 1.20, 0, "puck"), "enbowl": (71, 1.40, 0, "leda"), "grandpa": (55, 1.10, .02, "puck"), "crowd": (71, 1.42, 0, "leda")}
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)     # noqa: E731
 
 

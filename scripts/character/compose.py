@@ -245,6 +245,22 @@ def greet_line(text, size, maxw=940):
         if lay is sh: sh = sh.filter(ImageFilter.GaussianBlur(9))
     return Image.alpha_composite(sh, im)
 
+def title_card(tt):
+    """첫 화면 제목 (볼링 인커전): 작은 윗줄 + 큰 제목 + 영어 부제목. 전부 Pretendard."""
+    a, b, c = greet_line(tt["kicker"], 54, 960), greet_line("*" + tt["title"] + "*", 176, 1010), greet_line(tt["sub"], 66, 960)
+    im = Image.new("RGBA", (W, 560), (0, 0, 0, 0))
+    for l, y in ((a, 0), (b, 62), (c, 282)):
+        im.alpha_composite(l, ((W - l.width) // 2, max(0, y)))
+    return im
+
+def countdown_im(n, label, en, big):
+    """충돌까지 / IMPACT IN + 남은 초. big 0(제목 아래 작게) → 1(제목이 사라진 뒤 크게)"""
+    f1, f2, fn = font("Black", int(44 + 14 * big)), font("Bold", int(26 + 8 * big)), font("Black", int(120 + 60 * big))
+    tmp = ImageDraw.Draw(Image.new("RGB", (1, 1))); num = str(n); wl = max(tmp.textlength(label, font=f1), tmp.textlength(en, font=f2)); wn = tmp.textlength(num, font=fn); g = 26; h = int(fn.size * 1.25)
+    im = Image.new("RGBA", (int(wl + g + wn) + 60, h + 30), (0, 0, 0, 0)); d = ImageDraw.Draw(im); my = h / 2 + 8; st = dict(stroke_width=int(6 + 2 * big), stroke_fill=(32, 30, 58))
+    d.text((30 + wl, my - f1.size * .10), label, font=f1, fill=WHITE, anchor="rb", **st); d.text((30 + wl, my + f2.size * .30), en, font=f2, fill=WHITE, anchor="rt", **st)
+    d.text((30 + wl + g, my), num, font=fn, fill=(255, 84, 60) if n <= 3 else (255, 214, 60), anchor="lm", stroke_width=int(10 + 3 * big), stroke_fill=(32, 30, 58)); return im
+
 def chip(text, size=46, bg=ORANGE, fg=WHITE):
     f = font("Bold", size)
     tw = ImageDraw.Draw(Image.new("RGB", (1, 1))).textlength(text, font=f)
@@ -337,7 +353,7 @@ def summary_card(fr, sm, t):
 
 def render(spec, frames_dir, out):
     cap_fn = caption_stroke if spec.get("caption_style") == "stroke" else caption_box
-    caps = [(c["start"], c["end"], cap_fn(c["text"])) for c in spec["captions"]]
+    caps = [(c["start"], c["end"], cap_fn(c["text"], c["size"]) if c.get("size") else cap_fn(c["text"])) for c in spec["captions"]]
     chips = [(c["start"], c["end"], chip(c["text"]), c["y"]) for c in spec.get("chips", [])]
     cnt = spec.get("counter")
     subs = []
@@ -355,6 +371,7 @@ def render(spec, frames_dir, out):
                                     for v in range(len(c["text"].replace("*", "")) + 1)])
     stages = [(c["start"], c["end"], stage_pill(c["text"], c.get("size", 32))) for c in spec.get("stage", [])]
     greets = [(c["start"], greet_line(c["text"], c.get("size", 80)), c["y"]) for c in spec.get("greet", [])]   # 끝까지 남는 인사 문구
+    ttl = spec.get("title"); ttl_im = title_card(ttl) if ttl else None; cd = spec.get("countdown")
     n = spec["frames"]
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
            "-r", str(FPS), "-i", "-", "-i", AUDIO, "-shortest",
@@ -391,7 +408,17 @@ def render(spec, frames_dir, out):
                 k = min(1.0, ease(a * 1.5), ease((e - t) / 0.15))
                 im2 = im if sc == 1.0 else im.resize((max(1, int(im.width * sc)), max(1, int(im.height * sc))), Image.NEAREST)
                 paste(fr, im2, x - im2.width / 2, y - im2.height / 2, k, rise=0)
+        if ttl and ttl["start"] <= t < ttl["end"]:                # 첫 프레임부터 바로 보인다
+            paste(fr, ttl_im, 0, 165, min(1.0, ease((ttl["end"] - t) / 0.2)), rise=0)
+        if cd and cd["start"] <= t < cd["hit"]:
+            big = ease((t - cd["move"]) / 0.3); left = max(1, math.ceil(cd["hit"] - t - 1e-6)); q = (cd["hit"] - t) % 1.0; bump = 1 + .16 * max(0, (q - .8) / .2) if t > .2 else 1
+            im = countdown_im(left, cd["label"], cd["label_en"], big); im = im if bump == 1 else im.resize((int(im.width * bump), int(im.height * bump)))
+            y = cd["y0"] + (cd["y1"] - cd["y0"]) * big; paste(fr, im, (W - im.width) / 2, y - (bump - 1) * 60, 1.0, rise=0)
         draw_pops(fr, spec, t)
+        for a_, b_ in spec.get("black", []):                      # 까만 화면
+            if a_ <= t < b_: fr.paste((0, 0, 0, 255), (0, 0, W, H))
+        for a_, dd in spec.get("flash", []):
+            if a_ <= t < a_ + dd: fr.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(235 * (1 - (t - a_) / dd)))))
         for s, e, im, y in chips:
             if s <= t < e:
                 k = min(ease((t - s) / 0.3), ease((e - t) / 0.2))

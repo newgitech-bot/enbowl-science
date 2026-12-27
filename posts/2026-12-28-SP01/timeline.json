@@ -1,0 +1,93 @@
+{
+ "shots": [
+  {
+   "name": "fall",
+   "start": 0,
+   "end": 2.0
+  },
+  {
+   "name": "look",
+   "start": 2.0,
+   "end": 4.9
+  },
+  {
+   "name": "panic",
+   "start": 4.9,
+   "end": 8.3
+  },
+  {
+   "name": "gap",
+   "start": 8.3,
+   "end": 10.75
+  },
+  {
+   "name": "tap",
+   "start": 10.75,
+   "end": 15.45
+  },
+  {
+   "name": "third",
+   "start": 15.45,
+   "end": 18.25
+  },
+  {
+   "name": "summary",
+   "start": 18.25,
+   "end": 20.25
+  }
+ ],
+ "total": 20.25,
+ "marks": {
+  "look2": 2.75,
+  "there": 6.05,
+  "old": 7.15,
+  "hit_in_gap": 1.6999999999999993,
+  "eyes": 11.5,
+  "enbowl": 12.55,
+  "lift": 13.35,
+  "leave": 14.55,
+  "mini": 16.75
+ },
+ "talk": [
+  {
+   "start": 2.95,
+   "end": 4.184,
+   "who": "nerv"
+  },
+  {
+   "start": 4.98,
+   "end": 5.598,
+   "who": "crowd"
+  },
+  {
+   "start": 6.12,
+   "end": 7.046,
+   "who": "nerv"
+  },
+  {
+   "start": 7.22,
+   "end": 7.915,
+   "who": "grandpa"
+  },
+  {
+   "start": 8.55,
+   "end": 9.245,
+   "who": "crowd"
+  },
+  {
+   "start": 12.72,
+   "end": 13.646,
+   "who": "enbowl"
+  },
+  {
+   "start": 16.85,
+   "end": 17.238,
+   "who": "grandpa"
+  },
+  {
+   "start": 18.62,
+   "end": 19.162,
+   "who": "crowd"
+  }
+ ]
+}
