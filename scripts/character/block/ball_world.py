@@ -19,7 +19,7 @@ K = RP / .115                  # 실제 볼(반지름 11.5cm) 대비 배율
 
 def reset_caches():
     """read_factory_settings 뒤에는 지워진 재질을 다시 만들어야 한다."""
-    W._m.clear(); F._F.clear()
+    W._m.clear(); F._F.clear(); Runner._S.clear()
     import ball_city; ball_city.M.clear()
 
 
@@ -141,8 +141,60 @@ class Pin(F.PinFolk):
         self.root.location = (0, 0, -99)
 
 
-def world_sky():
-    """세계(하늘) 노드. 돌려주는 함수 set(k, t): k 0 파란 하늘 → 1 빨간 하늘"""
+def _dark(nt, L, tc, vm, no, ramp, mix, kind):
+    """검은 바탕 하늘들"""
+    N = nt.nodes.new
+
+    def ma(op, a, b=None, clamp=False):
+        m = N("ShaderNodeMath"); m.operation = op; m.use_clamp = clamp
+        for i, v in enumerate((a, b)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                m.inputs[i].default_value = v
+            else:
+                L.new(v, m.inputs[i])
+        return m.outputs[0]
+
+    def add(a, fac, col, g=1.0):                 # a + col * fac * g
+        m = N("ShaderNodeMixRGB"); m.blend_type = "ADD"; m.inputs[2].default_value = W.srgb(col); L.new(a, m.inputs[1]); L.new(ma("MULTIPLY", fac, g), m.inputs[0]); m.inputs[0].default_value = 1; return m.outputs[0]
+
+    def noise(scale, detail=6, dist=.6, seed=0.0):
+        n = N("ShaderNodeTexNoise"); n.noise_dimensions = "4D"; n.inputs["W"].default_value = seed; n.inputs["Scale"].default_value = scale; n.inputs["Detail"].default_value = detail; n.inputs["Distortion"].default_value = dist; L.new(vm.outputs["Vector"], n.inputs["Vector"]); return n.outputs["Fac"]
+
+    def rng(v, a, b):                            # a..b → 0..1
+        m = N("ShaderNodeMapRange"); m.inputs["From Min"].default_value = a; m.inputs["From Max"].default_value = b; m.interpolation_type = "SMOOTHSTEP"; L.new(v, m.inputs["Value"]); return m.outputs["Result"]
+    c = N("ShaderNodeCombineXYZ"); c.name = "halodir"; c.inputs[1].default_value = .8; c.inputs[2].default_value = .6
+    dt = N("ShaderNodeVectorMath"); dt.operation = "DOT_PRODUCT"; L.new(tc.outputs["Generated"], dt.inputs[0]); L.new(c.outputs[0], dt.inputs[1]); dot = dt.outputs["Value"]
+    puff = rng(noise(1.7, 7, .7, 2.0), .40, .72)
+    if kind == "horizon":
+        a = ramp([(0, (255, 70, 24)), (.20, (190, 22, 18)), (.36, (64, 8, 14)), (.60, (14, 5, 10)), (1, (4, 3, 7))]).outputs[0]; return _node(nt, L, add(a, puff, (70, 16, 18), .55))
+    if kind == "crack":
+        a = ramp([(0, (96, 14, 12)), (.30, (30, 7, 11)), (1, (7, 4, 8))]).outputs[0]; a = add(a, puff, (40, 22, 26), .8)
+        v = noise(1.0, 4, 1.0, 7.0); r = ma("ABSOLUTE", ma("SUBTRACT", v, .5)); msk = rng(noise(.7, 2, 0, 3.0), .34, .56); thin, wide = ma("MULTIPLY", rng(r, .010, .0), msk), ma("MULTIPLY", rng(r, .085, .0), msk)
+        return _node(nt, L, add(add(a, wide, (190, 14, 10), .42), thin, (255, 96, 40), 1.3))
+    if kind == "halo":
+        a = ramp([(0, (120, 14, 12)), (.24, (34, 6, 10)), (1, (5, 3, 7))]).outputs[0]; a = add(a, puff, (34, 12, 16), .8); h = rng(dot, .79, .945)
+        ray = rng(noise(2.6, 3, .2, 4.0), .42, .62); return _node(nt, L, add(add(a, ma("POWER", h, 2.2), (196, 14, 10), .70), ma("MULTIPLY", ma("POWER", h, 2.0), ray), (255, 84, 30), .30))
+    a = ramp([(0, (110, 12, 12)), (.26, (32, 6, 10)), (1, (6, 4, 8))]).outputs[0]; big = rng(noise(1.1, 8, 1.4, 11.0), .38, .70); a = add(a, big, (74, 30, 34), .9)       # storm
+    b = N("ShaderNodeValue"); b.name = "bolt"; b.outputs[0].default_value = 1.0
+    r = ma("ABSOLUTE", ma("SUBTRACT", noise(.8, 6, .5, 21.0), .5)); msk = rng(noise(.8, 2, 0, 33.0), .44, .54); bolt = ma("MULTIPLY", rng(r, .0032, .0), msk); gl = ma("MULTIPLY", rng(r, .075, .0), msk)
+    return _node(nt, L, add(add(a, ma("MULTIPLY", gl, b.outputs[0]), (200, 14, 16), .34), ma("MULTIPLY", bolt, b.outputs[0]), (255, 120, 100), 1.6))
+
+
+BOLT = [None]                  # 시안용: 번개 밝기를 고정
+
+
+class _node:
+    """mix() 가 쓰는 .outputs[0] 모양으로 감싼다"""
+    def __init__(self, nt, L, out):
+        self.outputs = [out]
+
+
+def world_sky(kind="red"):
+    """세계(하늘) 노드. 돌려주는 함수 set(k, t): k 0 파란 하늘 → 1 종말 하늘
+    kind  red 전체가 빨강 / horizon 검은 하늘 + 붉은 지평선 / crack 검은 먹구름 + 붉은 균열 / halo 검은 하늘 + 볼 뒤 붉은 빛 / storm 검은 폭풍 구름 + 붉은 번개
+    set.halo(방향) 으로 떨어지는 볼의 방향을 알려 준다(halo, storm)."""
     w = bpy.data.worlds.new("sky"); bpy.context.scene.world = w; w.use_nodes = True; nt = w.node_tree; bg = nt.nodes["Background"]; L = nt.links
     tc = nt.nodes.new("ShaderNodeTexCoord"); sp = nt.nodes.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Generated"], sp.inputs[0])
     mp = nt.nodes.new("ShaderNodeMapRange"); mp.inputs["From Min"].default_value = -.35; mp.inputs["From Max"].default_value = .9; L.new(sp.outputs["Z"], mp.inputs["Value"])
@@ -171,10 +223,38 @@ def world_sky():
             L.new(fac, m.inputs[0])
         return m
     half = nt.nodes.new("ShaderNodeMath"); half.operation = "MULTIPLY"; half.inputs[1].default_value = .62; L.new(cr.outputs["Color"], half.inputs[0])
-    d2 = mix(day.outputs[0], (255, 255, 255), half.outputs[0]); r2 = mix(red.outputs[0], (255, 120, 60), half.outputs[0]); fin = mix(d2.outputs[0], r2.outputs[0]); 
+    d2 = mix(day.outputs[0], (255, 255, 255), half.outputs[0]); r2 = mix(red.outputs[0], (255, 120, 60), half.outputs[0]) if kind == "red" else _dark(nt, L, tc, vm, no, ramp, mix, kind); fin = mix(d2.outputs[0], r2.outputs[0]); 
     # 카메라에는 진한 하늘, 물체를 비추는 빛은 채도를 낮춘 하늘 (흰 핀이 분홍으로 물들지 않게)
-    lp = nt.nodes.new("ShaderNodeLightPath"); soft = mix(fin.outputs[0], (226, 200, 196)); soft.inputs[0].default_value = .55; sel = mix(soft.outputs[0], fin.outputs[0], lp.outputs["Is Camera Ray"]); L.new(sel.outputs[0], bg.inputs["Color"])
+    lp = nt.nodes.new("ShaderNodeLightPath"); soft = mix(fin.outputs[0], (226, 200, 196)); soft.inputs[0].default_value = .55 if kind == "red" else .10; sel = mix(soft.outputs[0], fin.outputs[0], lp.outputs["Is Camera Ray"]); L.new(sel.outputs[0], bg.inputs["Color"])
 
     def set_(k, t=0.0, strength=1.0):
         fin.inputs[0].default_value = k; vm.inputs["Location"].default_value = (t * .05, 0, t * .02); bg.inputs["Strength"].default_value = strength
-    return set_
+        if kind == "storm":
+            nt.nodes["bolt"].outputs[0].default_value = BOLT[0] if BOLT[0] is not None else max(0, math.sin(t * 9.1) * math.sin(t * 5.3 + 1)) ** 3 * 2.2
+
+    def halo(d):
+        if "halodir" in nt.nodes:
+            d = Vector(d).normalized(); c = nt.nodes["halodir"]
+            for i in range(3):
+                c.inputs[i].default_value = d[i]
+    set_.halo = halo; return set_
+
+
+class Runner(Pin):
+    """떼로 달리는 핀 (표정 하나, 메시 공유)"""
+    _S = {}
+
+    def __init__(self, i, kind):
+        S = Runner._S; self.i = i; self.kind = kind; self.root = W.empty(f"rn{i}", (0, 0, -99)); self.tilt = W.empty(f"rnt{i}", (0, 0, 0), self.root)
+        if "body" not in S:
+            S["body"] = body_white((206, 46, 52)); S["arm"] = F.arm_mesh((252, 252, 248))
+        if kind not in S:
+            S[kind] = gear(kind)
+        if "wow" not in F._F:
+            F._F["wow"] = F.face_mesh("wow")
+        F.obj(f"rnb{i}", S["body"], self.tilt); self.arm = {k: F.obj(f"rna{i}{k}", S["arm"], self.tilt, (.047 * k, -.004, .196)) for k in (-1, 1)}; F.obj(f"rnh{i}", S[kind], self.tilt); F.obj(f"rnf{i}", F._F["wow"], self.tilt)
+        for a in self.arm.values():
+            a.scale = (1.25,) * 3
+
+    def set_face(self, k):
+        pass

@@ -51,6 +51,7 @@ import detail as D       # noqa: E402
 import pin_folk as F     # noqa: E402
 import ball_world as B   # noqa: E402
 import ball_city as C    # noqa: E402
+import ball_doom as X    # noqa: E402
 
 RP, K = B.RP, B.K; FAR = (0, 0, -99)
 ORG, ORG2 = (238, 92, 0), (255, 176, 60); BLU, BLU2 = (20, 52, 160), (90, 170, 255)
@@ -116,21 +117,39 @@ def cities():
         x, y = flat(d); return near_hole(d, .34) or (abs(x) < 2.2 and -4.0 < y < .55)
     o = C.city("cityO", [("city", C.direc(1.9, 1.7), 1.7, 15), ("city", C.direc(-1.9, 1.7), 1.7, 15), ("forest", C.direc(3.9, .3), 1.3, 34), ("forest", C.direc(-3.9, .2), 1.3, 34), ("city", C.direc(.0, 4.6), 1.5, 13), ("forest", (.75, -.55, -.35), 1.4, 30), ("forest", (-.75, -.45, -.5), 1.4, 30),
                          ("city", (.62, -.75, .10), 1.0, 13), ("forest", (-.62, -.76, .12), .9, 34), ("city", iq @ C.direc(-1.7, 1.7), 1.45, 16), ("city", iq @ C.direc(1.5, 1.9), 1.3, 16), ("forest", iq @ C.direc(-.1, 2.2), .9, 40), ("forest", iq @ C.direc(-2.6, .6), 1.0, 36), ("forest", iq @ C.direc(2.6, .7), .9, 36), ("city", (-.95, .1, -.35), 1.2, 12), ("city", (.35, -.72, -.75), 1.0, 13)], 3, no_o, avenue=True,
-               front=((-.98, .50, .95, .25), (1.00, .46, 1.20, .26), (-.96, .92, 1.50, .27), (.98, .90, .95, .25), (-.94, 1.36, 1.05, .26), (.95, 1.36, 1.75, .28), (-.92, 1.82, 1.8, .28), (.92, 1.82, 1.3, .26), (-.30, 3.9, 1.5, .34), (.42, 3.8, 1.2, .30)))
+               front=((-.30, 3.9, 1.5, .34), (.42, 3.8, 1.2, .30)))
     b = C.city("cityB", [("city", C.direc(-.9, 1.9), 1.5, 15), ("city", C.direc(1.3, 2.0), 1.3, 15), ("forest", C.direc(3.2, .6), 1.2, 34), ("forest", C.direc(-3.2, .5), 1.2, 34), ("city", (-.80, -.62, .20), 1.15, 15), ("city", (.84, -.55, -.12), 1.2, 15), ("forest", (.62, -.70, .42), .95, 36),
                          ("forest", (-.60, -.74, -.36), 1.05, 36), ("city", (.10, -.60, -.85), 1.2, 14), ("forest", (.55, -.45, -.75), .9, 34), ("forest", (0, .9, -.4), 1.8, 20), ("city", (.9, .5, .1), 1.3, 12), ("city", (-.9, .5, -.2), 1.3, 12), ("forest", (0, 0, -1), 1.2, 26)], 9, no_b,
-               front=((-.55, .95, .46, .22), (.56, .95, .52, .23), (-1.30, .85, .80, .26), (1.30, .82, .72, .26), (.0, 1.55, .62, .26)))
+               front=((-1.75, 1.0, .7, .26), (1.75, 1.0, .62, .26)))
     return o, b
+
+
+TW_O = ((-.98, .50, .95, .25), (1.00, .46, 1.20, .26), (-.96, .92, 1.50, .27), (.98, .90, .95, .25), (-.94, 1.36, 1.05, .26), (.95, 1.36, 1.75, .28), (-.92, 1.82, 1.8, .28), (.92, 1.82, 1.3, .26))
+TW_B = ((-.55, .95, .50, .22), (.56, .95, .56, .23), (-1.30, .85, .80, .26), (1.30, .82, .72, .26), (.0, 1.55, .66, .26))
 
 
 # ==================================================================== 행성
 if PLACE == "planet":
-    SKY = B.world_sky()
+    SKYV = os.environ.get("SKYV", "storm"); _sky = B.world_sky(SKYV); KS = [1.0]; B.BOLT[0] = float(os.environ["BOLT"]) if "BOLT" in os.environ else None
+
+    def SKY(k, t=0.0, strength=1.0):
+        KS[0] = k; _sky(k, t, strength)
+
+    def ruin(T, side_up=True):
+        """영상 시각 T 의 파괴 정도: 빌딩·균열·자동차"""
+        mk = tl["marks"]; bpy.context.view_layer.update()
+        for i, tw in enumerate(TO):
+            br = (T - mk["break_o"][i]) / .95; tw.set(br, T); FXP.collapse(tw, br, 100 + i, CP.matrix_world.to_3x3() @ Vector((0, 0, 1)))
+        for i, tw in enumerate(TB):
+            br = (T - mk["break_b"][i]) / .95; tw.set(br, T); FXP.collapse(tw, br, 200 + i, BP.matrix_world.to_3x3() @ Vector((0, 0, 1)))
+        CRK.set(smooth(T / 2.6) if T > 0 else 0); CARS.set(max(0, T - .15) * .75)
     OP = B.big_ball("orange", ORG, ORG2); BP = B.big_ball("blue", BLU, BLU2)
     CP = W.empty("center", (0, 0, 0))                       # 우리 행성에 붙은 것들 (구멍은 -y 쪽)
     OP.rotation_euler = (0, 0, 0)
     rnd = random.Random(4)
     CITY_O, CITY_B = cities(); CITY_O.parent = CP; CITY_B.parent = BP
+    TO = [X.Tower(*q, CP, 1) for q in TW_O]; TB = [X.Tower(*q, BP, 2) for q in TW_B]; FXP = X.FX(); CRK = X.Cracks(CP); CARS = X.Cars(CP); BOLTS = X.Bolts(); SHELL, SHK = X.heat_shell(BP); LAST = [0.0]
+    CROWD = [B.Runner(60 + i, g) for i, g in enumerate((GEAR * 4)[:30])]
     PF = [B.Pin(i, g) for i, g in enumerate(GEAR)]; GP = B.Pin(20, "grandpa"); QF = [B.Pin(30 + i, g, (40, 90, 220)) for i, g in enumerate(["cap", "ribbon", "helmet", "band", "beanie"])]
     # 떠오르는 돌 조각
     ROCK = []
@@ -151,6 +170,7 @@ if PLACE == "planet":
     def aim(o, loc, tgt):
         o.location = loc; o.rotation_mode = "QUATERNION"; o.rotation_quaternion = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y")
     SUN = light("sun", "SUN", 3, (1, .8, .6), 6); FILL = light("fill", "AREA", 90, (1, .93, .88), 2.5); RIM = light("rim", "AREA", 260, (1, .45, .25), 4)
+    BACK = light("back", "SUN", 0, (1, .10, .05), 4); BACK.rotation_mode = "QUATERNION"; BACK.rotation_quaternion = Vector((-.35, -.80, -.12)).to_track_quat("-Z", "Y")      # 볼 가장자리를 붉게
     GLOW = light("glow", "AREA", 0, (.55, .72, 1), 5)
 
 sc = W.setup_render(int(os.environ.get("RW", 1080)), int(os.environ.get("RH", 1920)), int(os.environ.get("SPP", 20)))
@@ -197,7 +217,7 @@ def fall(u):
     """u 초(음수면 첫 화면보다 앞). u=0 에서 첫 화면. summary 끝과 이어진다."""
     k = smooth((u + 1.55) / .7) if u < 0 else 1.0           # 빨간 하늘로 바뀌는 정도
     SKY(k, u + 3, 1.0)
-    gap = 3.0 - .75 * u if u >= 0 else 3.0 + 3.0 * (-u) ** 1.5     # 떨어지는 볼 (첫 화면에서 이미 하늘을 채움)
+    gap = 3.7 - 1.15 * u - .16 * u * u if u >= 0 else 3.7 + 1.15 * -u + 2.6 * (-u) ** 1.7     # 떨어지는 볼 (첫 화면에서 이미 하늘을 채움)
     ax = Vector((.02, .78, .625)).normalized(); cen = ax * (2 * RP + gap)
     blue(cen, facing((-.05, -.93, -.30), .10 + .10 * u, (R(8 - 5 * u), 0)))
     for i, p in enumerate(PF):
@@ -216,18 +236,21 @@ def fall(u):
     if k <= .6:
         for o, q in EMB:
             o.location = FAR
-    rocks(u + 3, (0, .9), 1.5, 1.0, int(46 * max(0, k - .4) / .6))
-    v = max(0, u); s = shake(u, .006 + .006 * v) if u > -1.2 else Vector((0, 0, 0))
+    rocks(u + 3, (0, .9), 1.5, 1.3, int(60 * max(0, k - .4) / .6)); ruin(u); SHK.inputs[1].default_value = .95 * k
+    v = max(0, u); s = shake(u, .008 + .012 * v) if u > -1.2 else Vector((0, 0, 0))
     look(Vector((.10, -2.30 - .16 * max(u, -2), RP + .02 + .02 * v)) + s, Vector((.02, 1.0, RP + 1.03)) + s * .5, 25, roll=-4 + 1.5 * u)
 
 
 def planet(f):
-    T = f / FPS; name, s0, e0 = shot(f); t = T - s0; dur = e0 - s0
+    T = f / FPS; name, s0, e0 = shot(f); t = T - s0; dur = e0 - s0; shot_name[0] = name
     for p in PF + QF + [GP]:
         p.hide(); p.tilt.location = (0, 0, 0); p.tilt.rotation_euler = (0, 0, 0); p.tilt.scale = (1, 1, 1); p.root.scale = (1, 1, 1)
     GP.arms(8, 8); CP.location = OP.location = (0, 0, 0); CP.rotation_mode = OP.rotation_mode = "QUATERNION"; OP.rotation_quaternion = CP.rotation_quaternion = Quaternion()
     for o, q in EMB + ROCK:
         o.location = FAR
+    for p in CROWD:
+        p.hide()
+    FXP.begin(); SHK.inputs[1].default_value = .9; LAST[0] = T if name != "summary" else t - dur
     if name == "fall":
         fall(t)
     elif name == "summary":
@@ -241,7 +264,7 @@ def planet(f):
             for j, (i, x, y) in enumerate(((0, -.34, .30), (4, .33, .36), (1, .02, .62))):
                 q_ = PF[i]; B.on(q_.root, B.direc(x, y), 0, (.3 - .3 * j, -1, 0)); q_.set_face("wow"); q_.tilt.rotation_euler = (R(-18), 0, 0); q_.arms(60, 60)
             blue(Vector((.4, 9.5, 11.5)), facing((-.05, -.8, -.5), .2)); aim(FILL, (.9, -1.6, RP + 1.1), (0, 0, RP + .3)); FILL.data.energy = 34; aim(RIM, (-1.8, 1.8, RP + 1.8), (0, 0, RP + .3)); RIM.data.energy = 110; GLOW.data.energy = 0
-            embers(T, (0, .4, RP - .1), 1.8, 1.3)
+            embers(T, (0, .4, RP - .1), 1.8, 1.3); ruin(T)
             look((.10, -1.55 + .25 * smooth(t / c1), RP + .15), (0, 0, RP + .335), 48, roll=5 - 3 * t, focus=1.42, fstop=2.0)
         else:                                                # 하늘을 가득 채운 볼, 구멍 세 개가 천천히 이쪽을 본다
             tc = t - c1; u = smooth(tc / (dur - c1)); cen = Vector((0, 7.4 - .9 * u, RP + 7.9 - .75 * u)); vd = (Vector((0, -2.2, RP + .3)) - cen).normalized()
@@ -249,29 +272,22 @@ def planet(f):
             for j, (i, x, y, a) in enumerate(((5, -.36, -.66, .3), (0, .0, -.78, 0), (3, .37, -.62, -.3))):   # 앞쪽에 뒤통수
                 p = PF[i]; B.on(p.root, B.direc(x, y), 0, (a, 1, 0)); p.tilt.rotation_euler = (R(-24), R(3 * math.sin(T * 30 + j)), 0); p.arms(30 + 20 * j, 40); p.set_face("wow"); p.root.location.x += .003 * math.sin(T * 60 + j)
             aim(FILL, (1.0, -3.4, RP + 1.2), (0, -.6, RP + .2)); FILL.data.energy = 60; aim(RIM, (-2.5, 1.5, RP + 2.4), (0, -.6, RP + .3)); RIM.data.energy = 200; aim(GLOW, (0, -.5, RP + 1.0), cen); GLOW.data.energy = 900; GLOW.data.color = (1, .72, .62)
-            embers(T, (0, 0, RP - .2), 2.6, 2.4); rocks(T, (0, .6), 1.4, 1.6, 40); s = shake(T, .006)
+            embers(T, (0, 0, RP - .2), 2.6, 2.4); rocks(T, (0, .6), 1.4, 1.6, 60); ruin(T); s = shake(T, .012)
             look(Vector((0, -2.35, RP + .22)) + s, Vector((0, 1.6, RP + 2.62)) + s, 24, roll=-3 + 4 * u)
     elif name == "panic":
         SKY(1, T, 1.0); aim(SUN, (3, 6, 9), (0, 0, 4)); SUN.data.energy = 2.2; SUN.data.color = (1, .62, .42)
         m = tl["marks"]; c1, c2 = m["there"] - s0, m["old"] - s0
         if t < c1:                                           # 구멍으로 다이빙. 구멍 앞으로 행성을 돌려 놓는다
             OP.rotation_quaternion = CP.rotation_quaternion = DIVE_Q
-            for j, i in enumerate((0, 2, 4, 3, 5, 6)):
-                p = PF[i]; x0 = -.70 + .18 * (j % 3); y0 = 1.15 - .16 * j; g = t * 1.75 - .16 * j
-                xx, yy = x0 + g * .95, y0 - g * .72; rad = math.hypot(xx, yy - .22)
-                if j in (1, 3, 5) or g < 0:                  # 옆으로 지나가는 무리
-                    xx = -1.5 + t * 2.0 + .34 * j; yy = -.48 - .05 * j if j != 5 else .95; B.on(p.root, B.direc(xx, yy), 0, (1, -.55, 0)); run_pose(p, T, i)
-                else:
-                    v = (t - (.22 + .30 * (j // 2))) / .50   # 점프 → 구멍 속으로
-                    if v < 0:
-                        w = -v * .5; B.on(p.root, B.direc(-.52 - 1.8 * w, .52 + 1.1 * w), 0, (1, -.7, 0)); run_pose(p, T, i)
-                    elif v < 1.0:
-                        B.on(p.root, B.direc(lerp(-.52, .02, v), lerp(.52, .20, v)), .36 * math.sin(math.pi * v) - .42 * v ** 4, (1, -.7, 0)); p.tilt.rotation_euler = (R(10 + 165 * smooth(v)), 0, 0); p.arms(150, 150); p.set_face("shut")
-                    else:
-                        p.hide()
+            for j, p in enumerate(CROWD):
+                rr = random.Random(j * 7 + 1); an = R(rr.choice((rr.uniform(20, 160), rr.uniform(20, 160), rr.uniform(172, 235), rr.uniform(-55, 8)))); ta = -.10 + .052 * j + rr.uniform(-.03, .03); v = (t - ta) / .42; rim = .60
+                if v < 0:                                    # 구멍 쪽으로 달려온다
+                    q = rim - v * .42 * 2.1; wob = .10 * math.sin(j + v * 3); xx, yy = math.cos(an + wob * .4) * q, .20 + math.sin(an + wob * .4) * q; B.on(p.root, B.direc(xx, yy), 0, (-math.cos(an), -math.sin(an), 0)); run_pose(p, T, j, lean=20)
+                elif v < 1.15:                               # 훌쩍 뛰어 머리부터 들어간다
+                    q = lerp(rim, .08 * rr.uniform(-1, 1), min(1, v)); B.on(p.root, B.direc(math.cos(an) * q, .20 + math.sin(an) * q), .30 * math.sin(math.pi * min(1, v)) - .62 * max(0, v - .25) ** 2, (-math.cos(an), -math.sin(an), 0)); p.tilt.rotation_euler = (R(12 + 150 * smooth(v)), R(25 * math.sin(j)), 0); p.arms(150, 150)
             blue(Vector((1.2, 10.4, 12.0)), facing((-.1, -.8, -.5), 1.2)); aim(FILL, (.8, -2.4, RP + 1.7), (0, 0, RP)); FILL.data.energy = 62; aim(RIM, (-2.6, 2.2, RP + 2.2), (0, 0, RP + .2)); RIM.data.energy = 190; GLOW.data.energy = 0
-            embers(T, (0, .4, RP - .2), 2.4, 1.8); s = shake(T, .007)
-            look(Vector((.55 - .25 * t, -1.85, RP + 1.22)) + s, Vector((-.02, .28, RP + .10)) + s, 29, roll=7 - 5 * t)
+            embers(T, (0, .4, RP - .2), 2.4, 1.8); rocks(T, (0, .3), 1.3, 1.1, 50); s = shake(T, .012)
+            look(Vector((.42 - .22 * t, -1.36 + .10 * t, RP + 1.02 - .06 * t)) + s, Vector((-.01, .30, RP + .10)) + s, 27, roll=8 - 7 * t)
         elif t < c2:                                         # 건너편 행성: 거꾸로 매달린 핀들도 도망 중
             tc = t - c1; cen = Vector((0, 0, 2 * RP + 2.1 - .15 * tc)); q = Quaternion((0, 1, 0), math.pi)
             blue(cen, q, vill=True)
@@ -281,20 +297,18 @@ def planet(f):
             for j, (i, x, y) in enumerate(((1, -.30, -.50), (7, .26, -.42))):     # 아래에서 올려다보는 우리 쪽 핀
                 p = PF[i]; B.on(p.root, B.direc(x, y), 0, (.25 - .5 * j, 1, 0)); p.tilt.rotation_euler = (R(-22), 0, 0); p.arms(20, 150 if j else 20); p.set_face("wow")
             aim(FILL, (.6, -3.6, RP + 1.7), (0, 0, RP + 1.5)); FILL.data.energy = 150; aim(RIM, (-3, 1.5, RP + 1.2), (0, 0, RP + 1.4)); RIM.data.energy = 200; GLOW.data.energy = 0
-            embers(T, (0, -.2, RP - .1), 2.4, 2.2); rocks(T, (0, 0), 1.5, 2.0, 40)
+            embers(T, (0, -.2, RP - .1), 2.4, 2.2); rocks(T, (0, 0), 1.5, 2.0, 60); ruin(T); SHK.inputs[1].default_value = .12
             look((0, -2.75 + .2 * tc, RP + .80), (0, -.3, RP + 1.36), 30, roll=-4 + 3 * tc)
         else:                                                # 태연한 할아버지 핀
             tc = t - c2; p = GP; B.on(p.root, B.direc(0, 0), 0, (-.18, -1, 0)); tk = talking(T, "grandpa"); p.set_face("smugtalk" if tk else "smug"); p.tilt.rotation_euler = (R(2), R(3.5 * math.sin(T * 3)), 0); p.squash(1 + .02 * math.sin(T * 8)); p.arms(10 + 105 * back((tc - .15) / .3), 14, 14)
             for j, (i, s_, y) in enumerate(((0, 1, .75), (2, -1, 1.05), (4, 1, 1.35))):       # 뒤로 우르르 지나가는 핀들
                 q_ = PF[i]; B.on(q_.root, B.direc(s_ * (-1.1 + tc * 1.7 + .1 * j), y), 0, (s_, -.4, 0)); run_pose(q_, T, i)
             blue(Vector((.5, 8.4, 10.3 - .4 * tc)), facing((-.05, -.8, -.45), -.3)); aim(FILL, (.9, -1.7, RP + 1.1), (0, 0, RP + .3)); FILL.data.energy = 36; aim(RIM, (-1.8, 1.6, RP + 1.6), (0, 0, RP + .3)); RIM.data.energy = 110; GLOW.data.energy = 0
-            embers(T, (0, .5, RP - .1), 1.8, 1.3)
+            embers(T, (0, .5, RP - .1), 1.8, 1.3); ruin(T); rocks(T, (0, 1.75), 1.2, 1.2, 40)
             look((.12 - .10 * tc, -1.62 + .08 * tc, RP + .27), (.03, 0, RP + .315), 45, roll=3, focus=1.6, fstop=2.2)
     elif name == "gap":                                      # 옆에서 본 두 행성. 느리게 닫히는 틈, 마주 보고 비명
-        if t >= dur - 1 / FPS * 1.5:                         # (까만 화면은 content.json 의 black 으로 덮는다)
-            pass
-        u = min(1, t / tl["marks"]["hit_in_gap"]); gap = lerp(1.62, .835, u ** 1.15); SKY(1, T * .4, 1.05)
-        cen = Vector((0, 0, 2 * RP + gap)); q = Quaternion((0, 1, 0), math.pi); blue(cen, q, vill=True)
+        ht = tl["marks"]["hit_in_gap"]; u = min(1, t / ht); hit = max(0, t - ht); cr = smooth(hit / .30); gap = lerp(lerp(1.62, .82, u ** 1.15), .40, cr); SKY(1, T * .4, 1.05)
+        cen = Vector((0, 0, 2 * RP + gap)); q = Quaternion((0, 1, 0), math.pi); blue(cen, q, vill=True); SHK.inputs[1].default_value = .10
         slow = T * .45
         for j, (i, x, y, a) in enumerate(((2, 0, -.10, 0), (1, -.36, .12, .3), (4, .37, .10, -.3), (6, -.74, .20, .4), (7, .76, .24, -.4))):
             p = PF[i]; B.on(p.root, B.direc(x, y), 0, (a, -1, 0)); p.set_face("wow"); p.tilt.rotation_euler = (R(-6), R(5 * math.sin(slow * 20 + j)), 0); w = 100 + 34 * math.sin(slow * 26 + j); p.arms(w, 200 - w if j else w)
@@ -302,8 +316,30 @@ def planet(f):
             d = B.direc(-x, y); B.on(p.root, d, 0, (-a, -1, 0)); p.root.location = cen + q @ p.root.location; p.root.rotation_quaternion = q @ p.root.rotation_quaternion; p.set_face("wow"); p.tilt.rotation_euler = (R(-6), R(5 * math.sin(slow * 20 + j + 2)), 0); w = 100 + 34 * math.sin(slow * 26 + j + 1); p.arms(w, 200 - w if j else w)
         mid = RP + gap / 2; aim(SUN, (4, 6, 6), (0, 0, 4)); SUN.data.energy = 2.0; SUN.data.color = (1, .62, .42)
         aim(FILL, (.5, -3.4, mid), (0, 0, mid)); FILL.data.energy = 70; aim(RIM, (-2.4, 2.4, mid), (0, 0, mid)); RIM.data.energy = 130; aim(GLOW, (0, 1.6, mid), (0, 0, mid)); GLOW.data.energy = 20 + 60 * u; GLOW.data.color = (1, .8, .5)
-        embers(slow, (0, 0, RP), 2.6, gap); rocks(slow, (0, .1), 1.4, gap, 70, .7); s = shake(T, .003 + .012 * u)
+        embers(slow, (0, 0, RP), 2.6, gap); rocks(slow, (0, .1), 1.4, gap, 70, .7); ruin(T); s = shake(T, .004 + .014 * u + .05 * (hit > 0))
+        if hit > 0:                                          # 납작해지는 핀, 터지는 먼지와 파편
+            GLOW.data.energy += 700 * cr; GLOW.data.color = (1, .55, .3)
+            for p in PF + QF:
+                p.set_face("shut"); p.tilt.scale = (1 + .35 * cr, 1 + .35 * cr, 1 - .56 * cr)
+            rr = random.Random(77)
+            for i in range(90):
+                x_ = rr.uniform(-1.5, 1.5); y_ = rr.uniform(.22, 1.5); g = cr * rr.uniform(.5, 1.3); FXP.puff(Vector((x_ * (1 + .2 * g), y_, mid + rr.uniform(-.22, .22) * g)), .125 * g * rr.uniform(.4, 1.2), .9)
+            for i in range(60):
+                v = Vector((rr.uniform(-1, 1), rr.uniform(-1.3, .4), rr.uniform(-.5, .5))); FXP.chunk(Vector((rr.uniform(-1, 1), rr.uniform(.3, 1.0), mid)) + v * hit * 3.4, rr.uniform(.03, .10), (hit * 20 * rr.random(), hit * 24 * rr.random(), i))
         look(Vector((.25 - .25 * u, lerp(-3.4, -1.75, smooth(u)), mid - .06)) + s, Vector((0, 0, mid)) + s, 34, roll=6 - 6 * u)
+
+
+shot_name = [""]
+
+
+def mood():
+    """검은 하늘일 때 조명: 앞빛은 줄이고 붉은 테두리빛은 키운다"""
+    if SKYV == "red":
+        return
+    FXP.end(); fk, fi = X.flash(LAST[0], tl["marks"]["flash"]); fk *= 1 if KS[0] > .6 else 0; BOLTS.set(fk if shot_name[0] in ("fall", "summary") or (shot_name[0] == "look" and LAST[0] >= tl["marks"]["look2"]) else 0, fi); B.BOLT[0] = .22 + 1.7 * fk; _sky(KS[0], LAST[0] + 3, 1.0 + .5 * fk)
+    k = KS[0]; up_ = BP.location - CAM.location; _sky.halo((0, 1, .02) if up_.normalized().z > .9 else up_); BACK.data.energy = 7 * k; SUN.data.energy *= lerp(1, .42, k); SUN.data.color = (1, lerp(SUN.data.color[1], .30, k), lerp(SUN.data.color[2], .20, k))
+    FILL.data.energy *= lerp(1, .62, k); RIM.data.energy *= lerp(1, 2.6, k); RIM.data.color = (1, .16, .08); GLOW.data.energy *= lerp(1, .32, k); GLOW.data.color = (1, .50, .42)
+    SUN.data.energy += 5.5 * fk; FILL.data.energy *= 1 + .7 * fk
 
 
 # ==================================================================== 볼링장
@@ -378,11 +414,17 @@ def alley(f):
             Bp = B0.lerp(hd, min(1, lift * 1.0)) if lift > 0 else B0; BB.location = Bp
             for j, (p, x, y) in enumerate(zip(MQ, (-.7, .2, 1.0), (.2, -.5, .1))):
                 put_mini(p, Bp, x, y, (.1, -1, 0)); p.set_face("wow"); a = 118 + 20 * math.sin(T * 30 + j); p.arms(a if lift else 30, 236 - a if lift else 30)
-            look((X + 1.02, RY - 2.55 + .12 * tc, .98), (X - .28, RY - .45, .72), 34, roll=0)
+            if t < m["grab"] - s0:
+                look((X + 1.02, RY - 2.55 + .12 * tc, .98), (X - .28, RY - .45, .72), 34, roll=0)
+            else:                                            # 볼 위의 핀들 눈높이: 앤볼에게 들려 가며 비명
+                tg = t - (m["grab"] - s0); s = Vector((.004 * math.sin(T * 41), 0, .004 * math.sin(T * 53))); F_ = EN["root"].matrix_world.to_3x3() @ Vector((0, -1, 0)); F_.z = 0; F_.normalize(); sd = Vector((-F_.y, F_.x, 0))
+                for j, (p, x, y) in enumerate(zip(MQ, *zip(*[(sd.x * o_ + F_.x * g_, sd.y * o_ + F_.y * g_) for o_, g_ in ((-.72, .10), (.0, .30), (.72, .10))]))):
+                    put_mini(p, Bp, x, y, tuple(F_)); p.set_face("wow"); a = 128 + 26 * math.sin(T * 34 + j * 2); p.arms(a, 256 - a); p.tilt.rotation_euler = (R(10 * math.sin(T * 17 + j)), R(12 * math.sin(T * 13 + j * 2)), 0)
+                look(Bp + F_ * (.47 - .05 * tg) + sd * .03 + Vector((0, 0, .155)) + s, Bp + Vector((0, 0, .222)) + s * .4, 40, roll=6 * math.sin(T * 9), focus=.45, fstop=9)
     else:                                                    # third: 세 번째 볼이 후드에서 나와 굴러온다
-        BB.location = FAR; c1 = m["mini"] - s0; hy = RY + .62; roll = min(1, t / 1.9); y = lerp(hy, O0.y + .52, smooth(roll) * .55 + roll * .45); CB.location = (X, y, ZB); CB.rotation_mode = "XYZ"; CB.rotation_euler = (R(-50) + (y - hy) / r * -1, 0, R(-30))
+        BB.location = FAR; c1 = m["mini"] - s0; hy = RY + .62; roll = min(1, t / 1.35); y = lerp(hy, O0.y + .52, smooth(roll) * .55 + roll * .45); CB.location = (X, y, ZB); CB.rotation_mode = "XYZ"; CB.rotation_euler = (R(-50) + (y - hy) / r * -1, 0, R(-30))
         for j, (p, x, y_) in enumerate(zip(MP, (-.62, .12, .80, 1.25), (-.45, -.85, -.35, .35))):
-            put_mini(p, O0, x, y_, (.6 - .3 * j, -1, 0)); tn = smooth((t - 1.0 - .08 * j) / .2); p.set_face("happy" if tn < .5 else "wow"); p.arms(130 if tn < .5 and int(T * 6 + j) % 2 else 30, 30)
+            put_mini(p, O0, x, y_, (.6 - .3 * j, -1, 0)); tn = smooth((t - .92 - .07 * j) / .2); p.set_face("happy" if tn < .5 else "wow"); p.arms(130 if tn < .5 and int(T * 6 + j) % 2 else 30, 30)
             if tn > 0:                                       # 뒤를 홱 돌아봄
                 put_mini(p, O0, x, y_, (.6 - .3 * j + .9 * tn, -1 + 1.15 * tn, 0))
         put_mini(MG, O0, -1.25, .10, (.15, -1, 0)); MG.set_face("smugtalk" if talking(T, "grandpa") else "smug"); MG.arms(10, 14, 14)
@@ -396,4 +438,6 @@ def alley(f):
 if __name__ == "__main__":
     for f in FR:
         (planet if PLACE == "planet" else alley)(f)
+        if PLACE == "planet":
+            mood()
         sc.render.filepath = os.path.join(OUT, f"{f:04d}.png"); bpy.ops.render.render(write_still=True); print("frame", f, flush=True)
