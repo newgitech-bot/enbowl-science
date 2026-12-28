@@ -1,4 +1,5 @@
 """3D 프레임 위에 자막·그래픽을 얹어 릴스 mp4 로 합성."""
+from functools import lru_cache
 import json, sys, subprocess, math
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -245,6 +246,36 @@ def greet_line(text, size, maxw=940):
         if lay is sh: sh = sh.filter(ImageFilter.GaussianBlur(9))
     return Image.alpha_composite(sh, im)
 
+def clean_line(text, weight, size, track=0.0, maxw=960, col=WHITE):
+    """테두리 없는 깔끔한 흰 글자 + 부드러운 어두운 그림자 (볼링 인커전). (그림, 글자 상자)"""
+    while True:
+        f = font(weight, size); g = size * track; ws = [f.getlength(c) for c in text]; w = sum(ws) + g * (len(text) - 1)
+        if w <= maxw: break
+        size -= 2
+    a, d = f.getmetrics(); p = 60; m = Image.new("L", (int(w) + 2 * p, a + d + 2 * p), 0); dr = ImageDraw.Draw(m); x = p
+    for c, cw in zip(text, ws):
+        dr.text((x, p), c, font=f, fill=255); x += cw + g
+    im = Image.new("RGBA", m.size, (0, 0, 0, 0))
+    for r in (16, 5):
+        b = m.filter(ImageFilter.GaussianBlur(r)).point(lambda v: int(min(255, v * 1.12))); im.alpha_composite(Image.merge("RGBA", (*[Image.new("L", m.size, q) for q in (12, 8, 18)], b)))
+    im.alpha_composite(Image.merge("RGBA", (*[Image.new("L", m.size, q) for q in col[:3]], m))); return im, m.getbbox()
+
+def put_line(im, l, cx, top):
+    """글자 가운데를 cx, 윗선을 top 에 맞춰 얹고 아랫선을 돌려준다"""
+    l, b = l; im.alpha_composite(l, (max(0, int(cx - (b[0] + b[2]) / 2)), max(0, int(top - b[1])))); return top + b[3] - b[1]
+
+def title_card(tt):
+    """첫 화면 제목 (볼링 인커전): 작은 윗줄 + 큰 제목 + 영어 부제목. 흰색 Pretendard, 테두리·효과 없음 (2026-12-28 준서님: 밝지도 어둡지도 않은 글꼴)."""
+    im = Image.new("RGBA", (W, 560), (0, 0, 0, 0)); y = put_line(im, clean_line(tt["kicker"], "SemiBold", 48), W / 2, 60); y = put_line(im, clean_line(tt["title"], "Black", 204, maxw=960), W / 2, y + 30)
+    put_line(im, clean_line(tt["sub"], "Bold", 58, .11, 880), W / 2, y + 36); return im
+
+@lru_cache(64)
+def countdown_im(n, label, en, big):
+    """충돌까지 / IMPACT IN + 남은 초. big 0(제목 아래) → 1(제목이 사라진 뒤 크게)"""
+    a, e, m = clean_line(label, "Bold", int(46 + 10 * big)), clean_line(en, "SemiBold", int(26 + 6 * big), .08), clean_line(str(n), "Black", int(132 + 58 * big), col=(255, 92, 72) if n <= 3 else WHITE)
+    sz = lambda q: (q[1][2] - q[1][0], q[1][3] - q[1][1]); wl = max(sz(a)[0], sz(e)[0]); wn, hn = sz(m); g = 30; w = wl + g + wn; im = Image.new("RGBA", (int(w) + 120, int(hn) + 120), (0, 0, 0, 0)); h = sz(a)[1] + 16 + sz(e)[1]; my = 60 + hn / 2
+    y = put_line(im, a, 60 + wl / 2, my - h / 2); put_line(im, e, 60 + wl / 2, y + 16); put_line(im, m, 60 + wl + g + wn / 2, 60); return im
+
 def chip(text, size=46, bg=ORANGE, fg=WHITE):
     f = font("Bold", size)
     tw = ImageDraw.Draw(Image.new("RGB", (1, 1))).textlength(text, font=f)
@@ -337,7 +368,7 @@ def summary_card(fr, sm, t):
 
 def render(spec, frames_dir, out):
     cap_fn = caption_stroke if spec.get("caption_style") == "stroke" else caption_box
-    caps = [(c["start"], c["end"], cap_fn(c["text"])) for c in spec["captions"]]
+    caps = [(c["start"], c["end"], cap_fn(c["text"], c["size"]) if c.get("size") else cap_fn(c["text"])) for c in spec["captions"]]
     chips = [(c["start"], c["end"], chip(c["text"]), c["y"]) for c in spec.get("chips", [])]
     cnt = spec.get("counter")
     subs = []
@@ -355,6 +386,7 @@ def render(spec, frames_dir, out):
                                     for v in range(len(c["text"].replace("*", "")) + 1)])
     stages = [(c["start"], c["end"], stage_pill(c["text"], c.get("size", 32))) for c in spec.get("stage", [])]
     greets = [(c["start"], greet_line(c["text"], c.get("size", 80)), c["y"]) for c in spec.get("greet", [])]   # 끝까지 남는 인사 문구
+    ttl = spec.get("title"); ttl_im = title_card(ttl) if ttl else None; cd = spec.get("countdown")
     n = spec["frames"]
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
            "-r", str(FPS), "-i", "-", "-i", AUDIO, "-shortest",
@@ -391,7 +423,19 @@ def render(spec, frames_dir, out):
                 k = min(1.0, ease(a * 1.5), ease((e - t) / 0.15))
                 im2 = im if sc == 1.0 else im.resize((max(1, int(im.width * sc)), max(1, int(im.height * sc))), Image.NEAREST)
                 paste(fr, im2, x - im2.width / 2, y - im2.height / 2, k, rise=0)
+        if ttl and ttl["start"] <= t < ttl["end"]:                # 첫 프레임부터 바로 보인다
+            paste(fr, ttl_im, 0, 150, min(1.0, ease((ttl["end"] - t) / 0.2)), rise=0)
+        if cd and cd["start"] <= t < cd["hit"]:
+            big = ease((t - cd["move"]) / 0.3); left = max(1, math.ceil(cd["hit"] - t - 1e-6)); q = (cd["hit"] - t) % 1.0; bump = 1 + .16 * max(0, (q - .8) / .2) if t > .2 else 1
+            im = countdown_im(left, cd["label"], cd["label_en"], big); im = im if bump == 1 else im.resize((int(im.width * bump), int(im.height * bump)))
+            y = cd["y0"] + (cd["y1"] - cd["y0"]) * big; paste(fr, im, (W - im.width) / 2, y - (bump - 1) * 60, 1.0, rise=0)
         draw_pops(fr, spec, t)
+        for a_, b_ in spec.get("black", []):                      # 까만 화면
+            if a_ <= t < b_: fr.paste((0, 0, 0, 255), (0, 0, W, H))
+        for a_, b_ in spec.get("flash_in", []):                   # 충돌: 하얗게 타오르다 까만 화면으로
+            if a_ <= t < b_: fr.alpha_composite(Image.new("RGBA", (W, H), (255, 236, 220, int(255 * ((t - a_) / (b_ - a_)) ** 1.6))))
+        for a_, dd in spec.get("flash", []):
+            if a_ <= t < a_ + dd: fr.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(235 * (1 - (t - a_) / dd)))))
         for s, e, im, y in chips:
             if s <= t < e:
                 k = min(ease((t - s) / 0.3), ease((e - t) / 0.2))

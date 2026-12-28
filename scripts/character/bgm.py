@@ -324,10 +324,57 @@ def make_style(total, style, seed=0):
     return mix / (np.abs(mix).max() + 1e-9) * 0.9
 
 
-STYLES = ["lofi", "pizzicato", "funk", "synthwave", "chiptune", "bossa", "gugak"]
+STYLES = ["lofi", "pizzicato", "funk", "synthwave", "chiptune", "bossa", "gugak", "epic"]
+
+
+def make_epic(total, seed=0, bpm=144):
+    """웅장한 예고편풍 (볼링 인커전). 낮은 현 오스티나토 + 큰북 + 금관풍 화음 + 합창풍 패드. 라단조, 한 마디 1.667초, 10초 = 6마디.
+    멜로디는 새로 만든 것이고 특정 영화 음악을 옮기지 않았다."""
+    rs = np.random.default_rng(seed + 9); beat = 60 / bpm; L_ = int((total + 4) * SR); st, br, dr, ch = (np.zeros(L_) for _ in range(4))
+
+    def put(buf, x, t, g=1.0):
+        a = int(t * SR); e = min(L_, a + len(x))
+        if 0 <= a < L_: buf[a:e] += x[:e - a] * g
+
+    def bow(m, d, g=1.0):                          # 짧게 긋는 낮은 현
+        n = int(SR * d); t = np.arange(n) / SR; x = np.zeros(n)
+        for det in (-.07, .0, .08):
+            f = mtof(m + det); x += sum(np.sin(2 * np.pi * f * k * t + rs.uniform(0, 6)) / k * np.exp(-k * .10) for k in range(1, 16))
+        return x * np.minimum(1, t / .008) * np.exp(-t / (d * .55)) * .10 * g
+
+    def brass(ns, d, g=1.0):                       # 금관풍: 배음이 서서히 열림
+        n = int(SR * d); t = np.arange(n) / SR; x = np.zeros(n); o = np.minimum(1, t / .16) * np.exp(-t / (d * .75))
+        for m in ns:
+            for det in (-.06, .05):
+                f = mtof(m + det); x += sum(np.sin(2 * np.pi * f * k * t + rs.uniform(0, 6)) / k * o ** (1 + k * .16) for k in range(1, 18))
+        return np.tanh(x * .11 * g) * np.clip((d - t) / .15, 0, 1) * .8
+
+    def taiko(g=1.0, f0=62):
+        n = int(SR * 1.0); t = np.arange(n) / SR; x = np.sin(2 * np.pi * np.cumsum(f0 + 74 * np.exp(-t / .025)) / SR) * np.exp(-t / .22); k = rs.standard_normal(n) * np.exp(-t / .012); return (x + .35 * lp_fast(k, 1800)) * g * .8
+
+    def choir(ns, d, g=1.0):
+        n = int(SR * d); t = np.arange(n) / SR; x = np.zeros(n)
+        for m in ns:
+            for j in range(4):
+                f = mtof(m + rs.uniform(-.13, .13)); v = 2 * np.pi * f * t + .35 * np.sin(2 * np.pi * rs.uniform(4.6, 5.8) * t + j)
+                for k in range(1, 12):
+                    fk = f * k; a = np.exp(-((fk - 640) / 260) ** 2) + .7 * np.exp(-((fk - 1080) / 320) ** 2) + .18 * np.exp(-((fk - 2700) / 600) ** 2) + .06; x += a / k ** .5 * np.sin(k * v)
+        return x * np.minimum(1, t / .30) * np.clip((d - t) / .4, 0, 1) * .020 * g
+    bar = 4 * beat; prog = [(38, (50, 57, 62)), (38, (50, 57, 65)), (34, (46, 53, 58)), (36, (48, 55, 60)), (38, (50, 57, 62)), (39, (51, 58, 63))]      # Dm Dm Bb C Dm Eb
+    for b in range(int(np.ceil(total / bar)) + 1):
+        r, c = prog[b % 6]; t0 = b * bar; inten = .55 + .45 * min(1, (b % 6) / 4.0)
+        for q in range(16 if b % 6 >= 3 else 8):   # 뒤로 갈수록 두 배 촘촘하게
+            step = bar / (16 if b % 6 >= 3 else 8); m = r + (0, 0, 12, 0, 0, 7, 0, 12)[q % 8]; put(st, bow(m, step * 1.5, 1.25 if q % 4 == 0 else .85), t0 + q * step, inten)
+        put(br, brass((r, r + 7, *c), bar * 1.05, 1.0), t0, .9 * inten); put(ch, choir([x + 12 for x in c], bar * 1.15), t0, inten * 1.1)
+        hits = [(0, 1.0), (1.5, .6), (2, .85), (3, .7), (3.5, .6)] if b % 6 < 3 else [(0, 1), (.5, .55), (1, .8), (1.5, .6), (2, .95), (2.5, .6), (3, .85), (3.25, .6), (3.5, .75), (3.75, .7)]
+        for h, g in hits:
+            put(dr, taiko(g, 62 if h in (0, 2) else 84), t0 + h * beat, 1.0)
+    x = st * 1.05 + br * .75 + dr * .95 + ch * .9; x = reverb(x, 2.4, .30)[:int(total * SR)]; x = np.tanh(x / (np.abs(x).max() + 1e-9) * 1.9); return x / (np.abs(x).max() + 1e-9) * .86
 
 
 def make(total, style="lofi", seed=0):
+    if style == "epic":
+        return make_epic(total, seed)
     if style == "lofi":
         return make_lofi(total)
     if style == "gugak":

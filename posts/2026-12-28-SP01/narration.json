@@ -1,0 +1,18 @@
+{
+ "voice": "clone",
+ "speed": 1.0,
+ "para_chars": 1,
+ "candidates": 4,
+ "lines": [
+  {
+   "scene": "mine",
+   "text": "어? 내 공 나왔다.",
+   "bubble": "어, *내 공* 나왔다"
+  },
+  {
+   "scene": "go",
+   "text": "자, 이번엔 스트라이크다.",
+   "bubble": "이번엔 *스트라이크*다"
+  }
+ ]
+}

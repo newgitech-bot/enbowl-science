@@ -332,7 +332,61 @@ def topple():
     """핀 하나가 콰당 넘어져 구르는 소리"""
     import pinsound; return pinsound.topple() * .85
 
-DUR_KINDS = ("slide", "dawn", "dryer", "gutter", "crowd", "clap", "cheer")
+DUR_KINDS = ("rumble", "riser", "alleyroom", "slide", "dawn", "dryer", "gutter", "crowd", "clap", "cheer")
+
+def _seed(k): return np.random.default_rng(k)
+
+def boom():
+    """땅이 울리는 큰 저음 (볼링 인커전)"""
+    n = int(SR * 2.6); t = np.arange(n) / SR; f = 30 + 62 * np.exp(-t / .09); x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / .75); x += .35 * np.sin(2 * np.pi * np.cumsum(f * 2.01) / SR) * np.exp(-t / .28)
+    r = bp(_seed(3).standard_normal(n), 40, 420) * np.exp(-t / .5); return np.tanh((x + .9 * r / (np.abs(r).max() + 1e-9)) * 1.5) * .62
+
+def riser(dur=1.7):
+    """점점 높아지고 커지는 긴장음"""
+    n = int(SR * dur); t = np.arange(n) / SR; u = t / dur; y = np.zeros(n)
+    for m, a in ((110, .5), (165, .35), (220.7, .4), (331, .25)):
+        y += a * np.sin(2 * np.pi * np.cumsum(m * 2 ** (1.6 * u ** 1.6)) / SR + 2.2 * np.sin(2 * np.pi * 5.5 * t * (1 + u)))
+    nz = _seed(5).standard_normal(n); nz = bp(nz, 900, 7000); y += 1.1 * nz / (np.abs(nz).max() + 1e-9) * u ** 2; return y * u ** 1.7 * np.clip((dur - t) / .012, 0, 1) * .33
+
+def rumble(dur=10.0):
+    """계속 깔리는 땅울림. 뒤로 갈수록 커진다"""
+    n = int(SR * dur); t = np.arange(n) / SR; u = t / dur; x = bp(_seed(31).standard_normal(n), 28, 130); x = x / (np.abs(x).max() + 1e-9); y = bp(_seed(32).standard_normal(n), 130, 600); y = y / (np.abs(y).max() + 1e-9)
+    w = .6 + .4 * np.sin(2 * np.pi * 7.3 * t + 2 * np.sin(2 * np.pi * .7 * t)); return np.tanh((x * 1.6 + y * .35 * w) * (.45 + .75 * u ** 1.5)) * .34 * np.clip(t / .05, 0, 1) * np.clip((dur - t) / .02, 0, 1)
+
+def crumble(k=0):
+    """빌딩이 부러져 무너지는 소리: 뚝 + 돌 구르는 소리"""
+    r = _seed(40 + int(k)); n = int(SR * 1.5); t = np.arange(n) / SR; x = bp(r.standard_normal(n), 60, 900) ; x = x / (np.abs(x).max() + 1e-9) * np.minimum(1, t / .10) * np.exp(-t / .42) * .8
+    for _ in range(26):
+        a = r.uniform(0, 1.0); i = int(a * SR); m = int(SR * r.uniform(.02, .07)); q = np.arange(m) / SR; h = bp(r.standard_normal(m + 64), 200, r.uniform(900, 3200))[:m]; x[i:i + m] += h / (np.abs(h).max() + 1e-9) * np.exp(-q / .014) * r.uniform(.2, .75) * np.exp(-a / .6)
+    return np.tanh(x * 1.3) * .46
+
+def thunder(k=0):
+    """번개: 찢어지는 소리 + 낮은 울림"""
+    r = _seed(70 + int(k)); n = int(SR * 1.8); t = np.arange(n) / SR; c = bp(r.standard_normal(n), 700, 7500); c = c / (np.abs(c).max() + 1e-9) * np.exp(-t / .055) * (.6 + .4 * np.sign(np.sin(2 * np.pi * 46 * t + r.uniform(0, 6)))); l = bp(r.standard_normal(n), 35, 260); l = l / (np.abs(l).max() + 1e-9) * np.minimum(1, t / .05) * np.exp(-t / .45); return np.tanh((c * .8 + l * 1.1) * 1.2) * .42
+
+def crash():
+    """두 도시가 부딪히는 순간"""
+    n = int(SR * 1.2); t = np.arange(n) / SR; x = boom(); y = np.zeros(n); y[:min(n, len(x))] += x[:n] * 1.3; c = crumble(9); y[:min(n, len(c))] += c[:n] * 1.2; g = bp(_seed(90).standard_normal(n), 1500, 9000); y += g / (np.abs(g).max() + 1e-9) * np.exp(-t / .12) * .5; return np.tanh(y * 1.5) * .7
+
+def tickdown():
+    """카운트다운 똑"""
+    n = int(SR * .12); t = np.arange(n) / SR; return (np.sin(2 * np.pi * 1180 * t) + .5 * np.sin(2 * np.pi * 2360 * t)) * np.exp(-t / .016) * .24
+
+def clack2():
+    """볼링공 두 개가 살짝 '딱' 부딪히는 소리: 짧고 단단하고 마른 소리"""
+    n = int(SR * .35); t = np.arange(n) / SR; x = np.zeros(n)
+    for f, a, d in ((1420, .9, .016), (2310, .7, .010), (3650, .45, .006), (760, .55, .024), (210, .5, .045)):
+        x += a * np.sin(2 * np.pi * f * t) * np.exp(-t / d)
+    c = _seed(8).standard_normal(n) * np.exp(-t / .0022); x += .8 * c; y = x * .55
+    k = int(SR * .115); y[k:] += x[:n - k] * .15; return y            # 살짝 되튐
+
+def alleyroom(dur=7.0):
+    """조용한 볼링장 배경음: 낮은 환기 소리 + 멀리서 구르는 볼과 핀"""
+    n = int(SR * dur); t = np.arange(n) / SR; a = bp(_seed(12).standard_normal(n), 90, 700); y = a / (np.abs(a).max() + 1e-9) * .10
+    for at, g in ((1.9, .10), (5.1, .08)):
+        c = lp(pin_crash(), 14); k = int(SR * at)
+        if k < n: e = min(n, k + len(c)); y[k:e] += c[:e - k] * g
+    return y * np.clip(t / .25, 0, 1) * np.clip((dur - t) / .3, 0, 1)
 
 def load_voice(path):
     raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"],
@@ -352,8 +406,11 @@ def build(spec, out_path):
         elif kind == "babble": put(babble(ev[2], ev[3], ev[4]), t, 1.0)
         elif kind == "roll": put(roll(ev[2]), t, ev[3] if len(ev) > 3 else 1.0)
         elif kind in DUR_KINDS: put(globals()[kind](ev[2]), t, ev[3] if len(ev) > 3 else 1.0)
+        elif kind in ("crumble", "thunder"): put(globals()[kind](ev[3] if len(ev) > 3 else 0), t, g)
         else: put(globals()[kind](), t, g)
     mix = mix[:int(SR * total)]
+    for a, b in spec.get("mutes", []):            # 완전한 정적 (효과음·목소리 여운까지 끊음)
+        t = np.arange(len(mix)) / SR; mix = mix * (1 - np.clip((t - a) / .03, 0, 1) * (t < b))
     peak = np.abs(mix).max(); mix = mix / peak * 0.95 if peak > 0.95 else mix
     pcm = (mix * 32767).astype(np.int16)
     with wave.open(out_path, "wb") as w:

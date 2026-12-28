@@ -1,0 +1,156 @@
+{
+ "format": "reel",
+ "style": "block-character",
+ "publish_date": "2026-12-28",
+ "kind": "볼링 인커전",
+ "thumb_offset_ms": 900,
+ "overlay": {
+  "frames": 441,
+  "caption_style": "stroke",
+  "subtitles": [],
+  "cover_t": 0.9,
+  "captions": [
+   {
+    "start": 11.07,
+    "end": 11.65,
+    "text": "*딱.*",
+    "size": 210
+   }
+  ],
+  "title": {
+   "start": 0,
+   "end": 2.65,
+   "kicker": "어벤져스 인커전, 볼링공 버전",
+   "title": "볼링 인커전",
+   "sub": "BOWLING INCURSION"
+  },
+  "countdown": {
+   "start": 0,
+   "hit": 10.0,
+   "label": "충돌까지",
+   "label_en": "IMPACT IN",
+   "y0": 560,
+   "y1": 190,
+   "move": 2.5
+  },
+  "black": [
+   [
+    10.38,
+    11.05
+   ]
+  ],
+  "flash": [
+   [
+    11.05,
+    0.18
+   ]
+  ],
+  "flash_in": [
+   [
+    10.17,
+    10.38
+   ]
+  ],
+  "thoughts": [
+   {
+    "start": 2.85,
+    "end": 4.6,
+    "text": "저거... *볼링공* 아니야?!",
+    "x": 540,
+    "y": 1235,
+    "kind": "say",
+    "tail": "left",
+    "type": 13.0,
+    "px": 5
+   },
+   {
+    "start": 4.78,
+    "end": 5.88,
+    "text": "*도망쳐어어!!*",
+    "x": 540,
+    "y": 560,
+    "kind": "say",
+    "tail": "left",
+    "type": 13.0,
+    "px": 6
+   },
+   {
+    "start": 6.02,
+    "end": 6.92,
+    "text": "*쟤네도* 도망가는데?!",
+    "x": 540,
+    "y": 1330,
+    "kind": "say",
+    "tail": "left",
+    "type": 13.0,
+    "px": 6
+   },
+   {
+    "start": 7.05,
+    "end": 8.06,
+    "text": "아까도 *왔어*ㅎㅎ",
+    "x": 540,
+    "y": 560,
+    "kind": "say",
+    "tail": "left",
+    "type": 13.0,
+    "px": 6
+   },
+   {
+    "start": 8.55,
+    "end": 9.95,
+    "text": "*으아아아아악!!*",
+    "x": 540,
+    "y": 1500,
+    "kind": "say",
+    "tail": "left",
+    "type": 13.0,
+    "px": 6
+   },
+   {
+    "start": 12.42,
+    "end": 13.58,
+    "text": "어, *내 공* 나왔다!",
+    "x": 470,
+    "y": 330,
+    "kind": "say",
+    "tail": "left",
+    "type": 13.0,
+    "px": 6
+   },
+   {
+    "start": 13.66,
+    "end": 14.52,
+    "text": "*어어어어?! 뭐야?!*",
+    "x": 540,
+    "y": 1120,
+    "kind": "say",
+    "tail": "left",
+    "type": 13.0,
+    "px": 6
+   },
+   {
+    "start": 15.42,
+    "end": 16.4,
+    "text": "*또* 온다",
+    "x": 380,
+    "y": 560,
+    "kind": "say",
+    "tail": "left",
+    "type": 13.0,
+    "px": 6
+   },
+   {
+    "start": 16.8,
+    "end": 18.25,
+    "text": "*또오오오?!*",
+    "x": 540,
+    "y": 480,
+    "kind": "say",
+    "tail": "left",
+    "type": 13.0,
+    "px": 6
+   }
+  ]
+ }
+}
