@@ -1,0 +1,65 @@
+{
+  "character": "Recurring cast, keep each person exactly as in the reference character sheets (face, hair, colors, outfit, proportions). THE AMATEUR BOWLER: Korean man mid 20s, messy black hair with one strand sticking up, mustard yellow short-sleeve bowling shirt with a white collar, light blue jeans with rolled cuffs, red and white bowling shoes, a mustard bowling ball. THE RESEARCHER: Korean woman early 30s, dark brown low ponytail, thin round glasses, white lab coat over a teal t-shirt, dark gray trousers, white flat shoes, holding a tablet. THE ELBOW CHARACTER: a small cute talking body-part mascot about knee height, shaped like a bent arm in an L shape (a short upper-arm part and a short forearm part joined at a big rounded elbow knob), warm light skin color, no hands drawn as detailed, just a simple rounded mitten end; the face (two dot eyes, small line mouth, tiny blush) sits on the round elbow knob; it has two tiny stubby legs. It wears a small coral wristband. Fictional characters only, no real people.",
+  "items": [
+    {
+      "out": "assets/gpt/ep28/01_cover.png",
+      "refs": [
+        "assets/characters/amateur.png",
+        "assets/characters/researcher.png"
+      ],
+      "size": "1024x1536",
+      "quality": "medium",
+      "prompt": "Cover scene, simple hand-drawn bowling alley made of a few flat shapes: pale beige wood floor with a few thin board lines, flat very light wall, a simple ball rack with three plain balls far behind. In the middle-front the amateur bowler holds a slightly bigger, heavier-looking forest green bowling ball up with both hands at chest height, arms a bit tense, with a surprised curious face, his usual mustard ball resting on the floor by his feet. On the right the researcher stands holding her tablet, looking at him with a calm interested smile. On the floor at the left, the small elbow character looks up at the green ball with a worried face and one tiny sweat drop. Characters fill the middle of the frame; keep the top fifth and the bottom third of the image plain (flat wall above, flat floor below) so text can be placed there later. Vertical portrait composition."
+    },
+    {
+      "out": "assets/gpt/ep28/02_amateur_two_balls.png",
+      "refs": [
+        "assets/gpt/ep28/01_cover.png",
+        "assets/characters/amateur.png"
+      ],
+      "size": "1024x1024",
+      "quality": "medium",
+      "prompt": "Full body of the amateur bowler alone, standing and holding his usual mustard ball in his left hand and a forest green ball in his right hand, both arms slightly lowered as if weighing them, looking at the green ball with a thoughtful unsure face, head tilted. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
+    },
+    {
+      "out": "assets/gpt/ep28/03_researcher_tablet.png",
+      "refs": [
+        "assets/gpt/ep28/01_cover.png",
+        "assets/characters/researcher.png"
+      ],
+      "size": "1024x1024",
+      "quality": "medium",
+      "prompt": "Full body of the researcher alone, standing and holding her tablet with the screen turned outward toward the viewer (the screen shows only a plain light blue blank area, no text, no numbers), pointing at the screen with her other hand, explaining with a friendly confident smile. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
+    },
+    {
+      "out": "assets/gpt/ep28/04_elbow_lift.png",
+      "refs": [
+        "assets/gpt/ep28/01_cover.png"
+      ],
+      "size": "1024x1024",
+      "quality": "medium",
+      "prompt": "Only the elbow character, no people. It strains bravely to hold up a forest green bowling ball on its mitten end, its L-shaped arm body bent, eyes squeezed with effort, two small sweat drops, tiny legs braced wide apart. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
+    },
+    {
+      "out": "assets/gpt/ep28/05_amateur_step.png",
+      "refs": [
+        "assets/gpt/ep28/01_cover.png",
+        "assets/characters/amateur.png"
+      ],
+      "size": "1024x1024",
+      "quality": "medium",
+      "prompt": "Full body side view of the amateur bowler alone in the middle of his bowling approach, walking forward to the right mid-stride, holding the forest green ball in his right hand at the bottom of his arm swing, left arm out for balance, focused face. Show both feet clearly, one in front of the other. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
+    },
+    {
+      "out": "assets/gpt/ep28/06_amateur_train.png",
+      "refs": [
+        "assets/gpt/ep28/01_cover.png",
+        "assets/characters/amateur.png",
+        "assets/gpt/ep28/04_elbow_lift.png"
+      ],
+      "size": "1024x1024",
+      "quality": "medium",
+      "prompt": "Full body of the amateur bowler alone doing an overhead triceps extension exercise with one small light gray dumbbell held behind his head with both hands, elbows pointing up, a determined small smile. Next to his feet, well separated, the small elbow character cheers him on with its mitten raised and a happy face. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
+    }
+  ]
+}
