@@ -432,7 +432,7 @@ def s_rule(t, dur, be, bk):
     G["l40"].location = (0, 40 * FT, 0.006)
     x = O.bx(9)
     u = smooth(t / dur)
-    look2((0.35, 40 * FT - 5.6 + 1.6 * u, 2.3 - 0.5 * u), (0.16, 40 * FT + 0.2, 0.0), 44, roll=-3)
+    look2((0.35, 40 * FT - 5.6 + 1.6 * u, 2.3 - 0.5 * u), (0.16, 40 * FT + 0.2, 0.3), 40, roll=-3)
     k = smooth((t - 1.2) / 0.3)
     G["ring"][0].location = (x, 40 * FT, 0.03)
     s = 1 + 0.25 * math.sin(t * 6)
@@ -453,7 +453,7 @@ def line_scene(t, dur, J, b, path, hand, feet, arrow, x, fk, ak, ek, exb, t0, mo
         reset(J, (x, Y0 + 0.6, 0))
         hold_pose(J, b)
         marks(hand, feet, arrow, smooth((tc - 0.3) / 0.3))
-        look2((sg * 1.35, -5.7 + 0.5 * smooth(tc / b1), 1.5), (sg * 0.02, -2.4, 0.45), 26, roll=-5 * sg)
+        look2((sg * 1.35, -5.7 + 0.5 * smooth(tc / b1), 1.5), (sg * 0.02, -2.4, 0.0), 22, roll=-5 * sg)
         lab(fk, O.bx(feet, hand) + sg * 0.62, -3.4, 0.3, 0.036, smooth((tc - 0.4) / 0.25))
     elif c == 1:     # 뒤 높은 곳: 라인이 그려짐
         monitors(False)
@@ -503,7 +503,7 @@ def s_rev(t, dur, be, bk):
     LN["R"].set(P_R, oil, 0.98 * smooth((t - dur * 0.4) / (dur * 0.35)), thick=1.3)
     LN["rev"].set(P_REV, oil, 0.98 * smooth((t - 0.1) / (dur * 0.35)), thick=1.3)
     u = smooth(t / dur)
-    look2((0.95 - 0.25 * u, 5.4 + 0.5 * u, 3.1), (0.12, 11.4, 0.0), 34, roll=-7 + 4 * u)
+    look2((0.95 - 0.25 * u, 5.4 + 0.5 * u, 3.1), (0.12, 11.4, 0.45), 34, roll=-7 + 4 * u)
     lab("high", -0.25, 10.4, 0.25, 0.03, smooth((t - 0.6) / 0.3))
     lab("low", 0.62, 11.6, 0.25, 0.03, smooth((t - dur * 0.55) / 0.3))
 
@@ -550,7 +550,7 @@ def move_scene(t, dur, J, b, hand, p0, p1, f0, f1, a0, a1, early, lk, ak, x0, x1
         J["legR"].rotation_euler.x = -J["legL"].rotation_euler.x
         hold_pose(J, b)
         marks(hand, f0 + (f1 - f0) * k, a0 + (a1 - a0) * k)
-        look2((-sg * 0.9, -6.0, 2.2), (sg * 0.05, -1.6, 0.35), 28, roll=4 * sg)
+        look2((-sg * 0.9, -6.0, 2.2), (sg * 0.05, -1.6, -0.3), 26, roll=4 * sg)
         lab(lk, O.bx(f1, hand) - sg * 0.62, -3.4, 0.32, 0.036, smooth((t - 0.6) / 0.25))
     else:            # 새 라인
         monitors(False)

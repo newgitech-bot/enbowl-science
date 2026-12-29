@@ -340,7 +340,7 @@ def gauges(fr, g, t, fade, y0=1060):
 
 def summary_table(fr, tb, x0, x1, y, t):
     """정리 카드 안의 표. tb = {"head": ["", "오른손", "왼손"], "colors": [[r,g,b], ...], "rows": [[상황, 칸, 칸] 또는 [상황, 두 칸을 합친 글]]}"""
-    cw = 190; w2 = (x1 - x0 - cw) / 2; rh = 156
+    cw = 190; w2 = (x1 - x0 - cw) / 2; rh = 138
     for n in range(-1, len(tb["rows"])):
         kk = ease((t - 0.7 - (n + 1) * 0.55) / 0.35)
         if kk <= 0: continue
@@ -370,7 +370,7 @@ def summary_card(fr, sm, t):
     d.rounded_rectangle((x0, y0, x1, 1500), radius=44, fill=(255, 255, 255, 255))
     px = x0 + 56; y = y0 + 54
     d.text((px, y), "BOWLING SCIENCE  ·  정리", font=font("Bold", 34), fill=ORANGE); y += 80
-    d.text((px, y), "결과", font=font("Bold", 34), fill=(140, 140, 146)); y += 54
+    d.text((px, y), sm.get("result_label", "결과"), font=font("Bold", 34), fill=(140, 140, 146)); y += 54
     y = rich_draw(d, (px, y), sm["result"], font("ExtraBold", 60), 80) + 36
     d.line((px, y, x1 - 56, y), fill=(230, 230, 228), width=4); y += 44
     d.text((px, y), sm.get("tips_label", "이렇게 해보세요"), font=font("Bold", 34), fill=(140, 140, 146)); y += 64
