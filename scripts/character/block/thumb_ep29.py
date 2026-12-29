@@ -28,8 +28,8 @@ def line(y, parts, size):
         x += d.textlength(t, font=f)
 
 
-line(285, [("오일패턴 공략 · 2026 KBA 40", WHITE)], 58)
-line(375, [("40피트", YEL), (" 패턴", WHITE)], 150)
+line(285, [("오일패턴 공략 · 2026 KBA 38", WHITE)], 58)
+line(375, [("38피트", YEL), (" 패턴", WHITE)], 150)
 line(565, [("첫 볼은 ", WHITE), ("어디로?", YEL)], 122)
 f = font("Black", 48)
 for x, y, t, c in ((50, 1440, "왼손", (40, 120, 255)), (50, 1545, "오른손", (255, 114, 0))):

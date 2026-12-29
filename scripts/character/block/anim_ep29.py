@@ -1,13 +1,13 @@
-"""EP.29 오일패턴 공략 1편: 2026 KBA 40. 샷 타이밍은 timeline.json(초)을 따른다.
+"""EP.29 오일패턴 공략 1편: 2026 KBA 38. 샷 타이밍은 timeline.json(초)을 따른다.
 사용법: python anim_ep29.py TIMELINE.json OUT_DIR FRAMES   (FRAMES 예: 0,5,10 또는 0-100 또는 thumb)
 환경변수: RW, RH (해상도), SPP (샘플 수)
 1부 = 정비표 비행(sheet_fly.py), 2부 = 정비표 로드 표대로 쌓은 3D 오일 레인(oil_lane.py)
 장소: 정비표 · 볼링장 world.alley() 기본(레인 x=0) · 프로샵 sets.proshop(60)
 등장인물: 앤볼(오른손, 주황 라인) · 청소년 볼러 kid(왼손, 파랑 라인) · 프로샵 사장(proshop)
-샷: hook·info·ratio(정비표) / fresh(오일이 자라나는 옆 낮은 광각 → 볼 옆 추적 → 40피트 경계 망원)
+샷: hook·info·ratio(정비표) / fresh(오일이 자라나는 옆 낮은 광각 → 볼 옆 추적 → 38피트 경계 망원)
     rule(뒤 높은 망원: 9번 보드) / right(발 자리 낮은 광각 → 뒤 높은 라인 → 핀 덱) / left(보드별 막대 비교 정면 → 왼쪽 뒤 라인 → 핀 덱)
     rev(빠져나가는 구간 비스듬한 부감) / burn(오일 골이 파이는 접사 → 핀 앞) / burnR(뒤 높은 데서 라인 이동) / burnL(왼쪽 뒤)
-    carry(40피트 뒤 접사 → 핀 앞) / fix(프로샵) / tell(두 길 비교) / summary(크레인 다운)
+    carry(38피트 뒤 접사 → 핀 앞) / fix(프로샵) / tell(두 길 비교) / summary(크레인 다운)
 """
 import json
 import math
@@ -55,7 +55,7 @@ def stage(name, build):
 
 
 def build_sheet():
-    st = SF.SheetStage(os.path.join(W.ROOT, "assets/oilsheets/kba40_2026_pad.png"), (2550, 3300), FIELDS, BEATS, TIMES)
+    st = SF.SheetStage(os.path.join(W.ROOT, "assets/oilsheets/kba38_2026_pad.png"), (2550, 3300), FIELDS, BEATS, TIMES)
     st.lights()
     return st
 
@@ -99,14 +99,14 @@ HIGH = [o for o in STAGE["alley"].objects if o.type == "MESH" and -3 < o.locatio
 # ---------------- 라인 (그 손 기준 보드 번호, 피트) ----------------
 POC = 57.2          # 1번 핀에 닿는 거리(피트)
 RB = 16.0           # 포켓에 들어갈 때 볼 가운데 보드(그림 기준)
-P_R = O.Path([(0, 12.6), (15, 10), (30, 8.9), (40, 9.0), (POC, RB)], "R")
-P_L = O.Path([(0, 13.6), (15, 11), (30, 9.9), (40, 10.0), (POC, RB)], "L")
-P_REV = O.Path([(0, 16.0), (15, 12.6), (30, 10.6), (40, 11.0), (POC, RB)], "R")     # 회전 많은 볼러
-P_EARLY = O.Path([(0, 12.6), (15, 10), (28, 9.6), (40, 12.6), (POC, 21.0)], "R")    # 마른 레인: 일찍 꺾임
-P_EARLY_L = O.Path([(0, 13.6), (15, 11), (28, 10.6), (40, 13.4), (POC, 21.0)], "L")
-P_R2 = O.Path([(0, 14.6), (15, 11), (30, 9.6), (40, 10.0), (POC, RB)], "R")          # 발 2 · 보는 곳 1
-P_L2 = O.Path([(0, 14.6), (15, 11.5), (30, 10.2), (40, 10.6), (POC, RB)], "L")
-P_LATE = O.Path([(0, 12.6), (15, 10), (30, 8.7), (45, 8.4), (POC, 12.4)], "R")      # 캐리다운: 늦게 꺾임
+P_R = O.Path([(0, 10.6), (15, 8), (30, 6.9), (38, 7.0), (POC, RB)], "R")
+P_L = O.Path([(0, 10.6), (15, 8), (30, 6.9), (38, 7.0), (POC, RB)], "L")
+P_REV = O.Path([(0, 14.0), (15, 10.6), (30, 8.6), (38, 9.0), (POC, RB)], "R")       # 회전 많은 볼러
+P_EARLY = O.Path([(0, 10.6), (15, 8), (26, 7.6), (38, 11.0), (POC, 21.0)], "R")      # 마른 레인: 일찍 꺾임
+P_EARLY_L = O.Path([(0, 10.6), (15, 8), (26, 7.6), (38, 11.0), (POC, 21.0)], "L")
+P_R2 = O.Path([(0, 12.6), (15, 9), (30, 7.6), (38, 8.0), (POC, RB)], "R")            # 발 2 · 보는 곳 1
+P_L2 = O.Path([(0, 11.6), (15, 8.5), (30, 7.2), (38, 7.6), (POC, RB)], "L")
+P_LATE = O.Path([(0, 10.6), (15, 8), (30, 6.7), (44, 6.5), (POC, 12.0)], "R")        # 캐리다운: 늦게 꺾임
 
 EARLY, LATE = (255, 205, 40), (176, 96, 255)
 
@@ -116,15 +116,15 @@ def build_play():
     g["ln"] = {k: O.Line(c, r, halo=k != "old") for k, c, r in (("R", O.RIGHT, 0.017), ("L", O.LEFT, 0.017), ("old", (250, 250, 250), 0.009),
                                                ("early", EARLY, 0.017), ("late", LATE, 0.017), ("rev", (235, 30, 110), 0.017))}
     lb = {}
-    for k, txt, c in (("feetR", "발 20번", O.RIGHT), ("arrR", "10번", O.RIGHT), ("exR", "9번", O.RIGHT), ("feetL", "발 21번", O.LEFT),
-                      ("arrL", "11번", O.LEFT), ("exL", "10번", O.LEFT), ("ft40", "40피트", (32, 36, 72)), ("ex9", "9번 보드", O.RIGHT),
+    for k, txt, c in (("feetR", "발 18번", O.RIGHT), ("arrR", "8번", O.RIGHT), ("exR", "7번", O.RIGHT), ("feetL", "발 18번", O.LEFT),
+                      ("arrL", "8번", O.LEFT), ("exL", "7번", O.LEFT), ("ft40", "38피트", (32, 36, 72)), ("ex9", "7번 보드", O.RIGHT),
                       ("low", "회전 적음", O.RIGHT), ("high", "회전 많음", (225, 40, 100)), ("f2", "발 2보드", O.RIGHT), ("a1", "보는 곳 1보드", O.RIGHT),
                       ("f1L", "발 1보드", O.LEFT), ("early", "일찍 · 두껍게", (205, 140, 0)), ("late", "늦게 · 얇게", (130, 60, 215)),
-                      ("b500", "500", O.LEFT), ("b650", "650", O.RIGHT), ("sideL", "왼손 쪽 8 · 9번", O.LEFT), ("sideR", "오른손 쪽 8 · 9번", O.RIGHT),
+                      ("b500", "550", O.LEFT), ("b650", "550", O.RIGHT), ("sideL", "왼손 쪽 8 · 9번", O.LEFT), ("sideR", "오른손 쪽 8 · 9번", O.RIGHT),
                       ("cd", "묻어 나간 오일", (32, 36, 72))):
         lb[k] = O.Label(txt, c)
     g["lb"] = lb
-    # 40피트 경계선, 발 자리 표시, 화살표 자리 고리
+    # 38피트 경계선, 발 자리 표시, 화살표 자리 고리
     g["l40"] = W.box(HIDE, (1.3, 0.035, 0.012), None, 0.0, m=O.glow((255, 50, 50)))
     g["foot"] = {}
     for h, c in (("R", O.RIGHT), ("L", O.LEFT)):
@@ -142,7 +142,7 @@ def build_play():
     tot, *_ = O.totals(FWD, REV)
     g["bars"] = []
     for i, v in enumerate(tot):
-        hot = (i + 1 in (8, 9)) or (39 - i in (8, 9))
+        hot = i + 1 == 7 or 39 - i == 7
         col = (O.LEFT if i < 19 else O.RIGHT) if hot else (196, 208, 232)
         o = W.box(HIDE, (1, 1, 1), col, 0.0, emit=0.7 if hot else 0.1)
         g["bars"].append((o, v))
@@ -405,7 +405,7 @@ def cover(on):
 # ---------------- 2부 장면 ----------------
 def s_fresh(t, dur, be, bk):
     c, tc = cut(t, [dur * 0.36, dur * 0.7])
-    G["l40"].location = (0, 40 * FT, 0.006)
+    G["l40"].location = (0, LENGTH * FT, 0.006)
     g = smooth((t - 0.1) / 1.4)
     oil.update(grow=max(0.02, g))
     if c == 0:       # 옆 낮은 광각: 오일이 자라남
@@ -417,28 +417,28 @@ def s_fresh(t, dur, be, bk):
         LN["R"].set(P_R, oil, s)
         y = be.location.y
         look2((1.5, y - 1.5, 0.75), (0.1, y + 0.9, 0.12), 26, roll=-5 + whip(tc))
-        lab("ft40", 0.55, 40 * FT, 0.42, 0.03)
-    else:            # 40피트 경계 뒤에서 꺾임
+        lab("ft40", 0.55, LENGTH * FT, 0.42, 0.03)
+    else:            # 38피트 경계 뒤에서 꺾임
         s = 0.55 + 0.45 * smooth(tc / (dur * 0.26))
         roll_ball(be, P_R, min(s, 0.985))
         LN["R"].set(P_R, oil, min(s, 0.985), thick=1.2)
-        look2((-0.75, 40 * FT - 3.6, 1.25), (0.08, 40 * FT + 1.6, 0.0), 32, roll=4 + whip(tc, -14))
-        lab("ft40", -0.5, 40 * FT, 0.36, 0.03)
+        look2((-0.75, LENGTH * FT - 3.6, 1.25), (0.08, LENGTH * FT + 1.6, 0.0), 32, roll=4 + whip(tc, -14))
+        lab("ft40", -0.5, LENGTH * FT, 0.36, 0.03)
 
 
 def s_rule(t, dur, be, bk):
     oil.update()
     monitors(False)
-    G["l40"].location = (0, 40 * FT, 0.006)
-    x = O.bx(9)
+    G["l40"].location = (0, LENGTH * FT, 0.006)
+    x = O.bx(7)
     u = smooth(t / dur)
-    look2((0.35, 40 * FT - 5.6 + 1.6 * u, 2.3 - 0.5 * u), (0.16, 40 * FT + 0.2, 0.3), 40, roll=-3)
+    look2((0.35, LENGTH * FT - 5.6 + 1.6 * u, 2.3 - 0.5 * u), (0.16, LENGTH * FT + 0.2, 0.3), 40, roll=-3)
     k = smooth((t - 1.2) / 0.3)
-    G["ring"][0].location = (x, 40 * FT, 0.03)
+    G["ring"][0].location = (x, LENGTH * FT, 0.03)
     s = 1 + 0.25 * math.sin(t * 6)
     G["ring"][0].scale = (s, s, 1)
-    lab("ft40", -0.42, 40 * FT, 0.2, 0.03)
-    lab("ex9", x + 0.1, 40 * FT, 0.42, 0.034, k)
+    lab("ft40", -0.42, LENGTH * FT, 0.2, 0.03)
+    lab("ex9", x + 0.1, LENGTH * FT, 0.42, 0.034, k)
     LN["R"].set(P_R, oil, 0.7 * smooth((t - 0.8) / 1.6))
 
 
@@ -464,7 +464,7 @@ def line_scene(t, dur, J, b, path, hand, feet, arrow, x, fk, ak, ek, exb, t0, mo
         u = smooth(tc / (b2 - b1))
         look2((sg * 0.55, -2.2 + 3.2 * u, 2.7 - 0.2 * u), (sg * 0.12, 8.2 + 2.0 * u, 0.0), 30, roll=whip(tc, 14 * sg))
         lab(ak, O.bx(arrow, hand) + sg * 0.3, 15 * FT, 0.4, 0.034, smooth((s - 0.2) / 0.08))
-        lab(ek, O.bx(exb, hand) + sg * 0.42, 40 * FT, 0.4, 0.03, smooth((s - 0.62) / 0.08))
+        lab(ek, O.bx(exb, hand) + sg * 0.42, LENGTH * FT, 0.4, 0.03, smooth((s - 0.62) / 0.08))
     else:            # 핀 덱
         s = 0.9 + tc / 1.5
         roll_ball(b, path, s)
@@ -474,7 +474,7 @@ def line_scene(t, dur, J, b, path, hand, feet, arrow, x, fk, ak, ek, exb, t0, mo
 
 
 def s_right(t, dur, be, bk):
-    line_scene(t, dur, E, be, P_R, "R", 20, 10, 0.02, "feetR", "arrR", "exR", 9, 0, STRIKE)
+    line_scene(t, dur, E, be, P_R, "R", 18, 8, 0.05, "feetR", "arrR", "exR", 7, 0, STRIKE)
 
 
 def s_left(t, dur, be, bk):
@@ -489,16 +489,16 @@ def s_left(t, dur, be, bk):
         k = smooth((t - 0.9) / 0.3)
         u = smooth(t / b0)
         look2((0.0, 0.2 + 0.5 * u, 0.85), (0.0, 3.0, 0.2), 30, roll=-2 + 2 * u)
-        lab("b500", -0.31, 2.9, 0.43, 0.034, k)
-        lab("b650", 0.31, 2.9, 0.5, 0.034, k)
+        lab("b500", -0.36, 2.9, 0.45, 0.034, k)
+        lab("b650", 0.36, 2.9, 0.45, 0.034, k)
         return
-    line_scene(t - b0, dur - b0, K, bk, P_L, "L", 21, 11, -0.02, "feetL", "arrL", "exL", 10, 0, STRIKE_L)
+    line_scene(t - b0, dur - b0, K, bk, P_L, "L", 18, 8, -0.05, "feetL", "arrL", "exL", 7, 0, STRIKE_L)
 
 
 def s_rev(t, dur, be, bk):
     oil.update()
     monitors(False)
-    G["l40"].location = (0, 40 * FT, 0.006)
+    G["l40"].location = (0, LENGTH * FT, 0.006)
     s = smooth((t - 0.1) / (dur * 0.6))
     LN["R"].set(P_R, oil, 0.98 * smooth((t - dur * 0.4) / (dur * 0.35)), thick=1.3)
     LN["rev"].set(P_REV, oil, 0.98 * smooth((t - 0.1) / (dur * 0.35)), thick=1.3)
@@ -565,11 +565,11 @@ def move_scene(t, dur, J, b, hand, p0, p1, f0, f1, a0, a1, early, lk, ak, x0, x1
 
 
 def s_burnR(t, dur, be, bk):
-    move_scene(t, dur, E, be, "R", P_R, P_R2, 20, 22, 10, 11, P_EARLY, "f2", "a1", 0.02, 0.02 - 2 * O.BW, 0.95)
+    move_scene(t, dur, E, be, "R", P_R, P_R2, 18, 20, 8, 9, P_EARLY, "f2", "a1", 0.05, 0.05 - 2 * O.BW, 0.95)
 
 
 def s_burnL(t, dur, be, bk):
-    move_scene(t, dur, K, bk, "L", P_L, P_L2, 21, 22, 11, 11.5, P_EARLY_L, "f1L", None, -0.02, -0.02 + O.BW, 0.7)
+    move_scene(t, dur, K, bk, "L", P_L, P_L2, 18, 19, 8, 8.5, P_EARLY_L, "f1L", None, -0.05, -0.05 + O.BW, 0.7)
 
 
 def s_carry(t, dur, be, bk):
@@ -584,13 +584,13 @@ def s_carry(t, dur, be, bk):
         LN["late"].set(P_LATE, oil, min(s, 0.985), thick=1.4)
         hit(be, P_LATE, s, 1.7, LIGHT_HIT)
         look2((0.62, 7.4, 1.9), (0.1, 15.6, 0.0), 42, roll=-3 + whip(tc))
-    else:            # 40피트 뒤 접사: 짧은 띠로 묻어 나감
+    else:            # 38피트 뒤 접사: 짧은 띠로 묻어 나감
         oil.carry(P_R, smooth(tc / (dur * 0.35)))
         oil.update()
-        G["l40"].location = (0, 40 * FT, 0.004)
+        G["l40"].location = (0, LENGTH * FT, 0.004)
         passes(tc, 0.9, P_R, be, 0.6, 0.86)
-        look2((-0.35, 40 * FT - 1.5, 0.62), (0.22, 40 * FT + 1.0, 0.0), 30, roll=6 + whip(tc, -12))
-        lab("cd", -0.12, 40 * FT + 0.75, 0.2, 0.034, smooth((tc - 0.5) / 0.3))
+        look2((-0.35, LENGTH * FT - 1.5, 0.62), (0.22, LENGTH * FT + 1.0, 0.0), 30, roll=6 + whip(tc, -12))
+        lab("cd", -0.12, LENGTH * FT + 0.75, 0.2, 0.034, smooth((tc - 0.5) / 0.3))
 
 
 def s_tell(t, dur, be, bk):

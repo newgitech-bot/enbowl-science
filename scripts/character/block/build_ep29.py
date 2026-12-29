@@ -1,4 +1,4 @@
-"""EP.29 (오일패턴 공략 1편, 2026 KBA 40) 타임라인·오버레이·오디오를 나레이션 길이에 맞춰 만든다.
+"""EP.29 (오일패턴 공략 1편, 2026 KBA 38) 타임라인·오버레이·오디오를 나레이션 길이에 맞춰 만든다.
 사용법: python scripts/character/block/build_ep29.py [NARRATION_DIR]
 """
 import json
@@ -39,12 +39,12 @@ at = lambda n, x: round(S(n) + x, 3)  # noqa: E731
 frac = lambda n, k: round(S(n) + (E(n) - S(n)) * k, 3)  # noqa: E731
 
 captions = [
-    (S("hook"), E("hook"), "*40피트* 오일패턴\n첫 볼은 어디로?"),
+    (S("hook"), E("hook"), "*38피트* 오일패턴\n첫 볼은 어디로?"),
     (S("fresh"), E("fresh"), "정비표대로 쌓은\n*오일*"),
-    (S("rule"), E("rule"), "40 - 31 =\n*9번 보드*"),
-    (S("right"), E("right"), "오른손\n*20 → 10 → 9*"),
-    (S("left"), frac("left", 0.4), "왼손 쪽 오일이\n*더 적어요*"),
-    (frac("left", 0.4), E("left"), "왼손\n*21 → 11 → 10*"),
+    (S("rule"), E("rule"), "38 - 31 =\n*7번 보드*"),
+    (S("right"), E("right"), "오른손\n*18 → 8 → 7*"),
+    (S("left"), frac("left", 0.4), "좌우 오일이\n*똑같아요*"),
+    (frac("left", 0.4), E("left"), "왼손도\n*18 → 8 → 7*"),
     (S("rev"), E("rev"), "회전이 많으면\n*1~2보드* 안쪽"),
     (S("burn"), E("burn"), "오일이 *마르면*\n일찍 꺾여요"),
     (S("burnR"), E("burnR"), "오른손은 *왼쪽*으로\n발 2 · 보는 곳 1"),
@@ -55,12 +55,12 @@ captions = [
 ]
 CY = 1150
 chips = [
-    (at("hook", 0.5), E("hook"), "오일패턴 공략 · 2026 KBA 40", CY),
-    (S("info"), frac("info", 0.5), "대한볼링협회 공식경기 레인패턴", CY), (frac("info", 0.5), E("info"), "패턴 길이 40피트 (약 12m)", CY),
-    (S("ratio"), frac("ratio", 0.42), "총 오일량 28.1mL", CY), (frac("ratio", 0.42), E("ratio"), "가운데 ÷ 바깥 3~7번 · 왼쪽 4.8 / 오른쪽 4.29", CY),
+    (at("hook", 0.5), E("hook"), "오일패턴 공략 · 2026 KBA 38", CY),
+    (S("info"), frac("info", 0.5), "대한볼링협회 공식경기 레인패턴", CY), (frac("info", 0.5), E("info"), "패턴 길이 38피트 (약 11.6m)", CY),
+    (S("ratio"), frac("ratio", 0.42), "총 오일량 28.75mL", CY), (frac("ratio", 0.42), E("ratio"), "가운데 ÷ 바깥 3~7번 · 양쪽 모두 2.69", CY),
     (at("fresh", 0.4), E("fresh"), "오일 높이는 보기 쉽게 과장했어요", CY),
     (at("rule", 0.4), E("rule"), "어림 계산 · 속도, 회전, 레인마다 달라요", CY),
-    (at("left", 0.5), frac("left", 0.4), "8 · 9번 보드 총량: 왼쪽 500 · 오른쪽 650µL", CY),
+    (at("left", 0.5), frac("left", 0.4), "7번 보드 총량: 왼쪽 550 · 오른쪽 550µL", CY),
     (frac("burn", 0.05), frac("burn", 0.52), "레인 중간부터 패턴 끝 쪽이 많이 줄어요", CY),
     (frac("burn", 0.52), E("burn"), "흰 선 = 처음 라인 · 노랑 = 마른 레인", CY),
     (frac("burnR", 0.45), E("burnR"), "흰 선 = 처음 라인", CY), (frac("burnL", 0.45), E("burnL"), "흰 선 = 처음 라인", CY),
@@ -68,16 +68,16 @@ chips = [
 ]
 summary = {
     "start": S("summary"),
-    "result": "2026 KBA 40\n이렇게 *시작*해 보세요",
+    "result": "2026 KBA 38\n이렇게 *시작*해 보세요",
     "result_label": "공략 한눈에",
-    "tips_label": "숫자는 레인 보드 번호 (발 → 화살표 → 꺾이는 곳)",
+    "tips_label": "보드 번호: 발 → 화살표 자리 → 꺾이는 곳",
     "table": {"head": ["", "오른손", "왼손"], "colors": [[255, 114, 0], [40, 120, 255]],
-              "rows": [["처음", "20 → 10 → 9", "21 → 11 → 10"],
+              "rows": [["처음", "18 → 8 → 7", "18 → 8 → 7"],
                        ["마르면", "왼쪽으로\n발 2 · 보는 곳 1", "오른쪽으로\n발 1부터 작게"],
                        ["캐리다운", "더 거친 표면의 볼 · 속도 조금 줄이기"]]},
     "tips": [],
     "note": "라인은 정비표 숫자로 풀어 본 출발점이에요",
-    "source": "대한볼링협회 2026 KBA 40 (Kegel) · Kegel, T. Thompson",
+    "source": "대한볼링협회 2026 KBA 38 (Kegel) · Kegel, T. Thompson",
 }
 ov = {"frames": int(round(TOTAL * 24)), "captions": [{"start": a, "end": b, "text": x} for a, b, x in captions],
       "chips": [{"start": a, "end": b, "text": x, "y": y} for a, b, x, y in chips],
@@ -86,8 +86,8 @@ p = POST / "content.json"
 c = json.load(open(p, encoding="utf-8")) if p.exists() else {}
 c.update({"format": "reel", "style": "block-character", "ep": 29, "publish_date": "2027-01-01", "kind": "오일패턴 공략",
           "thumb_offset_ms": int(frac("rule", 0.7) * 1000), "overlay": ov,
-          "source": {"short": "대한볼링협회 2026 KBA 40",
-                     "citation": "대한볼링협회 공식경기 레인패턴 2026 KBA 40 (Kegel). / Thompson, T. Breakdown and Carrydown: Then and Now. Kegel.",
+          "source": {"short": "대한볼링협회 2026 KBA 38",
+                     "citation": "대한볼링협회 공식경기 레인패턴 2026 KBA 38 (Kegel). / Thompson, T. Breakdown and Carrydown: Then and Now. Kegel.",
                      "url": "https://www.bowling.or.kr/page/43"},
           "narration": {"voice": "clone", "dir": NDIR.name}})
 
