@@ -478,7 +478,7 @@ def s_right(t, dur, be, bk):
 
 
 def s_left(t, dur, be, bk):
-    b0 = dur * 0.4
+    b0 = dur * 0.3
     if t < b0:       # 보드별 총량 막대 비교 (핀 쪽에서 볼러 쪽이 아니라, 볼러 쪽에서 핀 쪽을 봄)
         oil.update(grow=0.0)
         g = SF.smooth((t - 0.1) / 0.8)

@@ -43,8 +43,8 @@ captions = [
     (S("fresh"), E("fresh"), "정비표대로 쌓은\n*오일*"),
     (S("rule"), E("rule"), "38 - 31 =\n*7번 보드*"),
     (S("right"), E("right"), "오른손\n*18 → 8 → 7*"),
-    (S("left"), frac("left", 0.4), "좌우 오일이\n*똑같아요*"),
-    (frac("left", 0.4), E("left"), "왼손도\n*18 → 8 → 7*"),
+    (S("left"), frac("left", 0.3), "좌우 오일이\n*똑같아요*"),
+    (frac("left", 0.3), E("left"), "왼손도\n*18 → 8 → 7*"),
     (S("rev"), E("rev"), "회전이 많으면\n*1~2보드* 안쪽"),
     (S("burn"), E("burn"), "오일이 *마르면*\n일찍 꺾여요"),
     (S("burnR"), E("burnR"), "오른손은 *왼쪽*으로\n발 2 · 보는 곳 1"),
@@ -60,7 +60,7 @@ chips = [
     (S("ratio"), frac("ratio", 0.42), "총 오일량 28.75mL", CY), (frac("ratio", 0.42), E("ratio"), "가운데 ÷ 바깥 3~7번 · 양쪽 모두 2.69", CY),
     (at("fresh", 0.4), E("fresh"), "오일 높이는 보기 쉽게 과장했어요", CY),
     (at("rule", 0.4), E("rule"), "어림 계산 · 속도, 회전, 레인마다 달라요", CY),
-    (at("left", 0.5), frac("left", 0.4), "7번 보드 총량: 왼쪽 550 · 오른쪽 550µL", CY),
+    (at("left", 0.5), frac("left", 0.3), "7번 보드 총량: 왼쪽 550 · 오른쪽 550µL", CY),
     (frac("burn", 0.05), frac("burn", 0.52), "레인 중간부터 패턴 끝 쪽이 많이 줄어요", CY),
     (frac("burn", 0.52), E("burn"), "흰 선 = 처음 라인 · 노랑 = 마른 레인", CY),
     (frac("burnR", 0.45), E("burnR"), "흰 선 = 처음 라인", CY), (frac("burnL", 0.45), E("burnL"), "흰 선 = 처음 라인", CY),
@@ -110,7 +110,7 @@ def line_ev(a, d):       # 발 자리 → 라인 → 핀
 
 
 sub = line_ev(S("right"), E("right") - S("right"))
-b0 = (E("left") - S("left")) * 0.4
+b0 = (E("left") - S("left")) * 0.3
 sub += [["rise", at("left", 0.1), 0.6], ["tick", at("left", 0.9), 0.7], ["whoosh", S("left") + b0 - 0.08, 0.6]]
 sub += line_ev(S("left") + b0, E("left") - S("left") - b0)
 d_ = E("burn") - S("burn")
