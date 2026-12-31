@@ -28,6 +28,7 @@
 흰 바탕 칼로리 카드 (kind "snack", SUN04): 형식은 make_snack 설명 참고.
 흰 바탕 시간표 카드 (kind "meal", SUN05): 캐릭터 + 큰 숫자 + '몇 시간 전' 가로 막대 + 피할 것 카드. 형식은 make_meal 설명 참고.
 실제 크기 도식 카드 (kind "gap", SUN06): 캐릭터 + 큰 숫자 + 정면에서 본 핀 두 개와 볼(실제 비율) + 비교 카드. 형식은 make_gap 설명 참고.
+단계 카드 (kind "warmup", SUN07): 캐릭터 + 큰 숫자 + 단계 카드 3장(단계마다 작은 캐릭터) + 시각 막대. 형식은 make_warmup 설명 참고.
 kind 가 없으면 예전 형식(SUN01):
   {"type": "공감 한 컷", "headline": "*10번 핀* 하나\\n남았을 때", "sub": "...", "art": "assets/gpt/sun01/main.png",
    "palette": {"main": [R,G,B], "mark": [R,G,B]}}
@@ -1125,8 +1126,152 @@ def make_gap(spec, root):
     return img
 
 
+def make_warmup(spec, root):
+    """흰 바탕 단계 카드 (kind "warmup", SUN07): 캐릭터 그림 + 큰 숫자 + 단계 카드 3장(단계마다 작은 캐릭터) + 시각 막대.
+    그림 한 장(art)에서 부분을 잘라 쓴다(snack 과 같은 방식). steps[].art 가 있으면 그 그림에서 자른다.
+    {"kind": "warmup", "tag": "...", "lead": "...", "big": "15~21", "unit": "분", "big_note": "줄1\\n줄2",
+     "art": "...", "hero": [x0,y0,x1,y1], "hero_box": [x, y, w],
+     "steps_title": "...", "clock_note": "...",
+     "steps": [{"crop": [x0,y0,x1,y1], "art": "..."(없으면 art), "name": "몸 풀기", "time": "5~7분", "text": "줄1\\n줄2"}],
+     "timeline": {"ticks": ["6시 39분", "6시 46분", "6시 53분", "7시 게임"], "seg": ["7분", "7분", "7분"]},
+     "todo": "줄1\\n줄2", "source": "줄1\\n줄2"}"""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from brand import ORANGE, INK as BINK, GRAY as BGRAY, LINE
+    import numpy as np
+    WH = (255, 255, 255)
+    PALE = (255, 222, 196)
+    MID = (255, 170, 110)
+    img = Image.new("RGB", (W, H), WH)
+
+    def load(path):
+        a = np.array(Image.open(root / path).convert("RGB"))
+        a[(a >= 246).all(axis=2)] = 255      # 그림 바탕의 거의 흰색을 카드 흰색과 맞춤
+        return Image.fromarray(a)
+
+    def fit(im, bw, bh):
+        sc = min(bw / im.width, bh / im.height)
+        return im.resize((int(im.width * sc), int(im.height * sc)), Image.LANCZOS)
+
+    art = load(spec["art"])
+    hx, hy, hw = spec["hero_box"]
+    hero = art.crop(tuple(spec["hero"]))
+    hero = hero.resize((hw, int(hero.height * hw / hero.width)), Image.LANCZOS)
+    img.paste(hero, (hx, hy))
+    d = ImageDraw.Draw(img)
+
+    if spec.get("tag"):
+        d.text((72, 70), spec["tag"], font=font("SemiBold", 26), fill=BGRAY)
+    fl = font("ExtraBold", 56)
+    assert 72 + d.textlength(spec["lead"], font=fl) < hx - 10, "리드가 그림과 겹쳐요"
+    d.text((72, 128), spec["lead"], font=fl, fill=BINK)
+    fb = font("ExtraBold", spec.get("big_size", 150))
+    fp = font("ExtraBold", 44)
+    x, y = 72, 196
+    d.text((x, y), spec["big"], font=fb, fill=ORANGE)
+    x += d.textlength(spec["big"], font=fb) + 12
+    d.text((x, y + 92), spec["unit"], font=fp, fill=ORANGE)
+    assert x + d.textlength(spec["unit"], font=fp) < hx + 10, "큰 숫자가 그림과 겹쳐요"
+    ny = y + 180
+    fn = font("SemiBold", 25)
+    for line in spec.get("big_note", "").split("\n"):
+        assert 72 + d.textlength(line, font=fn) < hx - 6, f"설명이 그림과 겹쳐요: {line}"
+        d.text((72, ny), line, font=fn, fill=BGRAY)
+        ny += 36
+    y = max(ny, hy + hero.height) + 18
+    d.line((72, y, W - 72, y), fill=LINE, width=2)
+    y += 22
+    d.text((72, y), spec["steps_title"], font=font("ExtraBold", 30), fill=BINK)
+    if spec.get("clock_note"):
+        fcn = font("SemiBold", 23)
+        d.text((W - 72 - d.textlength(spec["clock_note"], font=fcn), y + 6), spec["clock_note"], font=fcn, fill=BGRAY)
+    y += 60
+
+    # 단계 카드 3장
+    steps = spec["steps"]
+    gap = 22
+    cw = (W - 144 - gap * (len(steps) - 1)) / len(steps)
+    ch = spec.get("card_h", 352)
+    fig_h = spec.get("fig_h", 150)
+    fname = font("ExtraBold", 30)
+    ftime = font("ExtraBold", 23)
+    ftext = font("Medium", 22)
+    for i, s in enumerate(steps):
+        x0 = 72 + i * (cw + gap)
+        x1 = x0 + cw
+        d.rounded_rectangle((x0, y, x1, y + ch), radius=24, fill=WH, outline=LINE, width=3)
+        fi = fit(load(s.get("art", spec["art"])).crop(tuple(s["crop"])), cw - 40, fig_h)
+        img.paste(fi, (int(x0 + (cw - fi.width) / 2), int(y + 18 + (fig_h - fi.height))))
+        by = y + 18 + fig_h + 16
+        # 번호 동그라미 + 이름
+        r = 19
+        d.ellipse((x0 + 20, by, x0 + 20 + 2 * r, by + 2 * r), fill=ORANGE)
+        fnum = font("ExtraBold", 24)
+        num = str(i + 1)
+        d.text((x0 + 20 + r - d.textlength(num, font=fnum) / 2, by + 4), num, font=fnum, fill=WH)
+        d.text((x0 + 20 + 2 * r + 10, by - 1), s["name"], font=fname, fill=BINK)
+        assert x0 + 20 + 2 * r + 10 + d.textlength(s["name"], font=fname) < x1 - 12, f"단계 이름이 넘쳐요: {s['name']}"
+        # 시간 알약
+        py = by + 50
+        tw = d.textlength(s["time"], font=ftime)
+        d.rounded_rectangle((x0 + 20, py, x0 + 20 + tw + 28, py + 36), radius=18, fill=PALE)
+        d.text((x0 + 34, py + 4), s["time"], font=ftime, fill=ORANGE)
+        ty = py + 50
+        for line in s["text"].split("\n"):
+            assert d.textlength(line, font=ftext) < cw - 36, f"단계 설명이 넘쳐요: {line}"
+            d.text((x0 + 20, ty), line, font=ftext, fill=(80, 80, 86))
+            ty += 32
+        assert ty < y + ch - 8, f"단계 카드 글이 넘쳐요: {s['name']}"
+    y += ch + 30
+
+    # 시각 막대
+    tl = spec.get("timeline")
+    if tl:
+        n = len(tl["seg"])
+        bx0, bx1 = 72, W - 72
+        sw = (bx1 - bx0) / n
+        cols = [ORANGE, MID, PALE]
+        fs = font("ExtraBold", 24)
+        for i, lab in enumerate(tl["seg"]):
+            sx0 = bx0 + i * sw
+            sx1 = sx0 + sw
+            d.rounded_rectangle((sx0 + (0 if i == 0 else 3), y, sx1 - (0 if i == n - 1 else 3), y + 44), radius=22 if i in (0, n - 1) else 6, fill=cols[i % 3])
+            if 0 < i < n - 1:                  # 가운데 칸은 네모, 양 끝 칸은 바깥쪽만 둥글게
+                d.rectangle((sx0 + 3, y, sx1 - 3, y + 44), fill=cols[i % 3])
+            elif i == 0 and n > 1:
+                d.rectangle((sx0 + 22, y, sx1 - 3, y + 44), fill=cols[i % 3])
+            elif n > 1:
+                d.rectangle((sx0 + 3, y, sx1 - 22, y + 44), fill=cols[i % 3])
+            t = f"{i + 1}단계 {lab}"
+            d.text(((sx0 + sx1 - d.textlength(t, font=fs)) / 2, y + 8), t, font=fs, fill=WH if i < 2 else ORANGE)
+        y += 54
+        fa = font("SemiBold", 22)
+        for i, t in enumerate(tl["ticks"]):
+            xx = bx0 + i * sw
+            d.line((xx, y - 6, xx, y + 4), fill=BINK, width=3)
+            tx = min(max(xx - d.textlength(t, font=fa) / 2, bx0), bx1 - d.textlength(t, font=fa))
+            d.text((tx, y + 10), t, font=fa, fill=ORANGE if i == len(tl["ticks"]) - 1 else BGRAY)
+        y += 58
+
+    if spec.get("todo"):
+        ft = font("Medium", 26)
+        for line in spec["todo"].split("\n"):
+            assert d.textlength(line, font=ft) < W - 144, f"할 일이 넘쳐요: {line}"
+            d.text((72, y), line, font=ft, fill=(80, 80, 86))
+            y += 37
+    yy = H - 100 - 30 * (len(spec["source"].split("\n")) - 1)
+    assert y < yy - 8, f"글이 출처와 겹쳐요 (y={y})"
+    for line in spec["source"].split("\n"):
+        assert d.textlength(line, font=font("Medium", 19)) < W - 144, f"출처가 넘쳐요: {line}"
+        d.text((72, yy), line, font=font("Medium", 19), fill=BGRAY)
+        yy += 30
+    d.text((72, H - 64), "@enbowl_korea", font=font("SemiBold", 22), fill=BGRAY)
+    return img
+
+
 def make(spec, root):
     pal = spec.get("palette", {})
+    if spec.get("kind") == "warmup":
+        return make_warmup(spec, root)
     if spec.get("kind") == "gap":
         return make_gap(spec, root)
     if spec.get("kind") == "meal":
