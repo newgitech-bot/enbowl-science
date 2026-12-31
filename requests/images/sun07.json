@@ -3,9 +3,21 @@
   "items": [
     {
       "out": "assets/gpt/sun07/cute.png",
-      "refs": ["assets/characters/amateur.png"],
+      "refs": [
+        "assets/characters/amateur.png"
+      ],
       "prompt": "Pure white background (#FFFFFF), no floor, no shadow, no scenery. The image is split into clearly separated areas with a lot of empty white space between everything; nothing touches or overlaps. LEFT AREA (left 50% of the image): the amateur bowler character from the reference, LARGE, full body, standing upright facing the viewer, doing a gentle side stretch before bowling: both hands clasped together straight above his head, upper body leaning a little to his left, feet flat on the ground shoulder-width apart, natural relaxed posture. Cheerful, fresh face with eyes gently closed and a small smile, like he is waking his body up. His mustard yellow bowling ball rests on the ground beside his right foot. RIGHT AREA (right 40% of the image): three SMALL separate figures of the SAME character arranged in one vertical column, top to bottom, evenly spaced with big white gaps, each figure about the same size, full body, side view facing right: TOP: jogging lightly in place, knees lifting a little, arms bent; MIDDLE: a calf stretch, standing in a long forward lunge with the back leg straight and the back heel flat on the ground, both hands resting on the front knee; BOTTOM: practicing the bowling finish pose WITHOUT a ball: sliding on the left foot with the left knee bent, right leg stretched behind, right arm extended forward and up, left arm out to the side for balance, empty hands. All figures drawn in the same cute hand-inked style. No text, no letters, no numbers, no logos anywhere.",
       "size": "1536x1024",
+      "quality": "high"
+    },
+    {
+      "out": "assets/gpt/sun07/finish.png",
+      "refs": [
+        "assets/characters/amateur.png",
+        "assets/gpt/sun07/cute.png"
+      ],
+      "prompt": "Pure white background (#FFFFFF), no floor, no shadow, no scenery. ONE figure only, centered, with lots of white space around: the amateur bowler character from the references, full body, seen exactly from his right side and facing right, practicing a correct ten-pin bowling finish pose WITHOUT any ball: he slides forward on his LEFT foot (the front foot, pointing right) with the left knee deeply bent and the upper body leaning slightly forward; his right leg is stretched straight back behind him, crossing behind the left leg, with only the toe of the right shoe touching the ground; his RIGHT arm has just swung forward and now points forward and upward toward the right, like a follow-through after releasing a ball, hand open and empty; his LEFT arm is held out to the side and slightly back for balance. Calm, focused, small smile. Same size and hand-inked style as the small figures in the second reference. No ball, no text, no letters, no numbers, no logos anywhere.",
+      "size": "1024x1024",
       "quality": "high"
     }
   ]
