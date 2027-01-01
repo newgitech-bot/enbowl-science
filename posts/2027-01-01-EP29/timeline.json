@@ -1,0 +1,80 @@
+{
+ "shots": [
+  {
+   "name": "hook",
+   "start": 0.0,
+   "end": 5.482
+  },
+  {
+   "name": "info",
+   "start": 5.482,
+   "end": 10.899
+  },
+  {
+   "name": "ratio",
+   "start": 10.899,
+   "end": 16.899
+  },
+  {
+   "name": "fresh",
+   "start": 16.899,
+   "end": 23.119
+  },
+  {
+   "name": "rule",
+   "start": 23.119,
+   "end": 27.719
+  },
+  {
+   "name": "right",
+   "start": 27.719,
+   "end": 35.119
+  },
+  {
+   "name": "left",
+   "start": 35.119,
+   "end": 44.719
+  },
+  {
+   "name": "rev",
+   "start": 44.719,
+   "end": 50.068
+  },
+  {
+   "name": "burn",
+   "start": 50.068,
+   "end": 56.268
+  },
+  {
+   "name": "burnR",
+   "start": 56.268,
+   "end": 60.383
+  },
+  {
+   "name": "burnL",
+   "start": 60.383,
+   "end": 65.383
+  },
+  {
+   "name": "carry",
+   "start": 65.383,
+   "end": 70.903
+  },
+  {
+   "name": "fix",
+   "start": 70.903,
+   "end": 75.09
+  },
+  {
+   "name": "tell",
+   "start": 75.09,
+   "end": 80.138
+  },
+  {
+   "name": "summary",
+   "start": 80.138,
+   "end": 88.255
+  }
+ ],
+ "total": 88.26
+}

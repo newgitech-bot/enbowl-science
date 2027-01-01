@@ -338,6 +338,29 @@ def gauges(fr, g, t, fade, y0=1060):
         d.text((x0 + 44, y0 + h - 2), g["note"], font=font("Regular", 28), fill=(255, 255, 255), stroke_width=4, stroke_fill=(20, 20, 24))
     paste(fr, lay, 0, 0, min(fade, ease(t / 0.3)), rise=0)
 
+def summary_table(fr, tb, x0, x1, y, t):
+    """정리 카드 안의 표. tb = {"head": ["", "오른손", "왼손"], "colors": [[r,g,b], ...], "rows": [[상황, 칸, 칸] 또는 [상황, 두 칸을 합친 글]]}"""
+    cw = 190; w2 = (x1 - x0 - cw) / 2; rh = 138
+    for n in range(-1, len(tb["rows"])):
+        kk = ease((t - 0.7 - (n + 1) * 0.55) / 0.35)
+        if kk <= 0: continue
+        im = Image.new("RGBA", (W, rh), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        if n < 0:
+            for j in (0, 1):
+                a = x0 + cw + j * w2
+                d.rounded_rectangle((a + 6, 0, a + w2 - 6, 74), radius=20, fill=tuple(tb["colors"][j]))
+                d.text((a + w2 / 2, 36), tb["head"][j + 1], font=font("ExtraBold", 42), fill=WHITE, anchor="mm")
+            paste(fr, im, 0, y, kk, rise=20); continue
+        row = tb["rows"][n]
+        d.line((x0, 0, x1, 0), fill=(230, 230, 228), width=3)
+        d.text((x0, rh / 2), row[0], font=font("ExtraBold", 38), fill=(60, 62, 72), anchor="lm")
+        cells = [(x0 + cw + w2, row[1])] if len(row) == 2 else [(x0 + cw + w2 * (j + 0.5), row[j + 1]) for j in (0, 1)]
+        for cx, txt in cells:
+            ls = txt.split("\n")
+            for i, l in enumerate(ls):
+                d.text((cx, rh / 2 + (i - (len(ls) - 1) / 2) * 52), l, font=font("Bold", 40), fill=(32, 34, 48), anchor="mm")
+        paste(fr, im, 0, y + 92 + n * rh, kk, rise=20)
+
 def summary_card(fr, sm, t):
     k = ease(t / 0.4)
     if k <= 0: return
@@ -347,12 +370,13 @@ def summary_card(fr, sm, t):
     d.rounded_rectangle((x0, y0, x1, 1500), radius=44, fill=(255, 255, 255, 255))
     px = x0 + 56; y = y0 + 54
     d.text((px, y), "BOWLING SCIENCE  ·  정리", font=font("Bold", 34), fill=ORANGE); y += 80
-    d.text((px, y), "결과", font=font("Bold", 34), fill=(140, 140, 146)); y += 54
+    d.text((px, y), sm.get("result_label", "결과"), font=font("Bold", 34), fill=(140, 140, 146)); y += 54
     y = rich_draw(d, (px, y), sm["result"], font("ExtraBold", 60), 80) + 36
     d.line((px, y, x1 - 56, y), fill=(230, 230, 228), width=4); y += 44
     d.text((px, y), sm.get("tips_label", "이렇게 해보세요"), font=font("Bold", 34), fill=(140, 140, 146)); y += 64
     paste(fr, lay, 0, (1 - k) * 60, k, rise=0)
-    for n, tip in enumerate(sm["tips"]):
+    if sm.get("table"): summary_table(fr, sm["table"], px, x1 - 56, y, t)
+    for n, tip in enumerate(sm.get("tips") or []):
         kk = ease((t - 1.6 - n * 0.8) / 0.4)
         if kk <= 0: continue
         tl = Image.new("RGBA", (W, 140), (0, 0, 0, 0)); td = ImageDraw.Draw(tl)
