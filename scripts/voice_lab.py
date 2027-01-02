@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """목소리 후보 여러 개 만들기 (한 줄씩, 여러 컴퓨터에서 동시에).
-사용법 (CosyVoice 폴더 안): python ../scripts/voice_lab.py ../posts/<폴더>/voice_lab.json MODEL(v2|v3) 줄번호 출력폴더
+사용법 (CosyVoice 폴더 안): python ../scripts/voice_lab.py ../posts/<폴더>/narration.json MODEL(v2|v3) 줄번호 출력폴더
+기본은 v3 (CosyVoice 3, 2027-01-02 준서님이 고른 목소리), 줄마다 후보 4개.
 후보마다 원본 wav 와 받아쓰기(단어 시각)를 남기고, 고르기와 말끝 다듬기는 scripts/voice_ends.py 가 한다.
 홀수 후보는 뒤에 이어지는 말을 붙여 읽혀서, 문장 끝이 '녹음의 끝'이 되지 않게 한다(끝이 덜 어색함)."""
 import json, os, subprocess, sys
@@ -33,10 +34,10 @@ else:
     from cosyvoice.cli.cosyvoice import CosyVoice2
     cv = CosyVoice2("pretrained_models/CosyVoice2-0.5B", load_jit=False, load_trt=False, fp16=False); ptext = REF_TEXT
 TAIL = spec.get("tail", " 그럼 다음으로 넘어가 볼게요."); res = []
-for c in range(int(spec.get("candidates", {}).get(MODEL, 6))):
+for c in range(int(spec.get("candidates", 4))):
     t = line["text"] + (TAIL if c % 2 else ""); torch.manual_seed(31000 + 100 * IDX + c)
     try:
-        x = torch.cat([r["tts_speech"] for r in cv.inference_zero_shot(t, ptext, "/tmp/ref.wav", stream=False, speed=float(spec.get("speed", 1.12)), text_frontend=False)], dim=1).squeeze(0).cpu().numpy()
+        x = torch.cat([r["tts_speech"] for r in cv.inference_zero_shot(t, ptext, "/tmp/ref.wav", stream=False, speed=float(spec.get("clone_speed", 1.12)), text_frontend=False)], dim=1).squeeze(0).cpu().numpy()
     except Exception as e:  # noqa: BLE001
         print("실패", c, repr(e)[:300], flush=True); continue
     f = OUT / f"{IDX:02d}_{line['scene']}_{MODEL}_{c}.flac"; sf.write(str(f), x, cv.sample_rate, subtype="PCM_16"); w = words(str(f)); res.append({"file": f.name, "model": MODEL, "c": c, "tail": bool(c % 2), "words": w, "text": line["text"], "scene": line["scene"]}); print(f.name, round(len(x) / cv.sample_rate, 2), "".join(q[2] for q in w), flush=True)
