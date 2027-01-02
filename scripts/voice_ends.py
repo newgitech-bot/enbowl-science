@@ -27,7 +27,7 @@ DIG = "영일이삼사오육칠팔구"; NAT = ["", "한", "두", "세", "네", "
 
 
 def ko(t):
-    t = re.sub(r"(?<=\d)\s*(bit|px|pt|ft|p)\b|(?<=\d)\s*비트", "피트", t)      # 받아쓰기가 '피트' 를 이렇게 적곤 한다
+    t = re.sub(r"(?<=\d)\s*(bit|px|pt|ft|p)(?![A-Za-z])|(?<=\d)\s*비트", "피트", t)      # 받아쓰기가 '피트' 를 이렇게 적곤 한다
     def nat(m): n = int(m.group(1)); return (["", "열", "스물", "서른"][n // 10] + NAT[n % 10] if 0 < n < 40 else m.group(1)) + "쪽"
     def sino(m):
         n = int(m.group(0)); o = ""

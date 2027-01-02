@@ -73,11 +73,13 @@ BOWLING SCIENCE EP.NN | 논문 리뷰   (또는 연구 리뷰 / 볼링 뉴스)
 ## 5. 릴스 (화·금)
 ### 형식 (기준 예시: posts/2026-11-27-EP07)
 - **블록 캐릭터 + 블록 볼링장** (Blender, Cycles, 코드 렌더). 앤볼 캐릭터: 네모 얼굴, 검은 머리, 주황 헤어밴드(흰 "/"), 주황 셔츠, 이름 없음. 상대·조연은 다른 머리·셔츠 색. 배경은 `scripts/character/block/world.py` 의 `alley()` (레인·핀 조명·네온·전광판·볼 리턴기·소파·뒷공간·NPC 볼러).
-- **나레이션은 준서님 목소리 복제**(`"voice": "clone"`, 2026-11-23 새 녹음 참고 음성). 실패하면 `"google:ko-KR-Chirp3-HD-Callirrhoe"`, speed 1.1.
-- **나레이션은 문단 단위로 이어 읽기** (2026-12-04 준서님: 줄마다 따로 만든 목소리가 어색함): `tts_clone.py` 기본 모드 `flow` 가 이어지는 2~3줄(125자 안쪽)을 한 번에 읽고, 받아쓰기 단어 시각으로 줄마다 다시 잘라 `narration_clone/` 에 줄 파일을 만든다(`durations.json` 의 `para` 가 같은 줄은 한 호흡). 문단으로 읽다 빠뜨리면 그 문단만 줄 단위로 다시 만든다. `"clone_mode": "sentence_best"`(문장마다 따로)는 쓰지 않는다.
-  - 참고 음성은 평서문 '줄었어요.'에서 잘라 쓰고(질문형 끝 억양이 옮지 않게), 후보마다 평서문 끝 음높이를 재서 올라간 건 고르지 않는다. 말 속도는 `clone_speed` 기본 1.12(2026-12-05 준서님 요청).
-  - 대본은 앞뒤 줄이 이어지는 말이 되게 쓴다(접속어로 자연스럽게). 숫자는 한글 읽기 그대로("십오 퍼센트").
-  - **같은 문단(para) 안의 다음 줄은 앞 줄이 끝나고 0.2~0.35초 뒤에 바로 시작**하게 장면 길이를 나레이션에 맞춘다. 화면 때문에 장면을 길게 둬야 하면 그 장면을 문단의 마지막 줄로 잡는다. 문단 사이는 0.5~0.8초.
+- **나레이션은 준서님 목소리 복제**(`"voice": "clone"`, 2026-11-23 녹음을 참고 음성으로). **2027-01-02 준서님이 고른 목소리: CosyVoice 3, 기준 `posts/2027-01-04-EP30`.** 실패하면 `"google:ko-KR-Chirp3-HD-Callirrhoe"`, speed 1.1.
+  - `voice-clone.yml` 이 줄마다 후보 4개를 동시에 만들고(`voice_lab.py`), 잘 읽었고 말끝이 실제 녹음에 가까운 것을 골라(`voice_ends.py`) `narration_clone/` 에 커밋한다. 약 15~20분.
+  - 고르는 기준(실제 녹음을 잰 값): 평서문 끝은 보통 높이보다 7~10반음 아래로 가라앉고, 끝에서 올라가지 않고, 천천히 사라진다. 쉼표 앞에서도 음이 튀어 오르지 않는다. 남은 어색함만 음높이·길이를 조금 다듬는다.
+  - 실행 기록의 'Pick and polish' 에서 줄마다 받아쓰기와 점수를 본다. '들어 보고 확인 필요' 가 붙거나 숫자·용어를 잘못 읽은 줄이 있으면 문장을 쉬운 말로 바꾸고 `narration_clone/` 을 지워 다시 push 한다.
+  - 말 속도는 `clone_speed` 기본 1.12. 숫자는 한글 읽기 그대로("십오 퍼센트", 보드는 "일곱 쪽"). 문장 끝에는 마침표나 물음표를 꼭 찍는다(쉼을 찾는 기준).
+  - 대본은 앞뒤 줄이 이어지는 말이 되게 쓴다. **같은 문단 안의 다음 줄은 앞 줄이 끝나고 0.2~0.35초 뒤에 바로 시작**하게 장면 길이를 나레이션에 맞추고, 문단 사이는 0.5~0.8초. 화면 때문에 길게 둘 장면은 문단의 마지막 줄로 잡는다.
+  - 예전 방식(CosyVoice 2, `tts_clone.py`)은 말끝이 올라가거나 뚝 끊겨서 더 쓰지 않는다(코드만 남김).
 - **배경음 자동, 릴스마다 다른 장르** (2026-11-29 준서님 요청): `sfx.py` 가 `bgm.py`(코드로 만든 곡)를 깔고 목소리 나올 때 줄인다. audio.json 에 `"bgm_style"`(`bgm.STYLES`: lofi · pizzicato · funk · synthwave · chiptune · bossa)과 `"bgm_seed"`(EP 번호)를 넣는다. **최근 3편과 다른 장르**를 고르고 내용 분위기에 맞춘다(실험·조사 → pizzicato, 신나는 결과 → funk 등). `sources.md` 의 '릴스 배경음 기록'에 한 줄 남긴다. 끌 때만 `"bgm": false`.
 - 효과음은 자주: 장면 전환 whoosh, 자막 pop, 볼 굴러감 roll, 핀 맞을 때 pin_crash, 숫자 tick, 긴장 heartbeat·drip 등.
 - 자막은 `"caption_style": "stroke"` (흰 글씨 + 남색 테두리, `*강조*` 는 노란색).
@@ -112,7 +114,7 @@ BOWLING SCIENCE EP.NN | 논문 리뷰   (또는 연구 리뷰 / 볼링 뉴스)
 - "Enjoy Bowling" 으로 끝내지 않는다. "지공사 팁" 표현 금지.
 
 ### 만드는 순서
-1. `narration.json` 작성(`"voice": "clone"`, scene 별 lines, WRITING 6절) → 작업 브랜치에 push → `voice-clone.yml` 이 `narration_clone/` 을 커밋(15~30분). 기다렸다가 pull.
+1. `narration.json` 작성(`"voice": "clone"`, scene 별 lines, WRITING 6절) → 작업 브랜치에 push → `voice-clone.yml` 이 `narration_clone/` 을 커밋(15~20분). 기다렸다가 pull.
 2. `scripts/character/block/anim_ep05.py` 를 복사해 `anim_epNN.py` 로 샷을 새로 짠다(world.py 의 `character()`, `ball()`, `pin_set()`, `alley()` 사용). `build_ep05.py` 를 참고해 `build_epNN.py` 로 나레이션 길이(`durations.json`)에 맞춘 `timeline.json`(샷 시작·끝 초), `content.json` overlay(자막·칩·게이지·summary), `audio.json`(효과음 + ["voice", 시작초, 파일]) 을 만든다. 샷 길이 = max(기본, 나레이션 + 0.65초), 정리 카드는 + 3.2초.
 3. 로컬 검수: `RW=540 RH=960 SPP=4 python scripts/character/block/anim_epNN.py posts/<폴더>/timeline.json /tmp/f "0,30,90,..."` 로 샷마다 몇 장 렌더해서 직접 본다(구도, 볼·핀이 화면 안에 있는지, 글자 뒤집힘).
 4. 본 렌더: `posts/<폴더>/render.json` 에 `{"anim": "anim_epNN.py", "rev": 1}` 을 push → `render-block.yml` 이 20개로 나눠 렌더(약 2시간)하고 sfx·합성까지 해서 `reel.mp4`, `cover.jpg` 를 같은 브랜치에 커밋한다. 다시 렌더하려면 rev 를 올려 push.
