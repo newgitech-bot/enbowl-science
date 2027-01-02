@@ -1,0 +1,17 @@
+{
+ "format": "reel",
+ "style": "topview-2d",
+ "ep": 30,
+ "publish_date": "2027-01-04",
+ "kind": "볼링 물리 기초",
+ "thumb_offset_ms": 5396,
+ "source": {
+  "short": "USBC Entry Angle · AIP Advances",
+  "citation": "Stremmel, N. Entry Angle, Part 1~3. USBC. / Ji, S. S. M., Yang, S., Dominguez, W., Hooper, C. G., & Bester, C. (2025). Using physics simulations to find targeting strategies in competitive tenpin bowling. AIP Advances, 15(4), 045222.",
+  "url": "https://doi.org/10.1063/5.0247761"
+ },
+ "narration": {
+  "voice": "clone",
+  "dir": "narration_clone"
+ }
+}
