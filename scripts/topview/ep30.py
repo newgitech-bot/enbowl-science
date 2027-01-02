@@ -62,10 +62,10 @@ def frame(t, sub=True):
             xx_ = v.X(1, b); big = b % 5 == 0; a = m; c.rectangle(xx_ - 1.5, ye - (30 if big else 16) - 14, 3, 30 if big else 16); fill(c, INK, a * .7)
             if big and abs(b - E) > 1.6 and not (t > h2 + .6 and abs(b - 7) < 1.6): T(c, str(b), xx_, ye - 74, 34, INK, "SemiBold", a * .8)
         q = out(sg(t, tw("hook", "왜"), tw("hook", "왜") + .6)) * m                     # 내린다 = 7 → 14
-        if q > 0: chip(c, "7번", x7, ye - 142, 34, "#8B8F9C", q); arrow(c, x7 - 52, ye - 142, mix(x7 - 52, xE + 62, q), ye - 142, ORG, 9, q, 30); chip(c, "보드를 내려요", (x7 + xE) / 2, ye - 222, 36, INK, q)
-        d0 = out(sg(t, -.5, .7)); ball(c, xE, mix(v.Y(34.5), ye + 124, d0), 116, roll=1.8 * (1 - d0) + 1e-4, look=(-4 * bump(t, h2, 1.2), -5 * sg(t, tw("hook", "왜"), tw("hook", "왜") + .2)), blink=bump(t, tw("hook", "왜") + .9, .16)); chip(c, f"{round(E)}번", xE, ye - 142, 38, ORG, k)
+        if q > 0: chip(c, "7쪽", x7, ye - 142, 34, "#8B8F9C", q); arrow(c, x7 - 52, ye - 142, mix(x7 - 52, xE + 62, q), ye - 142, ORG, 9, q, 30); chip(c, "보드를 내려요", (x7 + xE) / 2, ye - 222, 36, INK, q)
+        d0 = out(sg(t, -.5, .7)); ball(c, xE, mix(v.Y(34.5), ye + 124, d0), 116, roll=1.8 * (1 - d0) + 1e-4, look=(-4 * bump(t, h2, 1.2), -5 * sg(t, tw("hook", "왜"), tw("hook", "왜") + .2)), blink=bump(t, tw("hook", "왜") + .9, .16)); chip(c, f"{round(E)}쪽", xE, ye - 142, 38, ORG, k)
         mask_top(c, 640, m)
-    for a, b, s0, s1 in ((-1.2, h2 - .15, "38피트", "7번"), (h2 + .1, hh - .1, "45피트", "14번")): rise(c, s0, 300, 232, 112, t, a, INK, "Black", b); rise(c, s1, 800, 232, 124, t, a + .35, ORG, "Black", b)
+    for a, b, s0, s1 in ((-1.2, h2 - .15, "38피트", "7쪽"), (h2 + .1, hh - .1, "45피트", "14쪽")): rise(c, s0, 300, 232, 112, t, a, INK, "Black", b); rise(c, s1, 800, 232, 124, t, a + .35, ORG, "Black", b)
     k = on(t, -.6, hh - .1); arrow(c, 500, 234, 640, 234, GRAY, 7, k, 26); rich(c, [N_("왜 "), O_("보드를 내려야"), N_(" 할까요?")], 400, 56, t, tw("hook", "오일이"), hh - .1)
     # ---------- skid · fric ----------
     w1, w2, w3 = tw("skid", "마른"), tw("skid", "여기가"), S0["fric"]; rr = S0["room"] - .35
@@ -93,7 +93,7 @@ def frame(t, sub=True):
                 x0, x1, y0, y1 = v.X(i, 39), v.X(i, 0), v.Y(L), v.Y(60); yk = mix(y0, y1, k); big = i in (0, 3); c.rectangle(x0, yk, x1 - x0, y0 - yk); fill(c, ORG, (.42 if big else .22) * k); T(c, str(60 - L), (x0 + x1) / 2, (y0 + y1) / 2 - 8, 74 if big else 52, INK, "Black", k); T(c, "피트", (x0 + x1) / 2, (y0 + y1) / 2 + 46, 26, INK, "SemiBold", k)
         k = on(t, e5[0], S0["test"] - .1); T(c, "꺾일 거리 = 60피트 − 오일 길이", 540, v.Y(0) + 128, 36, INK, "SemiBold", k)
     # ---------- test ----------
-    wl = tw("test", "오일이"); head(c, t, S0["test"] + .1, wl - .1, [N_("같은 볼을 전부")], [O_("7번"), N_("으로 보내면")]); head(c, t, wl + .1, S0["angle"] - .3, [N_("오일이 길수록")], [N_("포켓에 "), R_("못 미쳐요")])
+    wl = tw("test", "오일이"); head(c, t, S0["test"] + .1, wl - .1, [N_("같은 볼을 전부")], [O_("7쪽"), N_("으로 보내면")]); head(c, t, wl + .1, S0["angle"] - .3, [N_("오일이 길수록")], [N_("포켓에 "), R_("못 미쳐요")])
     e = on(t, S0["test"] + .15, S0["angle"] + .1)
     if e > 0:
         t1 = S0["test"] + .7; f = 60 * sg(t, t1, t1 + 2.0)
@@ -106,7 +106,7 @@ def frame(t, sub=True):
     # ---------- angle: 5도 = 1피트에 1보드 ----------
     z = on(t, S0["angle"] + .85, E0["angle"] - .25, .4); mask_top(c, 560, on(t, S0["angle"] + .3, E0["angle"] - .1, .4))
     if z > 0:
-        f0, tx = 57.58, math.tan(math.radians(5)) * 12 / 1.0641; wa, wb = tw("angle", "일 피트 갈"), tw("angle", "한 보드")
+        f0, tx = 57.58, math.tan(math.radians(5)) * 12 / 1.0641; wa, wb = tw("angle", "일 피트 갈"), tw("angle", "한 쪽")
         def pt(f): return v.X(1, 14.1 + tx * (f - f0)), v.Y(f)
         x0, y0 = pt(f0); x1, y1 = pt(f0 + 1); go = io(sg(t, wa - .1, wb + .25)); fb = f0 - .9 + .9 * io(sg(t, an1 - .2, an1 + .9)) + go; far = pt(f0 + 2.2); near = pt(f0 - 1.6)
         poly(c, [near, pt(fb)], ORG, 13, z); k = out(sg(t, wa - .2, wa + .3)) * z; k2 = out(sg(t, wb, wb + .5)) * z; k3 = out(sg(t, tw("angle", "오 도"), tw("angle", "오 도") + .5)) * z
@@ -114,49 +114,49 @@ def frame(t, sub=True):
         arrow(c, xl, y0, xl, mix(y0, y1, go), BLUE, 11, k, 32); chip(c, "1피트", xl + 104, (y0 + y1) / 2, 46, BLUE, k)
         c.new_sub_path(); c.arc_negative(x0, y0, 300, -math.pi / 2, -math.pi / 2 - math.radians(5)); c.set_line_width(7); c.set_source_rgba(*rgb(INK), k3); c.stroke(); T(c, "5도", x0 - 120, y0 - 205, 78, INK, "Black", k3)
         ball(c, *pt(fb), 62, roll=.1 + (fb - f0) * 1.6, look=(-2, -4), blink=bump(t, an1 + 1.2, .16)) if t < wb + .12 else None
-        if k2 > 0: c.set_line_width(13); c.set_line_cap(cairo.LINE_CAP_BUTT); c.move_to(x0, y1); c.line_to(mix(x0, x1, k2), y1); c.set_source_rgba(*rgb(MAG), k2); c.stroke(); [(c.rectangle(q_ - 3, y1 - 24, 6, 48), fill(c, MAG, k2)) for q_ in (x0, x1)]; chip(c, "1보드", x1 - 112, y1, 46, MAG, k2)
-    head(c, t, S0["angle"] + .15, an1 - .1, [N_("그럼 얼마나")], [O_("내려야"), N_(" 할까요?")]); head(c, t, an1 + .1, E0["angle"] - .25, [N_("포켓에 "), O_("5도"), N_("로 들어가면")], [B_("1피트"), N_("에 "), M_("1보드"), N_("씩 옆으로 가요")])
+        if k2 > 0: c.set_line_width(13); c.set_line_cap(cairo.LINE_CAP_BUTT); c.move_to(x0, y1); c.line_to(mix(x0, x1, k2), y1); c.set_source_rgba(*rgb(MAG), k2); c.stroke(); [(c.rectangle(q_ - 3, y1 - 24, 6, 48), fill(c, MAG, k2)) for q_ in (x0, x1)]; chip(c, "1쪽", x1 - 112, y1, 46, MAG, k2)
+    head(c, t, S0["angle"] + .15, an1 - .1, [N_("그럼 얼마나")], [O_("내려야"), N_(" 할까요?")]); head(c, t, an1 + .1, E0["angle"] - .25, [N_("포켓에 "), O_("5도"), N_("로 들어가면")], [B_("1피트"), N_("에 "), M_("1쪽"), N_("씩 옆으로 가요")])
     # ---------- shift ----------
     s = on(t, S0["shift"] + .35, tb - .3); mask_top(c, 430, on(t, S0["shift"] + .2, tb - .3, .4))
     if s > 0:
-        wd = tw("shift", "한 보드"); E = mix(7, 8, io(sg(t, wd, wd + .9))); mv = sg(t, a38, a38 + .2); poly(c, pts(v, 1, 38, 7, 60, 20), ORG, 9, s, [4, 18] if mv else None); L2 = o1
+        wd = tw("shift", "한 쪽"); E = mix(7, 8, io(sg(t, wd, wd + .9))); mv = sg(t, a38, a38 + .2); poly(c, pts(v, 1, 38, 7, 60, 20), ORG, 9, s, [4, 18] if mv else None); L2 = o1
         if mv: poly(c, pts(v, 1, L2, E, 60, 20), MAG, 10, s * mv)
-        dot(c, v.X(1, E), v.Y(o1), 17, s, MAG if mv else ORG); xl, xr = 124, 956; n39 = o1 > 38.5; chip(c, "39피트" if n39 else "38피트", xl, v.Y(o1), 38, BLUE, s); chip(c, "8번" if E > 7.5 else "7번", xr, v.Y(o1), 42, MAG if mv else ORG, s)
-        k = out(sg(t, a38 + .9, a38 + 1.3)) * (1 - sg(t, wd, wd + .3)) * s; xa, xe = v.X(1, cb(38, 7, 60)), v.X(1, cb(39, 7, 60)); chip(c, "1보드 모자라요", xe + 168, v.Y(60) + 52, 34, RED, k); arrow(c, xe + 52, v.Y(60) + 20, xa + 8, v.Y(60) + 20, RED, 7, k, 20)
-        k = out(sg(t, wd + .8, wd + 1.2)) * s; chip(c, "포켓", xa + 96, v.Y(60) + 52, 38, GRN, k); k = out(sg(t, wd + .1, wd + .5)) * s; chip(c, "1보드 내려요", v.X(1, 8) - 190, v.Y(39) + 74, 38, MAG, k); arrow(c, v.X(1, 7) + 30, v.Y(39) + 74, v.X(1, 8) - 42, v.Y(39) + 74, MAG, 9, k, 26)
-    wd = tw("shift", "한 보드"); head(c, t, S0["shift"] + .45, wd - .35, [N_("오일이 "), B_("1피트"), N_(" 길어지면")], [N_("브레이크포인트도 "), B_("1피트"), N_(" 늦어져요")], px=54); head(c, t, wd - .1, tb - .3, [N_("그래서")], [O_("1보드를 내려야"), N_(" 해요")])
+        dot(c, v.X(1, E), v.Y(o1), 17, s, MAG if mv else ORG); xl, xr = 124, 956; n39 = o1 > 38.5; chip(c, "39피트" if n39 else "38피트", xl, v.Y(o1), 38, BLUE, s); chip(c, "8쪽" if E > 7.5 else "7쪽", xr, v.Y(o1), 42, MAG if mv else ORG, s)
+        k = out(sg(t, a38 + .9, a38 + 1.3)) * (1 - sg(t, wd, wd + .3)) * s; xa, xe = v.X(1, cb(38, 7, 60)), v.X(1, cb(39, 7, 60)); chip(c, "1쪽 모자라요", xe + 168, v.Y(60) + 52, 34, RED, k); arrow(c, xe + 52, v.Y(60) + 20, xa + 8, v.Y(60) + 20, RED, 7, k, 20)
+        k = out(sg(t, wd + .8, wd + 1.2)) * s; chip(c, "포켓", xa + 96, v.Y(60) + 52, 38, GRN, k); k = out(sg(t, wd + .1, wd + .5)) * s; chip(c, "1쪽 내려요", v.X(1, 8) - 190, v.Y(39) + 74, 38, MAG, k); arrow(c, v.X(1, 7) + 30, v.Y(39) + 74, v.X(1, 8) - 42, v.Y(39) + 74, MAG, 9, k, 26)
+    wd = tw("shift", "한 쪽"); head(c, t, S0["shift"] + .45, wd - .35, [N_("오일이 "), B_("1피트"), N_(" 길어지면")], [N_("브레이크포인트도 "), B_("1피트"), N_(" 늦어져요")], px=54); head(c, t, wd - .1, tb - .3, [N_("그래서")], [O_("1쪽을 내려야"), N_(" 해요")])
     # ---------- usbc 표 · sum31 ----------
     if tab > 0:
-        s31 = tw("sum31", "길이에서") + .1; head(c, t, tb + .05, S0["sum31"] - .1, [N_("미국볼링협회(USBC)")], [O_("연구 표"), N_("도 같아요")]); rich(c, [N_("길이에서 보드를 빼면")], 176, 58, t, S0["sum31"] + .1, S0["rev"] - .5); rich(c, [N_("전부 "), O_("31")], 262, 72, t, tw("sum31", "전부") - .1, S0["rev"] - .5)
+        s31 = tw("sum31", "길이에서") + .1; head(c, t, tb + .05, S0["sum31"] - .1, [N_("미국볼링협회(USBC)")], [O_("연구 표"), N_("도 같아요")]); rich(c, [N_("길이에서 쪽수를 빼면")], 176, 58, t, S0["sum31"] + .1, S0["rev"] - .5); rich(c, [N_("전부 "), O_("31")], 262, 72, t, tw("sum31", "전부") - .1, S0["rev"] - .5)
         x0, y0, rh, wt = 100, 352, 72, 880; c.push_group()
         for e, a in ((26, .035), (14, .05), (5, .06)): rrect(c, x0 - e / 2, y0 + 8 - e / 2, wt + e, 76 + rh * 11 + e, 34); fill(c, INK, a)
         rrect(c, x0, y0, wt, 76 + rh * 11, 30); c.set_source_rgb(1, 1, 1); c.fill_preserve(); c.save(); c.clip(); c.rectangle(x0, y0, wt, 76); fill(c, INK)
-        cx = (x0 + 170, x0 + 440, x0 + 710); [T(c, h_, xx_, y0 + 38, 34, "#FFFFFF", "Bold") for h_, xx_ in zip(("오일 길이", "보드 (5도)", "길이 − 보드"), cx)]
+        cx = (x0 + 170, x0 + 440, x0 + 710); [T(c, h_, xx_, y0 + 38, 34, "#FFFFFF", "Bold") for h_, xx_ in zip(("오일 길이", "쪽 (5도)", "길이 − 쪽"), cx)]
         say = {35: tw("usbc", "삼십오"), 38: tw("usbc", "삼십팔"), 45: tw("usbc", "사십오")}
         for j, (L, bd) in enumerate(USBC.items()):
             y = y0 + 76 + rh * j; yc = y + rh / 2; hi = io(sg(t, say[L], say[L] + .3)) if L in say else 0; a = out(sg(t, tb + .25 + j * .05, tb + .7 + j * .05))
             if j % 2: c.rectangle(x0, y, wt, rh); fill(c, "#F3F2EE")
             if hi > 0: c.rectangle(x0, y, wt, rh); fill(c, ORG, .17 * hi)
-            T(c, f"{L}피트", cx[0], yc, 42, BLUE, "Bold", a); T(c, f"{bd:.1f}번", cx[1], yc, 46 if hi > .5 else 42, ORG if hi > .5 else INK, "Black" if hi > .5 else "SemiBold", a); k = out(sg(t, s31 + j * .09, s31 + .4 + j * .09)); T(c, f"{L - bd:.1f}", cx[2], yc, 44, INK, "Bold", k, dy=14 * (1 - k))
+            T(c, f"{L}피트", cx[0], yc, 42, BLUE, "Bold", a); T(c, f"{bd:.1f}쪽", cx[1], yc, 46 if hi > .5 else 42, ORG if hi > .5 else INK, "Black" if hi > .5 else "SemiBold", a); k = out(sg(t, s31 + j * .09, s31 + .4 + j * .09)); T(c, f"{L - bd:.1f}", cx[2], yc, 44, INK, "Bold", k, dy=14 * (1 - k))
         k = out(sg(t, tw("sum31", "전부"), tw("sum31", "전부") + .5))
         if k > 0: c.rectangle(x0 + 575, y0 + 76, 270, rh * 11); fill(c, BG, .0); rrect(c, x0 + 590, y0 + 82, 240, rh * 11 - 12, 22); c.set_line_width(7); c.set_source_rgba(*rgb(ORG), k); c.stroke()
         c.restore(); c.new_path(); c.pop_group_to_source(); c.paint_with_alpha(tab); T(c, "반올림하면 전부 31", x0 + 710, y0 + 76 + rh * 11 + 42, 38, ORG, "Bold", k * tab); T(c, "닐 스트레멜, USBC 'Entry Angle'", x0 + 16, y0 + 76 + rh * 11 + 42, 27, GRAY, "SemiBold", tab * sg(t, tb + .5, tb + 1), "l")
     # ---------- rev ----------
-    sr = S0["rev"]; wf = tw("rev", "서는 자리"); head(c, t, sr + .05, wf - .1, [N_("회전이 많아도")], [N_("브레이크포인트는 "), O_("7번")]); head(c, t, wf + .1, sm - .25, [M_("서는 자리를 내려서")], [N_("벌려 던져요")])
+    sr = S0["rev"]; wf = tw("rev", "서는 자리"); head(c, t, sr + .05, wf - .1, [N_("회전이 많아도")], [N_("브레이크포인트는 "), O_("7쪽")]); head(c, t, wf + .1, sm - .25, [M_("서는 자리를 내려서")], [N_("벌려 던져요")])
     s = on(t, sr - .1, sm - .3)
     if s > 0:
-        ye, x7 = v.Y(38), v.X(1, 7); B = PATH["400"]; f = 60 * sg(t, wf + .3, wf + 2.0); poly(c, pts(v, 1, 38, 7, 60), ORG, 9, s, [4, 18] if t > wf else None); T(c, "38피트", v.X(1, 39) - 72, ye, 32, BLUE, "Bold", s, "r"); chip(c, "7번", v.X(1, 0) + 92, ye, 38, ORG, s)
+        ye, x7 = v.Y(38), v.X(1, 7); B = PATH["400"]; f = 60 * sg(t, wf + .3, wf + 2.0); poly(c, pts(v, 1, 38, 7, 60), ORG, 9, s, [4, 18] if t > wf else None); T(c, "38피트", v.X(1, 39) - 72, ye, 32, BLUE, "Bold", s, "r"); chip(c, "7쪽", v.X(1, 0) + 92, ye, 38, ORG, s)
         fs = [q_ for q_ in np.arange(0, f, .5)] + [f]; pb = [(v.X(1, float(np.interp(q_, B[:, 0], B[:, 1]))), v.Y(q_)) for q_ in fs]; poly(c, pb, MAG, 10, s) if f > 0 else None
-        k = s * out(sg(t, wf + .1, wf + .5)); xs, xn = v.X(1, cb(38, 7, 0)), pb[0][0]; yb = v.Y(0) + 33; T(c, "회전 300", xs + 36, yb, 31, ORG, "Bold", s); T(c, "회전 400", xn - 36, yb, 31, MAG, "Bold", k); dot(c, x7, ye, 16, s, ORG, sg(t, tw("rev", "칠번"), tw("rev", "칠번") + 1))
+        k = s * out(sg(t, wf + .1, wf + .5)); xs, xn = v.X(1, cb(38, 7, 0)), pb[0][0]; yb = v.Y(0) + 33; T(c, "회전 300", xs + 36, yb, 31, ORG, "Bold", s); T(c, "회전 400", xn - 36, yb, 31, MAG, "Bold", k); dot(c, x7, ye, 16, s, ORG, sg(t, tw("rev", "일곱 쪽"), tw("rev", "일곱 쪽") + 1))
         if s > .6: kk = io(sg(t, wf, wf + .5)); ball(c, mix(xs, pb[-1][0], kk) if f == 0 else pb[-1][0], pb[-1][1] - 50 * (1 - sg(f, 0, 6)), 46, roll=.1 + f * .05 + 6 * sg(f, 38, 60), rd=-.3 * sg(f, 38, 40))
     # ---------- summary ----------
     s = io(sg(t, sm + .2, sm + .8))
     if s > 0:
-        head(c, t, sm + .1, tw("summary", "연습") - .1, [O_("31"), N_("은")], [N_("출발점이에요")]); head(c, t, tw("summary", "연습") + .1, 999, [N_("연습 볼로 확인하고")], [O_("1~2보드"), N_("씩 옮겨 보세요")]); f = 60 * io(sg(t, sm + .7, sm + 2.2))
+        head(c, t, sm + .1, tw("summary", "연습") - .1, [O_("31"), N_("은")], [N_("출발점이에요")]); head(c, t, tw("summary", "연습") + .1, 999, [N_("연습 볼로 확인하고")], [O_("1~2쪽"), N_("씩 옮겨 보세요")]); f = 60 * io(sg(t, sm + .7, sm + 2.2))
         for i, L in enumerate(LEN):
             T(c, f"{L}피트", v.X(i, 19.5), v.Y(0) + 46, 34, BLUE, "Bold", s); k = out(sg(t, sm + .7 + .15 * i, sm + 1.1 + .15 * i)) * s
             if f > 0: poly(c, pts(v, i, L, L - 31, f), ORG, 6, s)
-            dot(c, v.X(i, L - 31), v.Y(L), 11, k, MAG); chip(c, f"{L - 31}번", v.X(i, 19.5), v.Y(0) + 114, 42, MAG, k)
+            dot(c, v.X(i, L - 31), v.Y(L), 11, k, MAG); chip(c, f"{L - 31}쪽", v.X(i, 19.5), v.Y(0) + 114, 42, MAG, k)
         k = out(sg(t, sm + 1.5, sm + 2.0)); T(c, "오일 길이 − 31 = 브레이크포인트", 540, v.Y(0) + 214, 54, INK, "Black", k); T(c, "출처: Stremmel (USBC) · Ji 외 (2025) AIP Advances", 540, v.Y(0) + 280, 27, GRAY, "SemiBold", k)
     if sub:
         for x in SUBS:
