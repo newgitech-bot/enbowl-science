@@ -122,3 +122,20 @@ def polish(x, text, log=None):
     else: y = x.copy()
     R = runs(y); a, b = max(0, int((R[0][0] - .05) * SR)), min(len(y), int((R[-1][1] + .22) * SR)); y = y[a:b].copy(); m = int(.17 * SR); k = min(m, len(y)); y[-k:] *= np.cos(np.linspace(0, np.pi / 2, k)) ** 1.5; h = int(.012 * SR); y[:h] *= np.linspace(0, 1, h)
     return y
+
+
+def main(post, picks):
+    """picks: {"장면": "voice_lab 파일 이름"} 대로 잘라 다듬고 크기를 맞춰 narration_clone/ 과 durations.json 을 만든다"""
+    import soundfile as sf
+    post = Path(post); L = json.loads((post / "narration.json").read_text(encoding="utf-8"))["lines"]; out = post / "narration_clone"; out.mkdir(exist_ok=True); [f.unlink() for f in out.glob("*.wav")]; info, para = [], -1
+    meta = {r["file"]: r for j in (post / "voice_lab").glob("*.json") for r in json.loads(j.read_text(encoding="utf-8"))}
+    for i, ln in enumerate(L):
+        para += 1 if i == 0 or ln.get("break_before") else 0; r = meta[picks[ln["scene"]]]; assert r["text"] == ln["text"], ln["scene"]; x = load(post / "voice_lab" / r["file"]); w = r["words"]
+        if r["tail"]: x, w = cut_tail(x, w, r["text"])
+        lg = []; y = polish(x, ln["text"], lg); d = db(y); loud = y[np.repeat(d > -25, 120)[:len(y)]] if len(y) <= len(d) * 120 else y; y = y * (10 ** (-19 / 20) / np.sqrt((loud ** 2).mean())); pk = np.abs(y).max(); y = y if pk < .93 else np.tanh(y / .93 * .9) / np.tanh(.9 * pk / .93) * .93
+        f = f"{i:02d}_{ln['scene']}.wav"; sf.write(str(out / f), y, SR, subtype="PCM_16"); info.append({**ln, "file": f, "duration": round(len(y) / SR, 3), "para": para}); print(f, round(len(y) / SR, 2), r["file"], score(y, ln["text"], "".join(q[2] for q in w))[1], lg)
+    (out / "durations.json").write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], json.loads(Path(sys.argv[2]).read_text(encoding="utf-8")))
