@@ -28,12 +28,12 @@ DIG = "영일이삼사오육칠팔구"; NAT = ["", "한", "두", "세", "네", "
 
 def ko(t):
     t = re.sub(r"(?<=\d)\s*(bit|px|pt|ft|p)(?![A-Za-z])|(?<=\d)\s*비트", "피트", t)      # 받아쓰기가 '피트' 를 이렇게 적곤 한다
-    def nat(m): n = int(m.group(1)); return (["", "열", "스물", "서른"][n // 10] + NAT[n % 10] if 0 < n < 40 else m.group(1)) + "쪽"
+    def nat(m): n = int(m.group(1)); return (["", "열", "스물", "서른"][n // 10] + NAT[n % 10] if 0 < n < 40 else m.group(1)) + m.group(2)
     def sino(m):
         n = int(m.group(0)); o = ""
         for v, u in ((1000, "천"), (100, "백"), (10, "십")): q, n = divmod(n, v); o += ("" if q == 1 else DIG[q]) + u if q else ""
         return o + (DIG[n] if n or not o else "")
-    return re.sub(r"\d+", sino, re.sub(r"(\d+)\s*쪽", nat, t))
+    return re.sub(r"\d+", sino, re.sub(r"(\d+)\s*(쪽|명|개|살|번째|가지|마리|시간|시)", nat, t.replace("%", "퍼센트")))
 
 
 def lev(a, b):
@@ -72,7 +72,7 @@ def ends(x, text):
     pe, span = phrase_ends(x, text); t, f = pitch(x); med = np.median(f[f > 0]); d = db(x); o = []
     for c, te in pe:
         w = (t > te - .34) & (t <= te + .02) & (f > 0); st = 12 * np.log2(f[w] / med); tt = t[w]
-        if len(st) < 8: o.append(dict(c=c, t=te, rise=0, low=0, syl=.25)); continue
+        if len(st) < 8: o.append(dict(c=c, t=te, rise=0, low=-8, syl=.25)); continue      # 잴 수 없으면 건드리지 않는다
         fin = np.median(st[-5:]); k = int(np.argmin(st[:-3])); i1 = int(te / .005); a0 = max(0, i1 - 60); i0 = a0 + int(np.argmax(d[a0:i1])); top = d[i0]   # 마지막 음절 시작 = 봉우리 앞 에너지 골
         while i0 > max(0, i1 - 130) and d[i0 - 1] > top - 13: i0 -= 1
         o.append(dict(c=c, t=round(te, 3), rise=round(float(max(0, fin - st[k])), 1), low=round(float(fin), 1), syl=round((i1 - i0) * .005, 2), tmin=round(float(tt[k]), 3)))

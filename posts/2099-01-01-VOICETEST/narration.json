@@ -1,5 +1,0 @@
-{"voice": "clone", "speed": 1.0, "lines": [
- {"scene": "hook", "text": "연습 때는 잘 맞던 볼이, 왜 시합만 가면 빠질까요?", "sub": "a"},
- {"scene": "data", "text": "선수 열한 명을 측정했더니, 스트라이크 비율이 사십육 퍼센트에서 삼십일 퍼센트로 줄었어요.", "sub": "b"},
- {"scene": "say", "text": "아 이걸 놓치네", "sub": "c", "break_before": true},
- {"scene": "summary", "text": "일곱 쪽을 먼저 보고, 볼 반응에 따라 한두 쪽씩 내려 보세요. 연습이 답이에요.", "sub": "d"}]}
