@@ -1,44 +1,52 @@
-name: Voice clone (CosyVoice 2)
+name: Voice clone (CosyVoice 3)
 
 # narration.json 의 voice 가 "clone" 인 게시물 중 narration_clone/ 이 아직 없는 것을
-# 준서님 목소리로 읽어 같은 브랜치에 커밋한다.
-# 참고 음성은 voice/ref.flac.gpg (암호화) 를 Secrets 의 VOICE_KEY 로 풀어서 쓴다.
-# 다시 만들고 싶으면 그 게시물의 narration_clone/ 폴더를 지우고 push.
+# 준서님 목소리로 읽어 같은 브랜치에 커밋한다. (2027-01-02 준서님이 고른 목소리, 기준 EP.30)
+# 줄마다 컴퓨터 한 대가 후보 4개를 만들고(voice_lab.py), 말끝이 실제 녹음에 가장 가까운 것을 골라 다듬는다(voice_ends.py).
+# 참고 음성은 voice/ref.flac.gpg (암호화) 를 Secrets 의 VOICE_KEY 로 풀어서 쓰고, 풀린 파일은 남기지 않는다.
+# 다시 만들고 싶으면 그 게시물의 narration_clone/ 폴더를 지우고 push. 한 번에 게시물 하나씩.
 on:
   push:
     branches-ignore: [main]
-    paths: ["posts/**/narration.json", "scripts/tts_clone.py", ".github/workflows/voice-clone.yml"]
+    paths: ["posts/**/narration.json", "posts/**/narration_clone/**", ".github/workflows/voice-clone.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  clone:
-    runs-on: ubuntu-24.04   # ubuntu-latest 가 26.04 로 바뀌며 libegl1 패키지가 없어 실패 (2026-12-10)
-    timeout-minutes: 120
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      m: ${{ steps.p.outputs.m }}
+      d: ${{ steps.p.outputs.d }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: p
+        run: |
+          python3 - <<'P' >> $GITHUB_OUTPUT
+          import glob, json, os
+          for f in sorted(glob.glob("posts/*/narration.json"), reverse=True):
+              d = os.path.dirname(f); s = json.load(open(f))
+              if s.get("voice") != "clone" or os.path.exists(f"{d}/narration_clone/durations.json"): continue
+              print("m=" + json.dumps(list(range(len(s["lines"]))))); print("d=" + d); break
+          P
+      - run: echo "대상 ${{ steps.p.outputs.d }}"
+  make:
+    needs: plan
+    if: needs.plan.outputs.m != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        i: ${{ fromJson(needs.plan.outputs.m) }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
         with:
           python-version: "3.10"
-      - name: Find targets
-        id: t
-        env:
-          K: ${{ secrets.VOICE_KEY }}
-        run: |
-          if [ -z "$K" ]; then echo "VOICE_KEY 없음, 건너뜀"; exit 0; fi
-          T=""
-          for f in posts/*/narration.json; do
-            d=$(dirname "$f")
-            python -c "import json,sys; sys.exit(0 if json.load(open('$f')).get('voice')=='clone' else 1)" || continue
-            [ -f "$d/narration_clone/durations.json" ] && continue
-            T="$T $d"
-          done
-          echo "대상:$T"
-          echo "targets=$T" >> $GITHUB_OUTPUT
       - name: Install CosyVoice
-        if: steps.t.outputs.targets != ''
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq sox libsox-dev ffmpeg
           git clone --recursive --depth 1 https://github.com/FunAudioLLM/CosyVoice.git
@@ -48,20 +56,35 @@ jobs:
           pip install -q --no-build-isolation "$W"
           grep -viE "tensorrt|deepspeed|onnxruntime-gpu|^--extra-index|^openai-whisper" requirements.txt > req.txt
           pip install -q -r req.txt onnxruntime faster-whisper
-          python -c "from huggingface_hub import snapshot_download; snapshot_download('FunAudioLLM/CosyVoice2-0.5B', local_dir='pretrained_models/CosyVoice2-0.5B')"
+          python -c "from huggingface_hub import snapshot_download; snapshot_download('FunAudioLLM/Fun-CosyVoice3-0.5B-2512', local_dir='pretrained_models/Fun-CosyVoice3-0.5B')"
       - name: Generate
-        if: steps.t.outputs.targets != ''
         env:
           VOICE_KEY: ${{ secrets.VOICE_KEY }}
+        run: cd CosyVoice && python ../scripts/voice_lab.py "../${{ needs.plan.outputs.d }}/narration.json" v3 ${{ matrix.i }} ../out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: line-${{ matrix.i }}
+          path: out
+          retention-days: 7
+  pick:
+    needs: [plan, make]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          path: lab
+          merge-multiple: true
+      - name: Pick and polish
         run: |
-          cd CosyVoice
-          for d in ${{ steps.t.outputs.targets }}; do
-            python ../scripts/tts_clone.py "../$d" narration_clone
-          done
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q numpy praat-parselmouth soundfile
+          python scripts/voice_ends.py "${{ needs.plan.outputs.d }}" lab
       - name: Commit
-        if: steps.t.outputs.targets != ''
         run: |
-          git config user.name "enbowl-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add posts/*/narration_clone*/
-          git diff --cached --quiet || (git commit -m "목소리 복제 나레이션 [skip ci]" && git pull --rebase -q && git push)
+          git config user.name "enbowl-bot"; git config user.email "actions@users.noreply.github.com"
+          git add "${{ needs.plan.outputs.d }}/narration_clone"
+          git diff --cached --quiet || (git commit -qm "목소리 복제 나레이션 [skip ci]" && git pull --rebase -q && git push -q)

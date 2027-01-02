@@ -27,6 +27,7 @@ DIG = "영일이삼사오육칠팔구"; NAT = ["", "한", "두", "세", "네", "
 
 
 def ko(t):
+    t = re.sub(r"(?<=\d)\s*(bit|px|pt|ft|p)\b|(?<=\d)\s*비트", "피트", t)      # 받아쓰기가 '피트' 를 이렇게 적곤 한다
     def nat(m): n = int(m.group(1)); return (["", "열", "스물", "서른"][n // 10] + NAT[n % 10] if 0 < n < 40 else m.group(1)) + "쪽"
     def sino(m):
         n = int(m.group(0)); o = ""
@@ -124,18 +125,36 @@ def polish(x, text, log=None):
     return y
 
 
-def main(post, picks):
-    """picks: {"장면": "voice_lab 파일 이름"} 대로 잘라 다듬고 크기를 맞춰 narration_clone/ 과 durations.json 을 만든다"""
-    import soundfile as sf
-    post = Path(post); L = json.loads((post / "narration.json").read_text(encoding="utf-8"))["lines"]; out = post / "narration_clone"; out.mkdir(exist_ok=True); [f.unlink() for f in out.glob("*.wav")]; info, para = [], -1
-    meta = {r["file"]: r for j in (post / "voice_lab").glob("*.json") for r in json.loads(j.read_text(encoding="utf-8"))}
+def best(post, lab):
+    """줄마다 점수가 가장 낮은(잘 읽고 말끝이 자연스러운) 후보를 고른다"""
+    L = json.loads((Path(post) / "narration.json").read_text(encoding="utf-8"))["lines"]; out = {}
     for i, ln in enumerate(L):
-        para += 1 if i == 0 or ln.get("break_before") else 0; r = meta[picks[ln["scene"]]]; assert r["text"] == ln["text"], ln["scene"]; x = load(post / "voice_lab" / r["file"]); w = r["words"]
-        if r["tail"]: x, w = cut_tail(x, w, r["text"])
-        lg = []; y = polish(x, ln["text"], lg); d = db(y); loud = y[np.repeat(d > -25, 120)[:len(y)]] if len(y) <= len(d) * 120 else y; y = y * (10 ** (-19 / 20) / np.sqrt((loud ** 2).mean())); pk = np.abs(y).max(); y = y if pk < .93 else np.tanh(y / .93 * .9) / np.tanh(.9 * pk / .93) * .93
-        f = f"{i:02d}_{ln['scene']}.wav"; sf.write(str(out / f), y, SR, subtype="PCM_16"); info.append({**ln, "file": f, "duration": round(len(y) / SR, 3), "para": para}); print(f, round(len(y) / SR, 2), r["file"], score(y, ln["text"], "".join(q[2] for q in w))[1], lg)
+        c = []
+        for j in sorted(Path(lab).glob(f"{i:02d}_*.json")):
+            for r in json.loads(j.read_text(encoding="utf-8")):
+                x, w = load(Path(lab) / r["file"]), r["words"]
+                if r["tail"]: x, w = cut_tail(x, w, r["text"])
+                if x is None or not runs(x): continue
+                hyp = "".join(q[2] for q in w); s, why, _ = score(x, dot(ln["text"]), hyp); c.append((s, r["file"], why, hyp, r))
+        if not c: raise SystemExit(f"{i}번 줄({ln['scene']}) 후보가 없어요")
+        c.sort(key=lambda z: z[0]); out[i] = c[0][4]; print(f"{i:02d} {ln['scene']}: {c[0][1]} 점수 {c[0][0]:.2f} {c[0][2]} |{c[0][3]}", "" if c[0][0] < .4 else "  <- 들어 보고 확인 필요", flush=True)
+    return out
+
+
+def dot(t): return t if re.search(r"[,.?]\s*$", t) else t.rstrip("!~ ") + "."
+
+
+def main(post, lab):
+    """후보 폴더에서 줄마다 하나를 골라 자르고, 말끝을 다듬고, 크기를 맞춰 narration_clone/ 과 durations.json 을 만든다"""
+    import soundfile as sf
+    post, lab = Path(post), Path(lab); spec = json.loads((post / "narration.json").read_text(encoding="utf-8")); L = spec["lines"]; B = best(post, lab); out = post / "narration_clone"; out.mkdir(exist_ok=True); info, para = [], -1
+    for i, ln in enumerate(L):
+        para += 1 if i == 0 or ln.get("break_before") or ln["scene"] == "summary" else 0; r = B[i]; x = load(lab / r["file"])
+        if r["tail"]: x, _ = cut_tail(x, r["words"], r["text"])
+        lg = []; y = polish(x, dot(ln["text"]), lg); d = db(y); loud = y[(np.repeat(d > -25, 120))[:len(y)]] if len(d) * 120 >= len(y) else y; y = y * (10 ** (-19 / 20) / np.sqrt((loud ** 2).mean())); pk = np.abs(y).max(); y = y if pk < .93 else np.tanh(y / .93 * .9) / np.tanh(.9 * pk / .93) * .93
+        f = f"{i:02d}_{ln['scene']}.wav"; sf.write(str(out / f), y, SR, subtype="PCM_16"); info.append({**ln, "file": f, "duration": round(len(y) / SR, 3), "para": para}); print(f, round(len(y) / SR, 2), *lg, flush=True)
     (out / "durations.json").write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], json.loads(Path(sys.argv[2]).read_text(encoding="utf-8")))
+    main(sys.argv[1], sys.argv[2])
