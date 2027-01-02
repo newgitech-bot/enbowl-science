@@ -18,7 +18,7 @@ USBC = {35: 3.9, 36: 5.0, 37: 6.0, 38: 7.1, 39: 8.1, 40: 9.2, 41: 10.2, 42: 11.3
 
 def tw(n, word, end=False):
     """그 낱말을 말하기 시작하는(끝나는) 시각"""
-    s = TXT[n]; i = s.index(word) + (len(word) if end else 0); v = A_[n]; return v["voice"] + v["dur"] * i / len(s)
+    s = TXT[n]; i = s.index(word) + (len(word) if end else 0); v = A_[n]; m = np.array(v["map"]); return v["voice"] + float(np.interp(i, m[:, 0], m[:, 1]))
 
 
 A0 = PATH["300"]; SL = (A0[-1, 1] - A0[-12, 1]) / (A0[-1, 0] - A0[-12, 0])
@@ -93,7 +93,7 @@ def frame(t, sub=True):
                 x0, x1, y0, y1 = v.X(i, 39), v.X(i, 0), v.Y(L), v.Y(60); yk = mix(y0, y1, k); big = i in (0, 3); c.rectangle(x0, yk, x1 - x0, y0 - yk); fill(c, ORG, (.42 if big else .22) * k); T(c, str(60 - L), (x0 + x1) / 2, (y0 + y1) / 2 - 8, 74 if big else 52, INK, "Black", k); T(c, "피트", (x0 + x1) / 2, (y0 + y1) / 2 + 46, 26, INK, "SemiBold", k)
         k = on(t, e5[0], S0["test"] - .1); T(c, "꺾일 거리 = 60피트 − 오일 길이", 540, v.Y(0) + 128, 36, INK, "SemiBold", k)
     # ---------- test ----------
-    wl = tw("test", "오일이"); head(c, t, S0["test"] + .1, wl - .1, [N_("같은 볼을 전부")], [O_("7번"), N_("으로 보내면")]); head(c, t, wl + .1, S0["angle"] + .0, [N_("오일이 길수록")], [N_("포켓에 "), R_("못 미쳐요")])
+    wl = tw("test", "오일이"); head(c, t, S0["test"] + .1, wl - .1, [N_("같은 볼을 전부")], [O_("7번"), N_("으로 보내면")]); head(c, t, wl + .1, S0["angle"] - .3, [N_("오일이 길수록")], [N_("포켓에 "), R_("못 미쳐요")])
     e = on(t, S0["test"] + .15, S0["angle"] + .1)
     if e > 0:
         t1 = S0["test"] + .7; f = 60 * sg(t, t1, t1 + 2.0)
@@ -152,7 +152,7 @@ def frame(t, sub=True):
     # ---------- summary ----------
     s = io(sg(t, sm + .2, sm + .8))
     if s > 0:
-        head(c, t, sm + .1, tw("summary", "연습") - .1, [O_("31"), N_("은")], [N_("출발점이에요")]); head(c, t, tw("summary", "연습") + .1, 999, [N_("연습 볼로 확인하고")], [O_("1~2보드"), N_("씩 옮겨 보세요")]); f = 60 * io(sg(t, sm + .7, sm + 2.2))
+        head(c, t, sm + .1, tw("summary", "연습") - .1, [O_("31"), N_("은")], [N_("출발점이에요")]); head(c, t, tw("summary", "연습") + .1, 999, [N_("연습 투구로 확인하고")], [O_("1~2보드"), N_("씩 옮겨 보세요")]); f = 60 * io(sg(t, sm + .7, sm + 2.2))
         for i, L in enumerate(LEN):
             T(c, f"{L}피트", v.X(i, 19.5), v.Y(0) + 46, 34, BLUE, "Bold", s); k = out(sg(t, sm + .7 + .15 * i, sm + 1.1 + .15 * i)) * s
             if f > 0: poly(c, pts(v, i, L, L - 31, f), ORG, 6, s)
