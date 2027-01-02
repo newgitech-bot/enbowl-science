@@ -145,14 +145,14 @@ def frame(t, sub=True):
     sr = S0["rev"]; wf = tw("rev", "서는 자리"); head(c, t, sr + .05, wf - .1, [N_("회전이 많아도")], [N_("브레이크포인트는 "), O_("7번")]); head(c, t, wf + .1, sm - .25, [M_("서는 자리를 내려서")], [N_("벌려 던져요")])
     s = on(t, sr - .1, sm - .3)
     if s > 0:
-        ye, x7 = v.Y(38), v.X(1, 7); B = PATH["400"]; f = 60 * sg(t, wf + .5, wf + 2.3); poly(c, pts(v, 1, 38, 7, 60), ORG, 9, s, [4, 18] if t > wf else None); T(c, "38피트", v.X(1, 39) - 72, ye, 32, BLUE, "Bold", s, "r"); chip(c, "7번", v.X(1, 0) + 92, ye, 38, ORG, s)
+        ye, x7 = v.Y(38), v.X(1, 7); B = PATH["400"]; f = 60 * sg(t, wf + .3, wf + 2.0); poly(c, pts(v, 1, 38, 7, 60), ORG, 9, s, [4, 18] if t > wf else None); T(c, "38피트", v.X(1, 39) - 72, ye, 32, BLUE, "Bold", s, "r"); chip(c, "7번", v.X(1, 0) + 92, ye, 38, ORG, s)
         fs = [q_ for q_ in np.arange(0, f, .5)] + [f]; pb = [(v.X(1, float(np.interp(q_, B[:, 0], B[:, 1]))), v.Y(q_)) for q_ in fs]; poly(c, pb, MAG, 10, s) if f > 0 else None
         k = s * out(sg(t, wf + .1, wf + .5)); xs, xn = v.X(1, cb(38, 7, 0)), pb[0][0]; yb = v.Y(0) + 33; T(c, "회전 300", xs + 36, yb, 31, ORG, "Bold", s); T(c, "회전 400", xn - 36, yb, 31, MAG, "Bold", k); dot(c, x7, ye, 16, s, ORG, sg(t, tw("rev", "칠번"), tw("rev", "칠번") + 1))
         if s > .6: kk = io(sg(t, wf, wf + .5)); ball(c, mix(xs, pb[-1][0], kk) if f == 0 else pb[-1][0], pb[-1][1] - 50 * (1 - sg(f, 0, 6)), 46, roll=.1 + f * .05 + 6 * sg(f, 38, 60), rd=-.3 * sg(f, 38, 40))
     # ---------- summary ----------
     s = io(sg(t, sm + .2, sm + .8))
     if s > 0:
-        head(c, t, sm + .1, tw("summary", "연습") - .1, [O_("31"), N_("은")], [N_("출발점이에요")]); head(c, t, tw("summary", "연습") + .1, 999, [N_("연습 투구로 확인하고")], [O_("1~2보드"), N_("씩 옮겨 보세요")]); f = 60 * io(sg(t, sm + .7, sm + 2.2))
+        head(c, t, sm + .1, tw("summary", "연습") - .1, [O_("31"), N_("은")], [N_("출발점이에요")]); head(c, t, tw("summary", "연습") + .1, 999, [N_("연습 볼로 확인하고")], [O_("1~2보드"), N_("씩 옮겨 보세요")]); f = 60 * io(sg(t, sm + .7, sm + 2.2))
         for i, L in enumerate(LEN):
             T(c, f"{L}피트", v.X(i, 19.5), v.Y(0) + 46, 34, BLUE, "Bold", s); k = out(sg(t, sm + .7 + .15 * i, sm + 1.1 + .15 * i)) * s
             if f > 0: poly(c, pts(v, i, L, L - 31, f), ORG, 6, s)
