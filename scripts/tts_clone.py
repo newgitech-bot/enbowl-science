@@ -128,8 +128,17 @@ def num_ko(m):
     return out
 
 
+def native_ko(m):
+    """보드 번호 '7쪽' → '일곱쪽' (국내에서는 보드를 일곱 쪽, 열네 쪽으로 읽음, 2027-01-02 준서님)"""
+    n = int(m.group(1))
+    if not 0 < n < 40:
+        return m.group(0)
+    return ["", "열", "스물", "서른"][n // 10].replace("스물", "스무" if n == 20 else "스물") + ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉"][n % 10] + "쪽"
+
+
 def ko_nums(t):
     t = t.replace("%", "퍼센트")
+    t = re.sub(r"(\d+)\s*쪽", native_ko, t)
     return re.sub(r"\d[\d,]*(?:\.\d+)?", num_ko, t)
 
 
