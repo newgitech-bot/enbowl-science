@@ -1,0 +1,74 @@
+{
+  "character": "Recurring cast, keep each person exactly as in the reference character sheets (face, hair, colors, outfit, proportions). THE AMATEUR BOWLER: Korean man mid 20s, messy black hair with one strand sticking up, mustard yellow short-sleeve bowling shirt with a white collar, light blue jeans with rolled cuffs, red and white bowling shoes, a mustard bowling ball. THE COACH: Korean man late 40s, gray hair on the sides, smile wrinkles at the eyes, slightly broad build, navy polo shirt, khaki trousers, a silver whistle on a red lanyard, dark shoes. THE HEART CHARACTER: a small cute talking heart mascot about knee height, a simple rounded cartoon heart shape (NOT an anatomical heart), flat raspberry red color, the face (two dot eyes, small line mouth, tiny blush) on the front of the heart, two short stubby arms and two short stubby legs, wearing a thin white sweatband on its head. Fictional characters only, no real people.",
+  "items": [
+    {
+      "out": "assets/gpt/ep31/01_cover.png",
+      "refs": [
+        "assets/characters/amateur.png",
+        "assets/characters/coach.png"
+      ],
+      "size": "1024x1536",
+      "quality": "medium",
+      "prompt": "Cover scene, simple hand-drawn bowling alley made of a few flat shapes: pale beige wood floor with a few thin board lines, flat very light wall, a simple ball rack with three plain balls far behind. In the middle-front the amateur bowler holds his mustard ball at his chest with both hands, nervous face, one small sweat drop, shoulders a bit raised. Right next to his feet the small heart character is jogging in place energetically, knees up, cheerful determined face. On the right the coach stands with a stopwatch-free open hand gesture, smiling kindly, as if saying 'move a little, then sit and breathe'. Characters fill the middle of the frame; keep the top fifth and the bottom third of the image plain (flat wall above, flat floor below) so text can be placed there later. Vertical portrait composition."
+    },
+    {
+      "out": "assets/gpt/ep31/02_amateur_nervous.png",
+      "refs": [
+        "assets/gpt/ep31/01_cover.png",
+        "assets/characters/amateur.png"
+      ],
+      "size": "1024x1024",
+      "quality": "medium",
+      "prompt": "Full body of the amateur bowler alone, standing stiffly holding his mustard ball at his chest, very nervous face, two small sweat drops, knees slightly together. Next to him, well separated on the right, the heart character is pounding and bouncing with alarmed wide eyes, three small short motion lines around it showing it beating fast. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
+    },
+    {
+      "out": "assets/gpt/ep31/03_amateur_jog.png",
+      "refs": [
+        "assets/gpt/ep31/01_cover.png",
+        "assets/characters/amateur.png"
+      ],
+      "size": "1024x1024",
+      "quality": "medium",
+      "prompt": "Full body of the amateur bowler alone jogging in place lightly, one knee raised, arms bent and swinging, no ball in his hands, focused relaxed face. Next to his feet, well separated, the heart character jogs in place too, matching him, cheerful. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
+    },
+    {
+      "out": "assets/gpt/ep31/04_amateur_stand.png",
+      "refs": [
+        "assets/gpt/ep31/01_cover.png",
+        "assets/characters/amateur.png"
+      ],
+      "size": "1024x1024",
+      "quality": "medium",
+      "prompt": "Full body of the amateur bowler alone just standing still with arms straight down at his sides, no ball, a slightly stiff blank face, waiting. Next to his feet, well separated, the heart character also stands still stiffly, a small worried face. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
+    },
+    {
+      "out": "assets/gpt/ep31/05_heart_calm.png",
+      "refs": [
+        "assets/gpt/ep31/01_cover.png"
+      ],
+      "size": "1024x1024",
+      "quality": "medium",
+      "prompt": "Only the heart character, no people. It sits on a small plain gray bench, letting out a long relieved breath (a small puff shape near its mouth), eyes gently closed, a calm happy small smile, tiny arms resting on its lap. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
+    },
+    {
+      "out": "assets/gpt/ep31/06_coach_explain.png",
+      "refs": [
+        "assets/gpt/ep31/01_cover.png",
+        "assets/characters/coach.png"
+      ],
+      "size": "1024x1024",
+      "quality": "medium",
+      "prompt": "Full body of the coach alone, standing and explaining with a friendly confident smile, one hand raised with the index finger up as if making a point, the other hand on his hip. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
+    },
+    {
+      "out": "assets/gpt/ep31/07_amateur_sit_breathe.png",
+      "refs": [
+        "assets/gpt/ep31/01_cover.png",
+        "assets/characters/amateur.png"
+      ],
+      "size": "1024x1024",
+      "quality": "medium",
+      "prompt": "Full body of the amateur bowler alone sitting on a simple plain gray bench, hands resting on his knees, eyes closed, calmly breathing out, a small peaceful smile, his mustard ball on the floor beside the bench. Next to the bench, well separated, the heart character sits calmly too with a relieved smile. Plain pure white background, no floor, no scenery, no shadows on the ground. Keep generous empty white margin around the figures."
+    }
+  ]
+}
