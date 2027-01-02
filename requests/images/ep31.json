@@ -1,0 +1,15 @@
+{
+  "character": "Recurring cast, keep each person exactly as in the reference character sheets (face, hair, colors, outfit, proportions). THE AMATEUR BOWLER: Korean man mid 20s, messy black hair with one strand sticking up, mustard yellow short-sleeve bowling shirt with a white collar, light blue jeans with rolled cuffs, red and white bowling shoes, a mustard bowling ball. THE COACH: Korean man late 40s, gray hair on the sides, smile wrinkles at the eyes, slightly broad build, navy polo shirt, khaki trousers, a silver whistle on a red lanyard, dark shoes. THE HEART CHARACTER: a small cute talking heart mascot about knee height, a simple rounded cartoon heart shape (NOT an anatomical heart), flat raspberry red color, the face (two dot eyes, small line mouth, tiny blush) on the front of the heart, two short stubby arms and two short stubby legs, wearing a thin white sweatband on its head. Fictional characters only, no real people.",
+  "items": [
+    {
+      "out": "assets/gpt/ep31/01_cover.png",
+      "refs": [
+        "assets/characters/amateur.png",
+        "assets/characters/coach.png"
+      ],
+      "size": "1024x1536",
+      "quality": "medium",
+      "prompt": "Cover scene, simple hand-drawn bowling alley made of a few flat shapes: pale beige wood floor with a few thin board lines, flat very light wall, a simple ball rack with three plain balls far behind. In the middle-front the amateur bowler holds his mustard ball at his chest with both hands, nervous face, one small sweat drop, shoulders a bit raised. Right next to his feet the small heart character is jogging in place energetically, knees up, cheerful determined face. On the right the coach stands with a stopwatch-free open hand gesture, smiling kindly, as if saying 'move a little, then sit and breathe'. Characters fill the middle of the frame; keep the top fifth and the bottom third of the image plain (flat wall above, flat floor below) so text can be placed there later. Vertical portrait composition."
+    }
+  ]
+}
